@@ -33,8 +33,13 @@ Chart.register(...registerables);
 })
 export class DashboardApplicantComponent implements OnInit {
   currentUser: any;
-  loading = true;
-  
+
+  // Individual loading states
+  statsLoading = true;
+  applicationsLoading = true;
+  licensesLoading = true;
+  chartLoading = true;
+
   dashboardData = {
     myApplications: 0,
     pendingApplications: 0,
@@ -62,61 +67,89 @@ export class DashboardApplicantComponent implements OnInit {
   }
 
   loadDashboardData() {
-    this.loading = true;
-    
-    // Load all dashboard data in parallel
-    forkJoin({
-      dashboard: this.dashboardService.getRoleDashboardData(),
-      applications: this.dashboardService.getMyApplications(0, 10),
-      licenses: this.dashboardService.getMyLicenses(),
-      quickActions: this.dashboardService.getQuickActions()
-    }).subscribe({
+    // Load stats data
+    this.loadStats();
+
+    // Load applications data
+    this.loadApplications();
+
+    // Load licenses data
+    this.loadLicenses();
+
+    // Load chart data
+    this.loadChartData();
+  }
+
+  loadStats() {
+    this.statsLoading = true;
+    this.dashboardService.getRoleDashboardData().subscribe({
       next: (data) => {
-        this.processDashboardData(data);
-        this.loading = false;
+        if (data && data.data) {
+          const dashData = data.data;
+          this.dashboardData = {
+            myApplications: dashData.myApplications || 0,
+            pendingApplications: dashData.myPendingApplications || 0,
+            approvedApplications: dashData.myApprovedApplications || 0,
+            activeLicenses: dashData.myActiveLicenses || 0
+          };
+        }
+        this.statsLoading = false;
+      },
+      error: (error) => {
+        console.error('Error loading stats:', error);
+        this.statsLoading = false;
+      }
+    });
+  }
+
+  loadApplications() {
+    this.applicationsLoading = true;
+    this.dashboardService.getMyApplications(0, 10).subscribe({
+      next: (data) => {
+        this.myApplications = data.applications || [];
+        this.applicationsLoading = false;
+      },
+      error: (error) => {
+        console.error('Error loading applications:', error);
+        this.applicationsLoading = false;
+      }
+    });
+  }
+
+  loadLicenses() {
+    this.licensesLoading = true;
+    this.dashboardService.getMyLicenses().subscribe({
+      next: (data) => {
+        this.myLicenses = data || [];
+        this.licensesLoading = false;
+      },
+      error: (error) => {
+        console.error('Error loading licenses:', error);
+        this.licensesLoading = false;
+      }
+    });
+  }
+
+  loadChartData() {
+    this.chartLoading = true;
+    this.dashboardService.getRoleDashboardData().subscribe({
+      next: (data) => {
+        if (data && data.data) {
+          this.applicationStatusDistribution = data.data.applicationStatusDistribution || {};
+        }
+        this.chartLoading = false;
         setTimeout(() => {
           this.initializeCharts();
         }, 100);
       },
       error: (error) => {
-        console.error('Error loading dashboard data:', error);
-        this.loading = false;
-        // Keep default values if API fails
+        console.error('Error loading chart data:', error);
+        this.chartLoading = false;
       }
     });
   }
 
-  processDashboardData(data: any) {
-    // Process main dashboard data
-    if (data.dashboard && data.dashboard.data) {
-      const dashData = data.dashboard.data;
-      this.dashboardData = {
-        myApplications: dashData.myApplications || 0,
-        pendingApplications: dashData.myPendingApplications || 0,
-        approvedApplications: dashData.myApprovedApplications || 0,
-        activeLicenses: dashData.myActiveLicenses || 0
-      };
-      
-      this.applicationStatusDistribution = dashData.applicationStatusDistribution || {};
 
-    }
-
-    // Process applications data
-    if (data.applications) {
-      this.myApplications = data.applications.applications || [];
-    }
-
-    // Process licenses data - comes directly from /licenses/my-licenses
-    if (data.licenses) {
-      this.myLicenses = data.licenses || [];
-
-    }
-
-    // Process quick actions data
-    if (data.quickActions) {
-      this.quickActions = data.quickActions.quickActions || [];
-    }
-  }
 
   initializeCharts() {
     this.createApplicationStatusChart();
@@ -126,24 +159,34 @@ export class DashboardApplicantComponent implements OnInit {
   createApplicationStatusChart() {
     const ctx = document.getElementById('applicantStatusChart') as HTMLCanvasElement;
     if (ctx) {
-      // Use real data from API
-      const labels = Object.keys(this.applicationStatusDistribution);
-      const data = Object.values(this.applicationStatusDistribution);
-      const colors = this.generateColors(labels.length);
+      // Define all possible statuses with user-friendly labels
+      const allStatuses = {
+        'SUBMITTED': 'Submitted',
+        'REVIEW_APPROVED': 'Review Approved',
+        'PENDING_SCHEDULE': 'Pending Schedule',
+        'PENDING_SCHEDULE_AUTHORIZATION': 'Pending Authorization',
+        'AUTHORIZED_SCHEDULE': 'Authorized Schedule',
+        'APPROVED': 'Approved',
+        'AWAITING_MANAGER_REVIEW': 'Awaiting Manager Review',
+        'REJECTED': 'Rejected',
+        'NEEDS_REVISION': 'Needs Revision',
+      };
 
-      // Fallback to default data if no real data
-      const finalLabels = labels.length > 0 ? labels : ['No Applications'];
-      const finalData = data.length > 0 ? data : [1];
-      const finalColors = labels.length > 0 ? colors : ['#e0e0e0'];
+      // Create data array with counts for each status (0 if not present)
+      const labels = Object.values(allStatuses);
+      const data = Object.keys(allStatuses).map(status =>
+        this.applicationStatusDistribution[status] || 0
+      );
+      const colors = this.generateStatusColors(Object.keys(allStatuses));
 
       this.charts.status = new Chart(ctx, {
         type: 'bar',
         data: {
-          labels: finalLabels,
+          labels: labels,
           datasets: [{
             label: 'Applications',
-            data: finalData,
-            backgroundColor: finalColors,
+            data: data,
+            backgroundColor: colors,
             borderWidth: 1
           }]
         },
@@ -155,6 +198,17 @@ export class DashboardApplicantComponent implements OnInit {
               ticks: {
                 stepSize: 1
               }
+            },
+            x: {
+              ticks: {
+                maxRotation: 45,
+                minRotation: 45
+              }
+            }
+          },
+          plugins: {
+            legend: {
+              display: false
             }
           }
         }
@@ -180,6 +234,27 @@ export class DashboardApplicantComponent implements OnInit {
     return colors.slice(0, count);
   }
 
+  generateStatusColors(statuses: string[]): string[] {
+    return statuses.map(status => {
+      switch (status) {
+        case 'APPROVED': return '#4CAF50'; // Green
+        case 'REJECTED': return '#F44336'; // Red
+        case 'SUBMITTED': return '#2196F3'; // Blue
+        case 'PENDING_SCHEDULE':
+        case 'PENDING_SCHEDULE_AUTHORIZATION': return '#FF9800'; // Orange
+        case 'REVIEW_APPROVED':
+        case 'READY_FOR_APPROVAL': return '#8BC34A'; // Light Green
+        case 'AWAITING_MANAGER_REVIEW': return '#FF5722'; // Deep Orange
+        case 'REFERRED_BACK':
+        case 'NEEDS_REVISION': return '#FF5722'; // Deep Orange
+        case 'AUTHORIZED_SCHEDULE': return '#009688'; // Teal
+        case 'ASSESSMENT_DRAFT': return '#607D8B'; // Blue Grey
+        case 'FIELD_ASSESSMENT_APPROVED': return '#795548'; // Brown
+        default: return '#9E9E9E'; // Grey
+      }
+    });
+  }
+
 
 
   getStatusColor(status: string): string {
@@ -188,6 +263,22 @@ export class DashboardApplicantComponent implements OnInit {
       case 'pending review': case 'pending payment': return 'warn';
       case 'under assessment': return 'accent';
       default: return 'primary';
+    }
+  }
+
+  getStatusBadgeClass(status: string): string {
+    const baseClasses = 'px-2 py-1 text-xs font-medium rounded-full';
+    switch (status?.toLowerCase()) {
+      case 'approved': case 'active':
+        return `${baseClasses} bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200`;
+      case 'pending review': case 'pending payment': case 'pending':
+        return `${baseClasses} bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200`;
+      case 'under assessment': case 'in review':
+        return `${baseClasses} bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200`;
+      case 'rejected': case 'declined':
+        return `${baseClasses} bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200`;
+      default:
+        return `${baseClasses} bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200`;
     }
   }
 

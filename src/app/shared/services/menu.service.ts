@@ -17,9 +17,9 @@ export class MenuService {
 
   public generate() {
     const menusCopy = (JSON.parse(JSON.stringify(this.dataService.menu)) as MenuItem[]).map(menubar => {
-      menubar.link = "/e-services" + menubar.link;
+      menubar.link = "/e-services/" + menubar.link.replace(/^\/+/, "")
       menubar.children =  menubar?.children?.map(menubar => {
-        menubar.link = "/e-services" + menubar.link;
+        menubar.link = "/e-services" + menubar.link.replace(/^\/+/, "");
         return menubar;
       })
       return menubar;

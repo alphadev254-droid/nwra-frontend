@@ -16,5 +16,5 @@ export const ACCOUNT_ROUTES: Routes = [
       ]
     }
   },
-  { path: '**', redirectTo: 'profile'}
+  { path: '**', redirectTo: '/help' }
 ];

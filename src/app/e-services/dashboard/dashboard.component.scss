@@ -375,6 +375,239 @@
   width: 100%;
 }
 
+// Dark mode styles using ::ng-deep
+::ng-deep {
+  .dark {
+    // Dashboard container
+    .dashboard-container {
+      background-color: #1f2937 !important;
+      color: #f9fafb !important;
+    }
+
+    // Dashboard header
+    .dashboard-header {
+      background: linear-gradient(135deg, #1e40af 0%, #1e3a8a 100%) !important;
+      color: #f9fafb !important;
+      
+      .welcome-text {
+        color: #e5e7eb !important;
+      }
+    }
+
+    // Material Cards
+    .mat-mdc-card {
+      background-color: #374151 !important;
+      color: #f9fafb !important;
+      border: 1px solid #4b5563 !important;
+    }
+
+    .mat-mdc-card-header {
+      .mat-mdc-card-title {
+        color: #f9fafb !important;
+      }
+      
+      .mat-mdc-card-subtitle {
+        color: #d1d5db !important;
+      }
+    }
+
+    // Metric cards dark mode
+    .metric-card {
+      background: linear-gradient(135deg, #374151 0%, #4b5563 100%) !important;
+      border-color: #4b5563 !important;
+      
+      &.primary {
+        background: linear-gradient(135deg, #374151 0%, #3b4a5c 100%) !important;
+        border-left-color: #3b82f6 !important;
+      }
+      
+      &.warning {
+        background: linear-gradient(135deg, #374151 0%, #4a3f2a 100%) !important;
+        border-left-color: #f59e0b !important;
+      }
+      
+      &.success {
+        background: linear-gradient(135deg, #374151 0%, #2d4a2f 100%) !important;
+        border-left-color: #10b981 !important;
+      }
+      
+      &.accent {
+        background: linear-gradient(135deg, #374151 0%, #4a2d4a 100%) !important;
+        border-left-color: #8b5cf6 !important;
+      }
+      
+      .metric-details {
+        h2 {
+          color: #f9fafb !important;
+        }
+        
+        p {
+          color: #d1d5db !important;
+        }
+      }
+    }
+
+    // Material Buttons
+    .mat-mdc-raised-button {
+      background-color: #3b82f6 !important;
+      color: #ffffff !important;
+      
+      &:hover {
+        background-color: #2563eb !important;
+      }
+    }
+
+    .mat-mdc-outlined-button,
+    .mat-mdc-stroked-button {
+      border-color: #4b5563 !important;
+      color: #f9fafb !important;
+      
+      &:hover {
+        background-color: #4b5563 !important;
+      }
+    }
+
+    // Material Icons
+    .mat-icon {
+      color: #d1d5db !important;
+    }
+
+    // Chart card
+    .chart-card {
+      background-color: #374151 !important;
+      border-color: #4b5563 !important;
+    }
+
+    // Tables
+    .mat-mdc-table {
+      background-color: #374151 !important;
+      color: #f9fafb !important;
+    }
+
+    .mat-mdc-header-cell {
+      color: #f9fafb !important;
+      border-bottom-color: #4b5563 !important;
+    }
+
+    .mat-mdc-cell {
+      color: #e5e7eb !important;
+      border-bottom-color: #4b5563 !important;
+    }
+
+    .mat-mdc-row:hover {
+      background-color: #4b5563 !important;
+    }
+
+    // Tabs
+    .mat-mdc-tab-group {
+      background-color: #374151 !important;
+      
+      .mat-mdc-tab {
+        color: #d1d5db !important;
+        
+        &.mdc-tab--active {
+          color: #3b82f6 !important;
+        }
+      }
+      
+      .mat-mdc-tab-header {
+        border-bottom-color: #4b5563 !important;
+      }
+    }
+
+    // Form fields
+    .mat-mdc-form-field {
+      .mat-mdc-text-field-wrapper {
+        background-color: #4b5563 !important;
+      }
+      
+      .mat-mdc-form-field-label {
+        color: #d1d5db !important;
+      }
+      
+      input {
+        color: #f9fafb !important;
+      }
+    }
+
+    // Chips
+    .mat-mdc-chip {
+      background-color: #4b5563 !important;
+      color: #f9fafb !important;
+      
+      &.mat-primary {
+        background-color: #3b82f6 !important;
+        color: #ffffff !important;
+      }
+      
+      &.mat-warn {
+        background-color: #ef4444 !important;
+        color: #ffffff !important;
+      }
+      
+      &.mat-accent {
+        background-color: #8b5cf6 !important;
+        color: #ffffff !important;
+      }
+    }
+
+    // Progress spinner
+    .mat-mdc-progress-spinner {
+      circle {
+        stroke: #3b82f6 !important;
+      }
+    }
+
+    // Empty states
+    .empty-state {
+      color: #d1d5db !important;
+      
+      h3 {
+        color: #f9fafb !important;
+      }
+      
+      p {
+        color: #9ca3af !important;
+      }
+    }
+
+    // Resource area cards
+    .resource-area-card {
+      background-color: #374151 !important;
+      border-color: #4b5563 !important;
+      color: #f9fafb !important;
+      
+      .area-header h3 {
+        color: #f9fafb !important;
+      }
+      
+      .stat-value {
+        color: #f9fafb !important;
+      }
+      
+      .stat-label {
+        color: #d1d5db !important;
+      }
+    }
+
+    // Action cards
+    .action-card {
+      background-color: #374151 !important;
+      border-color: #4b5563 !important;
+      
+      mat-card-content {
+        h3 {
+          color: #f9fafb !important;
+        }
+        
+        p {
+          color: #d1d5db !important;
+        }
+      }
+    }
+  }
+}
+
 // Responsive design
 @media (max-width: 768px) {
   .dashboard-container {

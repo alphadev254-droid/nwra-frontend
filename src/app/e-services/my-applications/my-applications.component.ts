@@ -1,4 +1,4 @@
-import {Component, OnInit, ViewChild, ElementRef} from '@angular/core';
+import {Component, OnInit, OnDestroy, ViewChild, ElementRef} from '@angular/core';
 import {CommonModule} from '@angular/common';
 import {FormsModule} from '@angular/forms';
 import {COMMON_MODULES} from '../../custom-material/custom-material.module';
@@ -12,7 +12,9 @@ import {SurfaceWaterPermitService} from '../../shared/services/surface-water-per
 import {AuthService} from '../../shared/services/auth.service';
 import {NotificationService} from '../../shared/services/notification.service';
 import {CoreLicenseTypeService} from '../../shared/services/core-license-type.service';
+import {CacheStorageService} from '../../shared/services/cache-storage.service';
 import {environment} from '../../../environments/environment';
+import {Subscription} from 'rxjs';
 
 // Dialog components
 import {PaymentDialogComponent} from './dialogs/payment-dialog.component';
@@ -31,7 +33,7 @@ import {LicenseSelectionDialogService} from '../../shared/services/license-selec
     templateUrl: './my-applications.component.html',
     styleUrl: './my-applications.component.scss'
 })
-export class MyApplicationsComponent implements OnInit {
+export class MyApplicationsComponent implements OnInit, OnDestroy {
 
     applications: any[] = [];
     filteredApplications: any[] = [];
@@ -101,6 +103,8 @@ filters = {
         { key: 'last_year', label: 'Last Year' }
     ];
 
+    private cacheSubscription: Subscription;
+
     constructor(
         private applicationService: CoreLicenseApplicationService,
         private surfaceWaterPermitService: SurfaceWaterPermitService,
@@ -108,6 +112,7 @@ filters = {
         private notificationService: NotificationService,
         private licenseTypeService: CoreLicenseTypeService,
         private licenseSelectionDialogService: LicenseSelectionDialogService,
+        private cacheService: CacheStorageService,
         private dialog: MatDialog,
         private router: Router
     ) {
@@ -116,6 +121,7 @@ filters = {
     async ngOnInit() {
         try {
             this.currentUser = await this.authService.getCurrentUser();
+            this.setupCacheSubscription();
             await this.loadApplications();
         } catch (error) {
             console.error('Error loading applications:', error);
@@ -125,24 +131,48 @@ filters = {
         }
     }
 
+    private setupCacheSubscription() {
+        const cacheKey = 'my-applications';
+        this.cacheSubscription = this.cacheService.subscribeToKey<any[]>(cacheKey, 'my-applications').subscribe(event => {
+            if (event.action === 'SET' || event.action === 'UPDATE') {
+                this.applications = event.data!.map((app: any) => ({
+                    ...app,
+                    applicationMetadata: JSON.parse(app.applicationMetadata),
+                    applicantEmail: this.currentUser?.emailAddress || app.applicantEmail
+                }));
+                this.applyFilters();
+            }
+        });
+    }
+
     async loadApplications() {
-        try {
-            // Get applications from the main endpoint - it already includes payment status
-            this.applications = await this.applicationService.getMyApplications();
-
-            // Add current user email if not present
-            this.applications = this.applications.map((app: any) => ({
+        const cacheKey = 'my-applications';
+        
+        // Check cache first
+        const cachedData = this.cacheService.get<any[]>(cacheKey);
+        if (cachedData) {
+            this.applications = cachedData.map((app: any) => ({
                 ...app,
-                applicationMetadata:JSON.parse(app.applicationMetadata),
-
+                applicationMetadata: JSON.parse(app.applicationMetadata),
                 applicantEmail: this.currentUser?.emailAddress || app.applicantEmail
             }));
-
-            console.log('Applications loaded:', this.applications);
-
-            // Apply initial filters
             this.applyFilters();
+            this.loading = false;
+        }
 
+        try {
+            // Always fetch fresh data
+            const freshData = await this.applicationService.getMyApplications();
+            this.cacheService.set(cacheKey, freshData, 5);
+            
+            if (!cachedData) {
+                this.applications = freshData.map((app: any) => ({
+                    ...app,
+                    applicationMetadata: JSON.parse(app.applicationMetadata),
+                    applicantEmail: this.currentUser?.emailAddress || app.applicantEmail
+                }));
+                this.applyFilters();
+            }
         } catch (error) {
             console.error('Error loading applications:', error);
             throw error;
@@ -206,6 +236,12 @@ filters = {
                 return 'Needs Revision';
             default:
                 return status || 'Unknown';
+        }
+    }
+
+    ngOnDestroy() {
+        if (this.cacheSubscription) {
+            this.cacheSubscription.unsubscribe();
         }
     }
 

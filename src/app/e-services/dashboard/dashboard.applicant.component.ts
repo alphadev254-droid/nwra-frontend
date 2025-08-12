@@ -9,9 +9,10 @@ import { MatTabsModule } from '@angular/material/tabs';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { AuthService } from '../../shared/services/auth.service';
 import { DashboardService, RoleDashboardData, ApplicantDashboardData, MyApplicationsData, MyLicensesData, QuickActionsData } from '../../shared/services/dashboard.service';
+import { CacheStorageService } from '../../shared/services/cache-storage.service';
 import { Router } from '@angular/router';
 import { Chart, registerables } from 'chart.js';
-import { forkJoin } from 'rxjs';
+import { Subscription } from 'rxjs';
 
 Chart.register(...registerables);
 
@@ -54,10 +55,12 @@ export class DashboardApplicantComponent implements OnInit {
   quickActions: any[] = [];
 
   charts: any = {};
+  private cacheSubscriptions: Subscription[] = [];
 
   constructor(
     private authService: AuthService,
     private dashboardService: DashboardService,
+    private cacheService: CacheStorageService,
     private router: Router
   ) {}
 
@@ -81,10 +84,41 @@ export class DashboardApplicantComponent implements OnInit {
   }
 
   loadStats() {
+    const cacheKey = 'dashboard-stats';
+    
+    // Setup cache subscription
+    const subscription = this.cacheService.subscribeToKey<any>(cacheKey, 'dashboard-stats').subscribe(event => {
+      if (event.action === 'SET' || event.action === 'UPDATE') {
+        const dashData = event.data!.data;
+        this.dashboardData = {
+          myApplications: dashData.myApplications || 0,
+          pendingApplications: dashData.myPendingApplications || 0,
+          approvedApplications: dashData.myApprovedApplications || 0,
+          activeLicenses: dashData.myActiveLicenses || 0
+        };
+      }
+    });
+    this.cacheSubscriptions.push(subscription);
+    
+    // Check cache first
+    const cachedData = this.cacheService.get<any>(cacheKey);
+    if (cachedData) {
+      const dashData = cachedData.data;
+      this.dashboardData = {
+        myApplications: dashData.myApplications || 0,
+        pendingApplications: dashData.myPendingApplications || 0,
+        approvedApplications: dashData.myApprovedApplications || 0,
+        activeLicenses: dashData.myActiveLicenses || 0
+      };
+      this.statsLoading = false;
+    }
+    
+    // Always fetch fresh data
     this.statsLoading = true;
     this.dashboardService.getRoleDashboardData().subscribe({
       next: (data) => {
-        if (data && data.data) {
+        this.cacheService.set(cacheKey, data, 5);
+        if (!cachedData && data && data.data) {
           const dashData = data.data;
           this.dashboardData = {
             myApplications: dashData.myApplications || 0,
@@ -103,10 +137,31 @@ export class DashboardApplicantComponent implements OnInit {
   }
 
   loadApplications() {
+    const cacheKey = 'dashboard-applications';
+    
+    // Setup cache subscription
+    const subscription = this.cacheService.subscribeToKey<any>(cacheKey, 'dashboard-applications').subscribe(event => {
+      if (event.action === 'SET' || event.action === 'UPDATE') {
+        this.myApplications = event.data!.applications || [];
+      }
+    });
+    this.cacheSubscriptions.push(subscription);
+    
+    // Check cache first
+    const cachedData = this.cacheService.get<any>(cacheKey);
+    if (cachedData) {
+      this.myApplications = cachedData.applications || [];
+      this.applicationsLoading = false;
+    }
+    
+    // Always fetch fresh data
     this.applicationsLoading = true;
     this.dashboardService.getMyApplications(0, 10).subscribe({
       next: (data) => {
-        this.myApplications = data.applications || [];
+        this.cacheService.set(cacheKey, data, 5);
+        if (!cachedData) {
+          this.myApplications = data.applications || [];
+        }
         this.applicationsLoading = false;
       },
       error: (error) => {
@@ -117,10 +172,31 @@ export class DashboardApplicantComponent implements OnInit {
   }
 
   loadLicenses() {
+    const cacheKey = 'dashboard-licenses';
+    
+    // Setup cache subscription
+    const subscription = this.cacheService.subscribeToKey<any[]>(cacheKey, 'dashboard-licenses').subscribe(event => {
+      if (event.action === 'SET' || event.action === 'UPDATE') {
+        this.myLicenses = event.data! || [];
+      }
+    });
+    this.cacheSubscriptions.push(subscription);
+    
+    // Check cache first
+    const cachedData = this.cacheService.get<any[]>(cacheKey);
+    if (cachedData) {
+      this.myLicenses = cachedData || [];
+      this.licensesLoading = false;
+    }
+    
+    // Always fetch fresh data
     this.licensesLoading = true;
     this.dashboardService.getMyLicenses().subscribe({
       next: (data) => {
-        this.myLicenses = data || [];
+        this.cacheService.set(cacheKey, data, 5);
+        if (!cachedData) {
+          this.myLicenses = data || [];
+        }
         this.licensesLoading = false;
       },
       error: (error) => {
@@ -131,16 +207,39 @@ export class DashboardApplicantComponent implements OnInit {
   }
 
   loadChartData() {
+    const cacheKey = 'dashboard-chart-data';
+    
+    // Setup cache subscription
+    const subscription = this.cacheService.subscribeToKey<any>(cacheKey, 'dashboard-chart-data').subscribe(event => {
+      if (event.action === 'SET' || event.action === 'UPDATE') {
+        if (event.data! && event.data!.data) {
+          this.applicationStatusDistribution = event.data!.data.applicationStatusDistribution || {};
+          setTimeout(() => this.initializeCharts(), 100);
+        }
+      }
+    });
+    this.cacheSubscriptions.push(subscription);
+    
+    // Check cache first
+    const cachedData = this.cacheService.get<any>(cacheKey);
+    if (cachedData) {
+      if (cachedData && cachedData.data) {
+        this.applicationStatusDistribution = cachedData.data.applicationStatusDistribution || {};
+      }
+      this.chartLoading = false;
+      setTimeout(() => this.initializeCharts(), 100);
+    }
+    
+    // Always fetch fresh data
     this.chartLoading = true;
     this.dashboardService.getRoleDashboardData().subscribe({
       next: (data) => {
-        if (data && data.data) {
+        this.cacheService.set(cacheKey, data, 5);
+        if (!cachedData && data && data.data) {
           this.applicationStatusDistribution = data.data.applicationStatusDistribution || {};
+          setTimeout(() => this.initializeCharts(), 100);
         }
         this.chartLoading = false;
-        setTimeout(() => {
-          this.initializeCharts();
-        }, 100);
       },
       error: (error) => {
         console.error('Error loading chart data:', error);
@@ -297,6 +396,9 @@ export class DashboardApplicantComponent implements OnInit {
   ngOnDestroy() {
     Object.values(this.charts).forEach((chart: any) => {
       if (chart) chart.destroy();
+    });
+    this.cacheSubscriptions.forEach(subscription => {
+      if (subscription) subscription.unsubscribe();
     });
   }
 }

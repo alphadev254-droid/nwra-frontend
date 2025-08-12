@@ -16,6 +16,10 @@ export class ForgotPassword {
   isLoading = false;
   emailSent = false;
 
+  navigateToLogin(): void {
+    window.location.href = '/auth/login';
+  }
+
   onSubmit(): void {
     if (this.email) {
       this.isLoading = true;

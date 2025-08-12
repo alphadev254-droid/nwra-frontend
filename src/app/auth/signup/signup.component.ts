@@ -226,6 +226,10 @@ export class SignupComponent implements OnInit {
     }
   }
 
+  navigateToLogin(): void {
+    window.location.href = '/auth/login';
+  }
+
   signup(e) {
     // Legacy method - not used with survey form
   }

@@ -71,32 +71,7 @@ export const routes: Routes = [
   // Authentication Routes
   {
     path: 'auth',
-    loadComponent: () => import('./auth/layout/auth-layout.component').then(m => m.AuthLayoutComponent),
-    children: [
-      {
-        path: 'login',
-        loadComponent: () => import('./auth/login/login').then(m => m.Login)
-      },
-      {
-        path: 'sign-in',
-        redirectTo: 'login',
-        pathMatch: 'full'
-      },
-      {
-        path: 'forgot-password',
-        loadComponent: () => import('./auth/forgot-password/forgot-password').then(m => m.ForgotPassword)
-      },
-      {
-        path: 'reset-password',
-        loadComponent: () => import('./auth/reset-password/reset-password').then(m => m.ResetPassword)
-      }
-    ]
-  },
-
-  // Signup Route (separate from auth layout)
-  {
-    path: 'auth/signup',
-    loadComponent: () => import('./auth/signup/signup.component').then(m => m.SignupComponent)
+    loadChildren: () => import('./auth/auth.routes').then(m => m.AUTH_ROUTES)
   },
 
   // Legacy route for dashboard (redirect to e-services)

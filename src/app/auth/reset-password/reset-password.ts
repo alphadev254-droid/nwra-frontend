@@ -29,6 +29,10 @@ export class ResetPassword {
     this.showConfirmPassword = !this.showConfirmPassword;
   }
 
+  navigateToLogin(): void {
+    window.location.href = '/auth/login';
+  }
+
   onSubmit(): void {
     if (this.passwords.newPassword && this.passwords.confirmPassword) {
       if (this.passwords.newPassword === this.passwords.confirmPassword) {
@@ -38,7 +42,7 @@ export class ResetPassword {
         setTimeout(() => {
           this.isLoading = false;
           // Navigate to login after successful reset
-          this.router.navigate(['/auth/login']);
+          window.location.href = '/auth/login';
         }, 2000);
       }
     }

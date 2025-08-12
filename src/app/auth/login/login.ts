@@ -45,6 +45,14 @@ export class Login implements OnInit {
     this.showPassword = !this.showPassword;
   }
 
+  navigateToForgotPassword(): void {
+    window.location.href = '/auth/forgot-password';
+  }
+
+  navigateToSignup(): void {
+    window.location.href = '/auth/signup';
+  }
+
   onSubmit(): void {
     this.isLoading = true;
     this.authService

@@ -1,0 +1,450 @@
+import {Component, OnInit} from '@angular/core';
+import {CoreApplicationDocument} from "../../../shared/schema/core-application-document";
+import {NotificationService} from "../../../shared/services/notification.service";
+import {CoreApplicationDocumentService} from "../../../shared/services/core-application-document.service";
+import {ActivatedRoute, Router} from "@angular/router";
+import {NgFor, NgIf} from "@angular/common";
+import {MatIcon} from "@angular/material/icon";
+import {MatCard, MatCardActions, MatCardContent, MatCardHeader, MatCardSubtitle, MatCardTitle} from "@angular/material/card";
+import {MatButton, MatIconButton} from "@angular/material/button";
+import {MatChip, MatChipSet} from "@angular/material/chips";
+import {MatMenu, MatMenuItem, MatMenuTrigger} from "@angular/material/menu";
+import {DatePipe} from "@angular/common";
+import {COMMON_MODULES} from "../../../custom-material/custom-material.module";
+import {MatDialog} from "@angular/material/dialog";
+import {DocumentPreviewDialogComponent} from "./document-preview-dialog/document-preview-dialog.component";
+import {MatButtonToggle, MatButtonToggleGroup} from "@angular/material/button-toggle";
+import {MatFormField, MatLabel} from "@angular/material/form-field";
+import {MatInput} from "@angular/material/input";
+import {MatSelect} from "@angular/material/select";
+import {MatOption} from "@angular/material/core";
+import {FormsModule} from "@angular/forms";
+import {MatCheckbox} from "@angular/material/checkbox";
+import {MatTab, MatTabGroup} from "@angular/material/tabs";
+import {MatDatepicker, MatDatepickerInput, MatDatepickerToggle} from "@angular/material/datepicker";
+import {MatNativeDateModule} from "@angular/material/core";
+import {CustomTableComponent} from '../../../components/ui/custom-table/custom-table.component';
+import {CustomTableVars} from '../../../components/ui/custom-table/custom-table-vars';
+import {TableColumn} from '../../../components/ui/custom-table/TableColumn';
+
+@Component({
+  selector: 'app-application-documents',
+  standalone: true,
+  imports: [
+    CustomTableComponent,
+    NgFor,
+    NgIf,
+    MatIcon,
+    MatCard,
+    MatCardActions,
+    MatCardContent,
+    MatCardHeader,
+    MatCardSubtitle,
+    MatCardTitle,
+    MatButton,
+    MatIconButton,
+    MatChip,
+    DatePipe,
+    MatMenu,
+    MatMenuItem,
+    MatMenuTrigger,
+    MatButtonToggle,
+    MatButtonToggleGroup,
+    MatFormField,
+    MatLabel,
+    MatInput,
+    MatCheckbox,
+    MatTab,
+    MatTabGroup,
+    MatDatepicker,
+    MatDatepickerInput,
+    MatDatepickerToggle,
+    MatNativeDateModule,
+    FormsModule,
+    COMMON_MODULES
+  ],
+  templateUrl: './application-documents.component.html',
+  styleUrl: './application-documents.component.scss'
+})
+export class ApplicationDocumentsComponent  extends CustomTableVars implements OnInit{
+  data: CoreApplicationDocument[] = [];
+  filteredData: CoreApplicationDocument[] = [];
+  viewMode: string = 'grid';
+
+  // Filter properties
+  searchTerm: string = '';
+  selectedCategories: string[] = [];
+  selectedFileTypes: string[] = [];
+  selectedDateRanges: string[] = [];
+  customStartDate: Date | null = null;
+  customEndDate: Date | null = null;
+  showFiltersDropdown: boolean = false;
+
+  // Filter options
+  categories: string[] = ['Identity', 'Financial', 'Technical', 'Legal', 'Environmental'];
+  fileTypes: string[] = ['Documents', 'Images', 'Videos', 'Archives'];
+  dateRanges: string[] = ['Today', 'This Week', 'This Month', 'This Year'];
+  cols: TableColumn[] = [
+    {name: 'Document ID', dataKey:'id', position:'right', isSortable: true},
+    {name: 'Application', dataKey:'coreLicenseApplication.id', position:'right', isSortable: true},
+    {name: 'Document name', dataKey:'name', position:'right', isSortable: true},
+    {name: 'Status', dataKey:'applicationStatus.name', position:'right', isSortable: true},
+    {name: 'Date created', dataKey:'dateCreated', position:'right', isSortable: true},
+    {name: 'Date updated', dataKey:'dateUpdated', position:'right', isSortable: true},
+  ];
+  override canAdd = true;
+  override canEdit = true;
+  override canDelete = true;
+  constructor(private applicationDocumentService: CoreApplicationDocumentService,
+              private route: ActivatedRoute,
+              private router: Router,
+              private notificationService: NotificationService,
+              private dialog: MatDialog) {
+    super();
+  }
+  ngOnInit(): void {
+    this.loadData();
+  }
+
+  override loadData() {
+    this.applicationDocumentService.getAll(this.pageIndex?? 0, this.pageSize?? this.initPageSize, this.searchText).then((res) => {
+      this.data = res.data as CoreApplicationDocument[];
+      this.filteredData = [...this.data];
+      this.totalRows = res.count;
+      this.applyFilters();
+    });
+  }
+  action(obj:{action: string, row: any}) {
+    const element: CoreApplicationDocument = obj.row as CoreApplicationDocument;
+    if (obj.action === 'delete') {
+      this.notificationService.coreConfirm().then( (res) => {
+        if(res) {
+          this.applicationDocumentService.delete(element).then( () => {
+            this.data = this.data.filter(it => it.id !== element.id);
+            this.notificationService.coreSuccess('Success', 'DB deleted successfully');
+          });
+        }
+      })
+    } else if (obj.action === 'edit') {
+      this.router.navigate(['edit', element.id], { relativeTo: this.route }).then(() => {});
+    } else if (obj.action === 'create') {
+      this.router.navigate(['create'], { relativeTo: this.route }).then(() => {});
+    }
+  }
+
+  override filterData(val: string) {
+    this.searchText = val;
+    this.loadData();
+  }
+
+  getFileIcon(fileName: string): string {
+    const extension = fileName.split('.').pop()?.toLowerCase();
+    switch (extension) {
+      case 'pdf':
+        return 'picture_as_pdf';
+      case 'doc':
+      case 'docx':
+        return 'description';
+      case 'xls':
+      case 'xlsx':
+        return 'table_chart';
+      case 'ppt':
+      case 'pptx':
+        return 'slideshow';
+      case 'jpg':
+      case 'jpeg':
+      case 'png':
+      case 'gif':
+        return 'image';
+      case 'zip':
+      case 'rar':
+        return 'archive';
+      case 'txt':
+        return 'text_snippet';
+      default:
+        return 'insert_drive_file';
+    }
+  }
+
+  getFileIconColor(fileName: string): string {
+    const extension = fileName.split('.').pop()?.toLowerCase();
+    switch (extension) {
+      case 'pdf':
+        return '#dc2626'; // red
+      case 'doc':
+      case 'docx':
+        return '#2563eb'; // blue
+      case 'xls':
+      case 'xlsx':
+        return '#059669'; // green
+      case 'ppt':
+      case 'pptx':
+        return '#ea580c'; // orange
+      case 'jpg':
+      case 'jpeg':
+      case 'png':
+      case 'gif':
+        return '#7c3aed'; // purple
+      case 'zip':
+      case 'rar':
+        return '#6b7280'; // gray
+      case 'txt':
+        return '#374151'; // dark gray
+      default:
+        return '#6b7280'; // gray
+    }
+  }
+
+  getStatusColor(category: string): string {
+    switch (category?.toLowerCase()) {
+      case 'identity':
+        return '#3b82f6'; // blue
+      case 'financial':
+        return '#059669'; // green
+      case 'technical':
+        return '#ea580c'; // orange
+      case 'legal':
+        return '#dc2626'; // red
+      case 'environmental':
+        return '#7c3aed'; // purple
+      default:
+        return '#6b7280'; // gray
+    }
+  }
+
+  downloadDocument(document: CoreApplicationDocument) {
+    // Implement download logic
+    console.log('Download document:', document);
+  }
+
+  viewDocument(document: CoreApplicationDocument) {
+    const fileType = this.getFileTypeFromUrl(document.documentUrl);
+
+    // Check if file can be previewed in dialog
+    if (this.canPreviewInDialog(fileType)) {
+      const dialogRef = this.dialog.open(DocumentPreviewDialogComponent, {
+        width: '90vw',
+        maxWidth: '1200px',
+        height: '90vh',
+        data: {
+          document: document,
+          documentUrl: document.documentUrl
+        }
+      });
+
+      dialogRef.afterClosed().subscribe(result => {
+        console.log('Dialog was closed');
+      });
+    } else {
+      // Open in new tab for better browser support
+      window.open(document.documentUrl, '_blank');
+    }
+  }
+
+  private getFileTypeFromUrl(url: string): string {
+    return url.split('.').pop()?.toLowerCase() || 'unknown';
+  }
+
+  private canPreviewInDialog(fileType: string): boolean {
+    const previewableTypes = ['jpg', 'jpeg', 'png', 'gif', 'bmp', 'svg', 'mp4', 'avi', 'mov', 'webm', 'txt', 'json', 'xml', 'csv'];
+    return previewableTypes.includes(fileType);
+  }
+
+  // Filter methods
+  applyFilters() {
+    this.filteredData = this.data.filter(document => {
+      // Search term filter
+      const matchesSearch = !this.searchTerm ||
+        document.documentUrl.toLowerCase().includes(this.searchTerm.toLowerCase()) ||
+        document.coreLicenseApplication?.id.toString().includes(this.searchTerm.toLowerCase());
+
+      // Category filter
+      const matchesCategory = this.selectedCategories.length === 0 ||
+        this.selectedCategories.some(cat =>
+          document.coreDocumentCategory?.name?.toLowerCase() === cat.toLowerCase()
+        );
+
+      // File type filter
+      const matchesFileType = this.selectedFileTypes.length === 0 ||
+        this.selectedFileTypes.some(type => this.matchesFileTypeCategory(document.documentUrl, type));
+
+      // Date range filter
+      const matchesDateRange = this.matchesDateFilter(document.dateCreated);
+
+      return matchesSearch && matchesCategory && matchesFileType && matchesDateRange;
+    });
+  }
+
+  private matchesFileTypeCategory(documentUrl: string, category: string): boolean {
+    const extension = this.getFileTypeFromUrl(documentUrl).toLowerCase();
+
+    switch (category) {
+      case 'Documents':
+        return ['pdf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx', 'txt', 'csv'].includes(extension);
+      case 'Images':
+        return ['jpg', 'jpeg', 'png', 'gif', 'bmp', 'svg', 'webp'].includes(extension);
+      case 'Videos':
+        return ['mp4', 'avi', 'mov', 'wmv', 'flv', 'webm', 'mkv'].includes(extension);
+      case 'Archives':
+        return ['zip', 'rar', '7z', 'tar', 'gz'].includes(extension);
+      default:
+        return true;
+    }
+  }
+
+  private matchesDateFilter(dateCreated: Date | string): boolean {
+    const documentDate = new Date(dateCreated);
+
+    // Check preset date ranges
+    const presetsMatch = this.selectedDateRanges.length === 0 ||
+      this.selectedDateRanges.some(range => this.matchesSpecificDateRange(documentDate, range));
+
+    // Check custom date range
+    const customMatch = this.matchesCustomDateRange(documentDate);
+
+    // If no filters are set, show all
+    if (this.selectedDateRanges.length === 0 && !this.customStartDate && !this.customEndDate) {
+      return true;
+    }
+
+    // If both preset and custom filters are set, document must match at least one
+    return presetsMatch || customMatch;
+  }
+
+  private matchesSpecificDateRange(documentDate: Date, range: string): boolean {
+    const now = new Date();
+
+    switch (range) {
+      case 'Today':
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        const docDate = new Date(documentDate);
+        docDate.setHours(0, 0, 0, 0);
+        return docDate.getTime() === today.getTime();
+
+      case 'This Week':
+        const weekStart = new Date();
+        weekStart.setDate(weekStart.getDate() - weekStart.getDay());
+        weekStart.setHours(0, 0, 0, 0);
+        return documentDate >= weekStart;
+
+      case 'This Month':
+        const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+        return documentDate >= monthStart;
+
+      case 'This Year':
+        const yearStart = new Date(now.getFullYear(), 0, 1);
+        return documentDate >= yearStart;
+
+      default:
+        return true;
+    }
+  }
+
+  private matchesCustomDateRange(documentDate: Date): boolean {
+    if (!this.customStartDate && !this.customEndDate) {
+      return false;
+    }
+
+    const docTime = documentDate.getTime();
+
+    if (this.customStartDate && this.customEndDate) {
+      const startTime = new Date(this.customStartDate).setHours(0, 0, 0, 0);
+      const endTime = new Date(this.customEndDate).setHours(23, 59, 59, 999);
+      return docTime >= startTime && docTime <= endTime;
+    } else if (this.customStartDate) {
+      const startTime = new Date(this.customStartDate).setHours(0, 0, 0, 0);
+      return docTime >= startTime;
+    } else if (this.customEndDate) {
+      const endTime = new Date(this.customEndDate).setHours(23, 59, 59, 999);
+      return docTime <= endTime;
+    }
+
+    return false;
+  }
+
+  onSearchChange() {
+    this.applyFilters();
+  }
+
+
+  toggleCategory(category: string) {
+    const index = this.selectedCategories.indexOf(category);
+    if (index > -1) {
+      this.selectedCategories.splice(index, 1);
+    } else {
+      this.selectedCategories.push(category);
+    }
+    this.applyFilters();
+  }
+
+  toggleFileType(fileType: string) {
+    const index = this.selectedFileTypes.indexOf(fileType);
+    if (index > -1) {
+      this.selectedFileTypes.splice(index, 1);
+    } else {
+      this.selectedFileTypes.push(fileType);
+    }
+    this.applyFilters();
+  }
+
+  toggleDateRange(dateRange: string) {
+    const index = this.selectedDateRanges.indexOf(dateRange);
+    if (index > -1) {
+      this.selectedDateRanges.splice(index, 1);
+    } else {
+      this.selectedDateRanges.push(dateRange);
+    }
+    this.applyFilters();
+  }
+
+  isCategorySelected(category: string): boolean {
+    return this.selectedCategories.includes(category);
+  }
+
+  isFileTypeSelected(fileType: string): boolean {
+    return this.selectedFileTypes.includes(fileType);
+  }
+
+  isDateRangeSelected(dateRange: string): boolean {
+    return this.selectedDateRanges.includes(dateRange);
+  }
+
+  onCustomDateChange() {
+    this.applyFilters();
+  }
+
+  clearFilters() {
+    this.searchTerm = '';
+    this.selectedCategories = [];
+    this.selectedFileTypes = [];
+    this.selectedDateRanges = [];
+    this.customStartDate = null;
+    this.customEndDate = null;
+    this.applyFilters();
+  }
+
+  getActiveFiltersCount(): number {
+    let count = this.selectedCategories.length + this.selectedFileTypes.length + this.selectedDateRanges.length;
+    if (this.customStartDate || this.customEndDate) {
+      count++;
+    }
+    return count;
+  }
+
+  getCategoryFiltersCount(): number {
+    return this.selectedCategories.length;
+  }
+
+  getFileTypeFiltersCount(): number {
+    return this.selectedFileTypes.length;
+  }
+
+  getDateFiltersCount(): number {
+    let count = this.selectedDateRanges.length;
+    if (this.customStartDate || this.customEndDate) {
+      count++;
+    }
+    return count;
+  }
+}

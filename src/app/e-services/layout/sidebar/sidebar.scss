@@ -1,0 +1,69 @@
+/* Floating overlay scrollbar */
+.custom-scrollbar {
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE/Edge */
+  
+  /* Hide default scrollbar */
+  &::-webkit-scrollbar {
+    width: 0;
+    background: transparent;
+  }
+  
+  /* Show floating scrollbar on hover */
+  &:hover::-webkit-scrollbar {
+    width: 4px;
+  }
+  
+  &::-webkit-scrollbar-track {
+    background: transparent;
+    border-radius: 0;
+  }
+  
+  &::-webkit-scrollbar-thumb {
+    background: rgba(59, 130, 246, 0.6);
+    border-radius: 2px;
+    transition: all 0.3s ease;
+    opacity: 0;
+    
+    /* Floating effect - positioned over content */
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  }
+  
+  /* Show thumb on hover */
+  &:hover::-webkit-scrollbar-thumb {
+    opacity: 1;
+    background: rgba(59, 130, 246, 0.8);
+  }
+  
+  &::-webkit-scrollbar-thumb:hover {
+    background: rgba(37, 99, 235, 0.9) !important;
+    width: 6px;
+  }
+  
+  &::-webkit-scrollbar-thumb:active {
+    background: rgba(29, 78, 216, 1) !important;
+  }
+  
+  /* Ensure scrollbar floats over content */
+  &::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+}
+
+.dark .custom-scrollbar {
+  &::-webkit-scrollbar-thumb {
+    background: rgba(96, 165, 250, 0.6);
+  }
+  
+  &:hover::-webkit-scrollbar-thumb {
+    background: rgba(96, 165, 250, 0.8);
+  }
+  
+  &::-webkit-scrollbar-thumb:hover {
+    background: rgba(147, 197, 253, 0.9) !important;
+  }
+  
+  &::-webkit-scrollbar-thumb:active {
+    background: rgba(59, 130, 246, 1) !important;
+  }
+}

@@ -1,0 +1,9 @@
+:host {
+  display: block;
+}
+
+::ng-deep .mat-mdc-dialog-container {
+  padding: 0 !important;
+  border-radius: 12px !important;
+  overflow: hidden !important;
+}

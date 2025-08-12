@@ -1,0 +1,106 @@
+// Tab styling - keep Material tabs
+.my-custom-class {
+  border-width: 9px;
+  border-style: solid;
+  border-color: red;
+}
+
+:host ::ng-deep .mat-mdc-tab-label-active {
+  border-width: 9px;
+  border-style: solid;
+  border-color: orange;
+}
+
+.mat-mdc-tab-group {
+  min-height: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
+
+  @media (prefers-color-scheme: dark) {
+    background-color: #111827;
+  }
+}
+
+.mat-mdc-tab-label {
+  font-weight: bold;
+  font-size: 1.25em;
+  transition: color 0.2s ease;
+
+  @media (prefers-color-scheme: dark) {
+    color: #e5e7eb;
+  }
+}
+
+
+.mat-mdc-tab-body-content {
+  padding-top: 10px !important;
+  overflow: hidden !important;
+  height: 100% !important;
+
+  @media (prefers-color-scheme: dark) {
+    background-color: #111827;
+    color: #e5e7eb;
+  }
+}
+
+.mat-mdc-tab-body-wrapper {
+  border: #ff3a82;
+  display: block !important;
+}
+
+// Container styling
+.container {
+  // padding: 24px;
+}
+
+.container.tab-container {
+  margin-bottom: 100px !important;
+}
+
+// Image styling for cards
+img {
+  transition: opacity 0.2s ease;
+
+  @media (prefers-color-scheme: dark) {
+    opacity: 0.9;
+  }
+}
+
+// Utility classes
+.text-oneline {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+// Button styling for Material buttons (keep mat-button)
+.mat-mdc-button {
+  border-radius: 4px;
+  transition: all 0.2s ease;
+  font-weight: 500;
+
+  @media (prefers-color-scheme: dark) {
+    &:not(.text-blue-600):not(.text-blue-400) {
+      color: #60a5fa;
+    }
+
+    &:hover:not(.text-blue-600):not(.text-blue-400) {
+      background-color: rgba(96, 165, 250, 0.1);
+    }
+  }
+}
+
+// Icon styling
+mat-icon {
+  @media (prefers-color-scheme: dark) {
+    color: inherit;
+  }
+}
+
+// Grid layout
+.responsive-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 24px;
+}

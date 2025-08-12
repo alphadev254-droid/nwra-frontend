@@ -1,0 +1,201 @@
+<!-- Header -->
+<header class="bg-white/50 dark:bg-white/50 border-b  border-gray-200 dark:border-gray-700 pt-3 sm:pt-4">
+  <div class="flex items-center py-2 justify-between">
+
+    <!-- Mobile Menu Button & Page Title Area -->
+    <div class="flex items-center ps-2 space-x-2 sm:space-x-4 flex-1 min-w-0">
+      <!-- Mobile Menu Toggle -->
+      <button
+        *ngIf="isMobile"
+        (click)="toggleSidebar()"
+        class="p-1.5 sm:p-2 text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-md transition-colors md:hidden flex-shrink-0"
+      >
+        <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+        </svg>
+      </button>
+
+      <!-- Page Title -->
+      <div class="min-w-0 flex-1">
+        <h1
+          class="text-lg sm:text-xl lg:text-2xl font-bold text-gray-800 dark:text-gray-100 truncate">{{ currentPageTitle }}</h1>
+        <p class="text-xs sm:text-sm text-gray-600 dark:text-gray-400 hidden xs:block">National Water Resources
+          Authority</p>
+      </div>
+    </div>
+
+    <!-- Header Actions -->
+    <div class="flex items-center space-x-1 sm:space-x-2 lg:space-x-4 flex-shrink-0">
+      <button (click)="showAbout()"
+              mat-button
+              matTooltip="About"
+              class="relative p-2 text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300 transition-colors">
+        <mat-icon>info</mat-icon>
+        About
+      </button>
+      <!-- Search Button - Hidden on very small screens -->
+      <button (click)="openSearch()"
+              mat-icon-button
+              class="hidden sm:flex relative p-2 text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300 transition-colors">
+        <svg class="w-5 h-5 lg:w-6 lg:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+        </svg>
+      </button>
+
+      <!-- Notifications -->
+      <div class="relative">
+        <button
+          mat-icon-button
+          [matMenuTriggerFor]="notificationsMenu"
+          class="relative p-1.5 sm:p-2 text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300 transition-colors">
+         <mat-icon>notifications</mat-icon>
+          <span
+            class="absolute -top-0.5 -right-0.5 sm:-top-1 sm:-right-1 bg-red-500 dark:bg-red-600 text-white text-xs rounded-full h-3.5 w-3.5 sm:h-4 sm:w-4 lg:h-5 lg:w-5 flex items-center justify-center text-xs">3</span>
+        </button>
+
+        <mat-menu #notificationsMenu="matMenu" class="notifications-dropdown-menu !max-w-[80vw]  !min-w-[450px]">
+          <div class="" (click)="$event.stopPropagation()">
+            <app-header-notifications></app-header-notifications>
+          </div>
+        </mat-menu>
+      </div>
+
+      <!-- User Profile Dropdown - Responsive visibility -->
+      <div class="block pe-3 relative">
+        <button mat-button [matMenuTriggerFor]="userMenu" #menuTrigger="matMenuTrigger"
+                class="!py-6 !bg-white !border !border-gray-200 !rounded-md !justify-start gap-3">
+          <span class="flex gap-3 items-center">
+            <div [class]="getAvatarColor()+' w-8 h-8 rounded-full flex items-center justify-center'">
+            <span class="text-white text-sm font-medium">{{ getUserInitials() }}</span>
+          </div>
+            <div class="text-right hidden lg:block">
+            <p class="text-sm font-medium text-gray-800 dark:text-gray-100">{{ userName }}</p>
+            <p class="text-xs text-gray-600 dark:text-gray-400">{{ userGroup }}</p>
+          </div>
+
+          <mat-icon class="text-gray-400">keyboard_arrow_down</mat-icon>
+          </span>
+        </button>
+
+        <mat-menu #userMenu="matMenu" class="user-dropdown-menu">
+          <div
+            class="bg-white dark:bg-gray-800"
+            (click)="$event.stopPropagation()">
+
+            <!-- User Info Header -->
+            <div
+              class="px-4 py-3 bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-gray-700 dark:to-gray-600 border-b border-gray-200 dark:border-gray-600">
+              <div class="flex items-center space-x-3">
+                <div
+                  [class]="getAvatarColor()+' w-10 h-10 rounded-full flex items-center justify-center ring-2 ring-white dark:ring-gray-800'">
+                  <span class="text-white text-sm font-semibold">{{ getUserInitials() }}</span>
+                </div>
+                <div class="flex-1 min-w-0">
+                  <p class="text-sm font-semibold text-gray-900 dark:text-gray-100 truncate">{{ userName }}</p>
+                  <p class="text-xs text-gray-600 dark:text-gray-400 truncate">{{ userGroup }}</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tabs -->
+            <mat-tab-group dynamicHeight class="user-menu-tabs water-license-theme">
+              <!-- Profile Tab -->
+              <mat-tab>
+                <ng-template mat-tab-label>
+                  <div class="flex items-center gap-3 text-blue-600 dark:text-blue-400">
+                    <mat-icon class="mr-2">person</mat-icon>
+                    Profile
+                  </div>
+                </ng-template>
+
+                <div class="py-4 space-y-2">
+                  <button
+                    class="w-full flex items-center px-3 py-2.5 text-sm text-gray-700 dark:text-gray-300 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded-sm transition-colors"
+                    (click)="viewProfile()">
+                    <mat-icon class="mr-3 text-blue-700 dark:text-blue-400">person</mat-icon>
+                    <span>View Profile</span>
+                  </button>
+                  <button
+                    class="w-full flex items-center px-3 py-2.5 text-sm text-gray-700 dark:text-gray-300 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded-sm transition-colors"
+                    (click)="openHistory()">
+                    <mat-icon class="mr-3 text-blue-600 dark:text-blue-400">history</mat-icon>
+                    <span>Activity History</span>
+                  </button>
+                </div>
+              </mat-tab>
+
+              <!-- Settings Tab -->
+              <mat-tab>
+                <ng-template mat-tab-label>
+                  <div class="flex items-center gap-3 text-blue-600 dark:text-blue-400">
+                    <mat-icon class="mr-2">settings</mat-icon>
+                    Settings
+                  </div>
+                </ng-template>
+
+
+                <div class="py-4 space-y-2">
+                  <button
+                    class="w-full flex items-center px-3 py-2.5 text-sm text-gray-700 dark:text-gray-300 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded-sm transition-colors"
+                    (click)="openAccountSettings()">
+                    <mat-icon class="mr-3 text-blue-700 dark:text-blue-400">settings</mat-icon>
+                    <span>Account Settings</span>
+                  </button>
+                  <button
+                    class="w-full flex items-center px-3 py-2.5 text-sm text-gray-700 dark:text-gray-300 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded-sm transition-colors"
+                    (click)="openPrivacyCenter()">
+                    <mat-icon class="mr-3 text-blue-600 dark:text-blue-400">privacy_tip</mat-icon>
+                    <span>Privacy Center</span>
+                  </button>
+                  <button
+                    class="w-full flex items-center px-3 py-2.5 text-sm text-gray-700 dark:text-gray-300 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded-sm transition-colors"
+                    (click)="openSupport()">
+                    <mat-icon class="mr-3 text-blue-600 dark:text-blue-400">help_outline</mat-icon>
+                    <span>Help & Support</span>
+                  </button>
+                  <button
+                    class="w-full flex items-center px-3 py-2.5 text-sm text-gray-700 dark:text-gray-300 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded-sm transition-colors"
+                    (click)="openFeedback()">
+                    <mat-icon class="mr-3 text-blue-600 dark:text-blue-400">feedback</mat-icon>
+                    <span>Send Feedback</span>
+                  </button>
+                </div>
+              </mat-tab>
+            </mat-tab-group>
+            <div class="border-t border-gray-200 dark:border-gray-600 pt-2 mt-3">
+              <button
+                mat-button
+                class="w-full flex !items-center !justify-center !px-3 !py-2.5 !text-sm !font-medium !text-red-600 dark:!text-red-400 hover:!bg-red-50 dark:!hover:bg-red-900/20 !rounded-sm !transition-colors"
+                (click)="logout()">
+                <mat-icon class="mr-2">logout</mat-icon>
+                <span>Sign Out</span>
+              </button>
+            </div>
+          </div>
+        </mat-menu>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile Secondary Toolbar -->
+  <div class="sm:hidden mt-2 pt-2 border-t border-gray-100 dark:border-gray-700" *ngIf="isMobile">
+    <div class="flex items-center justify-between">
+      <p class="text-xs text-gray-600 dark:text-gray-400 truncate">{{ currentPageTitle }} - NRWA</p>
+      <button (click)="openSearch()"
+              class="text-xs text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 px-2 py-1 rounded">
+        <svg class="w-3 h-3 inline mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+        </svg>
+        Search
+      </button>
+    </div>
+  </div>
+  @if (loggedInUser) {
+    <div class="border-t bg-gray-200/50 border-gray-100 dark:border-gray-700">
+      <app-custom-breadcrumb></app-custom-breadcrumb>
+    </div>
+  }
+</header>
+

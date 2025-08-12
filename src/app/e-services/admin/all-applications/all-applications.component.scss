@@ -1,0 +1,1083 @@
+.all-applications-container {
+  padding: 1.5rem;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+// Header section
+.header-section {
+  margin-bottom: 2rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.header-content {
+  flex: 1;
+}
+
+.page-title {
+  font-size: 2rem;
+  font-weight: 600;
+  color: #1f2937;
+  margin: 0 0 0.5rem 0;
+}
+
+.page-description {
+  color: #6b7280;
+  margin: 0;
+  font-size: 1rem;
+}
+
+.header-stats {
+  display: flex;
+  gap: 1rem;
+}
+
+.stat-card {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  background: white;
+  padding: .5rem;
+  border-radius: 12px;
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  border: 1px solid #e5e7eb;
+  min-width: 140px;
+}
+
+.stat-icon {
+  color: #3b82f6;
+  font-size: 16px;
+  width: 16px;
+  height: 16px;
+}
+
+.stat-content {
+  display: flex;
+  flex-direction: column;
+}
+
+.stat-number {
+  font-size: .75rem;
+  font-weight: 700;
+  color: #1f2937;
+  line-height: 1;
+}
+
+.stat-label {
+  font-size: 0.55rem;
+  color: #6b7280;
+  text-transform: uppercase;
+  font-weight: 500;
+}
+
+// Filters section
+.filters-section {
+  border-radius: 8px;
+  margin-bottom: 1.5rem;
+}
+
+.filters-row {
+  display: flex;
+  gap: 1rem;
+  align-items: flex-end;
+  flex-wrap: wrap;
+}
+
+.search-field {
+  flex: 1;
+  min-width: 250px;
+}
+
+.search-input-wrapper {
+  position: relative;
+  width: 100%;
+}
+
+.search-icon {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #6b7280;
+  font-size: 20px;
+  z-index: 1;
+}
+
+.search-input {
+  width: 100%;
+  height: 56px;
+  padding: 0 16px 0 48px;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  background-color: white;
+  font-size: 16px;
+  color: #374151;
+  outline: none;
+  transition: all 0.2s ease;
+  
+  &::placeholder {
+    color: #9ca3af;
+  }
+  
+  &:focus {
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+  }
+  
+  &:hover:not(:focus) {
+    border-color: #d1d5db;
+  }
+}
+
+.filters-dropdown-container {
+  position: relative;
+}
+
+.filters-dropdown-btn {
+  height: 56px;
+  border: 1px solid #e5e7eb;
+  background-color: white;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0 1rem;
+  white-space: nowrap;
+}
+
+.filters-dropdown-btn:hover {
+  background-color: #f9fafb;
+}
+
+.filter-badge {
+  background-color: #3b82f6;
+  color: white;
+  border-radius: 50%;
+  width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+// Filters menu styling
+::ng-deep .filters-menu .mat-mdc-menu-panel {
+  background-color: white !important;
+  border: 1px solid #e5e7eb !important;
+  border-radius: 8px !important;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06) !important;
+  min-width: 600px !important;
+  width: 600px !important;
+  max-height: none !important;
+  overflow: visible !important;
+}
+
+.filters-menu-content {
+  width: 100%;
+  max-height: none;
+  overflow: visible;
+}
+
+.filter-tabs {
+  background-color: white;
+}
+
+.filter-tab-content {
+  padding: 1rem;
+  max-height: 350px;
+  overflow-y: auto;
+}
+
+.filter-options {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.filter-radio {
+  font-size: 0.875rem;
+}
+
+.filter-actions {
+  padding: 1rem;
+  background-color: #f9fafb;
+  border-top: 1px solid #e5e7eb;
+}
+
+.clear-filters-btn {
+  width: 100%;
+  color: #6b7280;
+}
+
+.clear-filters-btn:hover {
+  background-color: #f3f4f6;
+}
+
+// Bulk actions bar
+.bulk-actions-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+  color: white;
+  padding: 1rem 1.5rem;
+  border-radius: 8px;
+  margin-bottom: 1rem;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+}
+
+.bulk-actions-info {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 500;
+
+  mat-icon {
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
+  }
+}
+
+.bulk-actions-buttons {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.bulk-action-btn {
+  background-color: rgba(255, 255, 255, 0.1) !important;
+  color: white !important;
+  border-color: rgba(255, 255, 255, 0.3) !important;
+  font-weight: 500 !important;
+
+  &:hover {
+    background-color: rgba(255, 255, 255, 0.2) !important;
+    border-color: rgba(255, 255, 255, 0.5) !important;
+  }
+
+  mat-icon {
+    margin-right: 0.5rem;
+  }
+}
+
+.clear-selection-btn {
+  color: rgba(255, 255, 255, 0.8) !important;
+  
+  &:hover {
+    background-color: rgba(255, 255, 255, 0.1) !important;
+    color: white !important;
+  }
+
+  mat-icon {
+    margin-right: 0.5rem;
+  }
+}
+
+// Loading state
+.loading-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 3rem;
+  color: #6b7280;
+  gap: 1rem;
+}
+
+// Applications table
+.applications-table-container {
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  overflow: hidden;
+  margin-bottom: 2rem;
+}
+
+.applications-table {
+  width: 100%;
+  border-collapse: collapse;
+  
+  .mat-mdc-header-row {
+    background-color: #f9fafb;
+    border-bottom: 1px solid #e5e7eb;
+  }
+  
+  .mat-mdc-row {
+    border-bottom: 1px solid #f3f4f6;
+    transition: background-color 0.2s ease;
+    
+    &:hover {
+      background-color: #f9fafb;
+    }
+    
+    &:last-child {
+      border-bottom: none;
+    }
+  }
+  
+  .mat-mdc-header-cell {
+    font-weight: 600;
+    color: #374151;
+    font-size: 0.875rem;
+    text-transform: uppercase;
+    letter-spacing: 0.025em;
+    padding: 1rem 0.75rem;
+    border-bottom: 1px solid #e5e7eb;
+    
+    &.actions-column {
+      position: sticky;
+      right: 0;
+      background-color: #f9fafb;
+      border-left: 1px solid #e5e7eb;
+      z-index: 11;
+    }
+  }
+  
+  .mat-mdc-cell {
+    padding: 1rem 0.75rem;
+    color: #374151;
+    font-size: 0.875rem;
+    border-bottom: 1px solid #f3f4f6;
+    vertical-align: middle;
+    
+    &.actions-column {
+      position: sticky;
+      right: 0;
+      background-color: white;
+      border-left: 1px solid #e5e7eb;
+      z-index: 10;
+    }
+  }
+  
+  .mat-mdc-row:hover .mat-mdc-cell.actions-column {
+    background-color: #f9fafb;
+  }
+}
+
+// Column specific styles
+.checkbox-column {
+  width: 60px;
+  text-align: center;
+}
+
+.applicant-column {
+  min-width: 200px;
+}
+
+.type-column {
+  width: 180px;
+}
+
+.status-column {
+  width: 140px;
+}
+
+.payment-column {
+  width: 160px;
+}
+
+.date-column {
+  width: 120px;
+}
+
+.actions-column {
+  width: 80px;
+  text-align: center;
+}
+
+// Applicant info styling
+.applicant-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.applicant-name {
+  font-weight: 600;
+  color: #1f2937;
+  font-size: 0.875rem;
+}
+
+.applicant-email {
+  color: #6b7280;
+  font-size: 0.75rem;
+}
+
+// Type info container
+.type-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+// Application type badge styling
+.application-type-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.25rem 0.5rem;
+  border-radius: 16px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: white;
+  min-width: max-content;
+  justify-content: center;
+  position: relative;
+}
+
+.type-icon {
+  font-size: 14px !important;
+  width: 14px !important;
+  height: 14px !important;
+}
+
+.type-text {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.025em;
+}
+
+.version-badge {
+  background-color: rgba(255, 255, 255, 0.3);
+  padding: 0.125rem 0.25rem;
+  border-radius: 8px;
+  font-size: 0.65rem;
+  font-weight: 700;
+  margin-left: 0.25rem;
+}
+
+// License type styling
+.license-type {
+  font-size: 0.75rem;
+  color: #6b7280;
+  font-weight: 500;
+  text-align: center;
+}
+
+// Status chip styling
+.status-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.375rem 0.75rem;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: white;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  min-width: 80px;
+  justify-content: center;
+  
+  &:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+  }
+}
+
+.status-icon {
+  font-size: 14px !important;
+  width: 14px !important;
+  height: 14px !important;
+}
+
+.status-text {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.025em;
+}
+
+// Payment container styling
+.payment-container {
+  cursor: pointer;
+  padding: 0.05rem;
+  border-radius: .4rem;
+  transition: background-color 0.2s ease;
+  
+  &:hover {
+    background-color: #f3f4f6;
+  }
+}
+
+// All paid status styling
+.payment-all-paid {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.375rem 0.75rem;
+  border-radius: 16px;
+  background-color: #10b981;
+  color: white;
+  font-size: 0.75rem;
+  font-weight: 600;
+  
+  .success-icon {
+    font-size: 16px !important;
+    width: 16px !important;
+    height: 16px !important;
+  }
+  
+  .payment-text {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.025em;
+  }
+}
+
+// Payment items container
+.payment-items {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+// Payment row styling
+.payment-row {
+  display: flex;
+  flex-direction: column;
+}
+
+// Payment badge styling
+.payment-badge {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.25rem 0.5rem;
+  border-radius: 8px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: white;
+  
+  .payment-name {
+    font-weight: 600;
+    font-size: 0.7rem;
+  }
+  
+  .payment-status {
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    opacity: 0.9;
+  }
+  
+  // Status-based colors
+  &.status-paid {
+    background-color: #10b981;
+    color: white;
+  }
+  
+  &.status-pending {
+    background-color: #f59e0b;
+    color: white;
+  }
+  
+  &.status-awaiting {
+    background-color: #3b82f6;
+    color: white;
+  }
+  
+  &.status-failed {
+    background-color: #ef4444;
+    color: white;
+  }
+  
+  &.status-unknown {
+    background-color: #6b7280;
+    color: white;
+  }
+}
+
+// Payment divider
+.payment-divider {
+  height: 1px;
+  background-color: #e5e7eb;
+  margin: 0.125rem 0;
+}
+
+// Payment unavailable styling for variation applications
+.payment-unavailable {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.5rem;
+  border-radius: 6px;
+  background-color: #f3f4f6;
+  border: 1px solid #d1d5db;
+}
+
+.unavailable-text {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: #6b7280;
+  text-transform: uppercase;
+  letter-spacing: 0.025em;
+}
+
+// Empty state
+.empty-state {
+  text-align: center;
+  padding: 3rem 1rem;
+  color: #6b7280;
+}
+
+.empty-icon {
+  font-size: 4rem;
+  width: 4rem;
+  height: 4rem;
+  color: #d1d5db;
+  margin-bottom: 1rem;
+}
+
+.empty-state h3 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: #374151;
+  margin-bottom: 0.5rem;
+}
+
+.empty-state p {
+  margin-bottom: 1.5rem;
+}
+
+// Payment Receipts Dialog
+.dialog-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+}
+
+.dialog-container {
+  background: white;
+  border-radius: 8px;
+  max-width: 600px;
+  width: 90%;
+  max-height: 80vh;
+  overflow-y: auto;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+}
+
+.dialog-container.large {
+  max-width: 800px;
+}
+
+.dialog-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px;
+  border-bottom: 1px solid #dee2e6;
+}
+
+.dialog-header h3 {
+  margin: 0;
+  color: #333;
+}
+
+.close-btn {
+  background: none;
+  border: none;
+  font-size: 24px;
+  cursor: pointer;
+  color: #666;
+  padding: 0;
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.close-btn:hover {
+  color: #333;
+}
+
+.dialog-content {
+  padding: 20px;
+}
+
+.payment-info {
+  background: #f8f9fa;
+  padding: 15px;
+  border-radius: 6px;
+  margin-bottom: 20px;
+}
+
+.info-row {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.info-row:last-child {
+  margin-bottom: 0;
+}
+
+.label {
+  font-weight: 500;
+  color: #333;
+}
+
+.value {
+  color: #666;
+}
+
+.receipts-section h4 {
+  margin: 0 0 15px 0;
+  color: #333;
+}
+
+.loading-receipts {
+  text-align: center;
+  padding: 20px;
+  color: #666;
+}
+
+.receipts-list {
+  border: 1px solid #dee2e6;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.receipt-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px;
+  border-bottom: 1px solid #dee2e6;
+}
+
+.receipt-item:last-child {
+  border-bottom: none;
+}
+
+.receipt-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.receipt-date {
+  font-size: 14px;
+  color: #333;
+  font-weight: 500;
+}
+
+.receipt-category {
+  font-size: 12px;
+  color: #666;
+}
+
+.receipt-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.view-btn {
+  background: #007bff;
+  color: white;
+  border: none;
+  padding: 6px 12px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.view-btn:hover {
+  background: #0056b3;
+}
+
+.no-receipts {
+  text-align: center;
+  padding: 30px;
+  color: #666;
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 20px;
+  border-top: 1px solid #dee2e6;
+}
+
+.secondary-btn {
+  background: #6c757d;
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.secondary-btn:hover {
+  background: #5a6268;
+}
+
+.approve-btn {
+  background: #28a745;
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.approve-btn:hover {
+  background: #218838;
+}
+
+.reject-btn {
+  background: #dc3545;
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.reject-btn:hover {
+  background: #c82333;
+}
+
+.payment-btn {
+  background-color: #ff9800 !important;
+  color: white !important;
+  border-color: #ff9800 !important;
+}
+
+.payment-btn:hover {
+  background-color: #f57c00 !important;
+  border-color: #f57c00 !important;
+}
+
+.license-payment-btn {
+  background-color: #4caf50 !important;
+  color: white !important;
+  border-color: #4caf50 !important;
+}
+
+.license-payment-btn:hover {
+  background-color: #388e3c !important;
+  border-color: #388e3c !important;
+}
+
+// Global dialog styles for Angular Material
+::ng-deep .application-details-dialog-container {
+  .mat-mdc-dialog-surface {
+    border-radius: 8px !important;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3) !important;
+  }
+  
+  .mat-mdc-dialog-container {
+    padding: 0 !important;
+  }
+}
+
+// Responsive design
+@media (max-width: 768px) {
+  .all-applications-container {
+    padding: 1rem;
+  }
+
+  .header-section {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .header-stats {
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .stat-card {
+    min-width: 120px;
+  }
+
+  .filters-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .search-field {
+    flex: 1;
+    width: 100%;
+  }
+
+  .filters-dropdown-container {
+    width: 100%;
+  }
+
+  .filters-dropdown-btn {
+    //width: 100%;
+    min-width: max-content;
+    justify-content: center;
+  }
+
+  ::ng-deep .filters-menu .mat-mdc-menu-panel {
+    min-width: 100vw !important;
+    max-width: 100vw !important;
+    left: 0 !important;
+    right: 0 !important;
+    margin: 0 !important;
+  }
+
+  .filters-menu-content {
+    width: 100%;
+  }
+
+  .applications-table-container {
+    overflow-x: auto;
+  }
+  
+  .applications-table {
+    min-width: 600px;
+  }
+  
+  .applicant-column,
+  .type-column {
+    min-width: 120px;
+  }
+  
+  .status-column,
+  .payment-column,
+  .date-column {
+    min-width: 100px;
+  }
+  
+  // Hide less important columns on mobile
+  .date-column {
+    display: none;
+  }
+  
+  .checkbox-column {
+    width: 40px;
+  }
+  
+  .actions-column {
+    width: 60px;
+  }
+  
+  .status-chip {
+    padding: 0.25rem 0.5rem;
+    min-width: 60px;
+    font-size: 0.6rem;
+    
+    .status-icon {
+      font-size: 12px !important;
+      width: 12px !important;
+      height: 12px !important;
+    }
+  }
+  
+  .payment-amount {
+    font-size: 0.75rem;
+  }
+  
+  .payment-status {
+    font-size: 0.65rem;
+  }
+  
+  .applicant-name {
+    font-size: 0.8rem;
+  }
+  
+  .applicant-email {
+    font-size: 0.7rem;
+  }
+
+  // Responsive bulk actions
+  .bulk-actions-bar {
+    flex-direction: column;
+    gap: 1rem;
+    padding: 1rem;
+  }
+  
+  .bulk-actions-buttons {
+    width: 100%;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  
+  .bulk-action-btn {
+    flex: 1;
+    min-width: 120px;
+  }
+
+  .page-title {
+    font-size: 1.5rem;
+  }
+
+  
+  .dialog-container {
+    width: 95%;
+    max-height: 90vh;
+  }
+  
+  .receipt-item {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  
+  .application-details-dialog {
+    width: 98vw;
+    max-height: 95vh;
+  }
+  
+  .application-info-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .dialog-body {
+    flex-direction: column;
+  }
+  
+  .main-content.collapsed {
+    flex: 1;
+  }
+  
+  .side-panel {
+    width: 100%;
+    max-height: 50vh;
+  }
+  
+  @keyframes slideIn {
+    from {
+      height: 0;
+      opacity: 0;
+    }
+    to {
+      height: auto;
+      opacity: 1;
+    }
+  }
+}
+
+@media (max-width: 480px) {
+  .all-applications-container {
+    padding: 0.5rem;
+  }
+
+  .header-stats {
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .stat-card {
+    min-width: unset;
+    width: 100%;
+  }
+}

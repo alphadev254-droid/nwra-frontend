@@ -1,0 +1,188 @@
+<div class="px-3">
+
+  @if (isLoading) {
+    <div class="container py-5 tab-container">
+      <div class="grid md:grid-cols-3 gap-2">
+        @for (i of [1, 2, 3, 4, 5, 6]; track i) {
+          <div
+            class="block max-w-sm p-2 bg-white border border-gray-200 rounded-sm shadow-sm dark:bg-gray-800 dark:border-gray-700">
+            <!-- Skeleton Header -->
+            <div class="h-6 bg-gray-200 dark:bg-gray-700 rounded mb-3 animate-pulse"></div>
+            <!-- Skeleton Image -->
+            <div class="w-full h-48 bg-gray-200 dark:bg-gray-700 rounded-sm mb-4 animate-pulse"></div>
+            <!-- Skeleton Content -->
+            <div class="space-y-2 mb-4">
+              <div class="h-4 bg-gray-200 dark:bg-gray-700 rounded animate-pulse"></div>
+              <div class="h-4 bg-gray-200 dark:bg-gray-700 rounded w-3/4 animate-pulse"></div>
+            </div>
+            <!-- Skeleton Button -->
+            <div class="flex justify-end border-t border-gray-100 dark:border-gray-700 pt-1 px-6">
+              <div class="h-8 w-20 bg-gray-200 dark:bg-gray-700 rounded animate-pulse"></div>
+            </div>
+          </div>
+        }
+      </div>
+
+    </div>
+  }
+
+  <!-- Content -->
+  @if (!isLoading) {
+    <mat-tab-group>
+      <mat-tab class="secondTab">
+        <ng-template mat-tab-label>
+          <div class="flex items-center text-gray-800 dark:text-white font-medium">
+            <mat-icon class="me-2 text-gray-600 dark:text-gray-400">add_circle</mat-icon>
+            New License
+          </div>
+
+        </ng-template>
+        <div class="container tab-container" fxLayout="row wrap" fxLayout.xs="column" fxLayoutWrap
+             fxLayoutGap="0.5% grid"
+             fxLayoutAlign="start center">
+          <div class="grid sm:grid-cols-2 md:grid-cols-3 gap-2">
+            <div *ngFor="let license of newLicenses">
+              <div
+                class="block max-w-sm p-2 bg-white border border-gray-200 rounded-sm shadow-sm hover:bg-gray-100 dark:!bg-gray-800 dark:!border-gray-700 dark:!hover:bg-gray-700">
+                <!-- Card Header -->
+                <h6
+                  class="!text-md font-semibold text-gray-900 dark:!text-white text-oneline mb-3">{{ license.name.replace('New', '').trim() }}</h6>
+
+                <!-- Card Image -->
+                <img src="/{{getImage(license.name)}}" alt="App Icon" class="w-full h-48 object-cover rounded-sm mb-4">
+
+                <!-- Card Content -->
+                <p class="text-gray-600 dark:!text-gray-300 text-sm mb-4">{{ license.description | limitTo:100 }}</p>
+
+                <!-- Card Actions -->
+                <div class="flex justify-end border-t border-gray-100 dark:!border-gray-700 pt-1 px-6">
+                  <button mat-button (click)="onLicenseTypeSelect(license)"
+                          class="text-blue-600 dark:!text-blue-400 hover:bg-blue-50 dark:!hover:bg-blue-900/20">
+                    Apply
+                    <mat-icon iconPositionEnd>chevron_right</mat-icon>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </mat-tab>
+      <mat-tab class="secondTab">
+        <ng-template mat-tab-label>
+          <div class="flex items-center text-gray-800 dark:text-white font-medium">
+            <mat-icon class="me-2 text-gray-600 dark:text-gray-400">refresh</mat-icon>
+            Renew License
+          </div>
+
+        </ng-template>
+        <div class="container tab-container" fxLayout="row wrap" fxLayout.xs="column" fxLayoutWrap
+             fxLayoutGap="0.5% grid"
+             fxLayoutAlign="start center">
+          <div class="" fxFlex="20%" fxFlex.gt-xs="50%" [fxFlex.gt-md]="regularDistribution"
+               *ngFor="let license of renewLicenses">
+            <div
+              class="block h-full max-w-sm p-2 bg-white border border-gray-200 rounded-sm shadow-sm hover:bg-gray-100 dark:!bg-gray-800 dark:!border-gray-700 dark:!hover:bg-gray-700">
+              <!-- Card Header -->
+              <h6 class="text-md font-semibold text-gray-900 dark:!text-white text-oneline mb-3">
+                {{ cleanLicenseName(license.name) }}
+              </h6>
+
+              <!-- Card Image -->
+              <img src="/{{getImage(license.name)}}" alt="App Icon" class="w-full h-48 object-cover rounded-sm mb-4">
+
+              <!-- Card Content -->
+              <p class="text-gray-600 dark:!text-gray-300 text-sm mb-4">{{ license.description | limitTo:100 }}</p>
+
+              <!-- Card Actions -->
+              <div class="flex justify-end border-t border-gray-100 dark:!border-gray-700 pt-4 px-6">
+                <button mat-button (click)="onRenewLicenseSelect(license)"
+                        class="text-blue-600 dark:!text-blue-400 hover:bg-blue-50 dark:!hover:bg-blue-900/20">
+                  Renew
+                  <mat-icon iconPositionEnd>chevron_right</mat-icon>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </mat-tab>
+      <mat-tab class="my-custom-class thirdTab">
+        <ng-template mat-tab-label>
+          <div class="flex items-center text-gray-800 dark:text-white font-medium">
+            <mat-icon class="me-2 text-gray-600 dark:text-gray-400">edit</mat-icon>
+            License Variation
+          </div>
+
+        </ng-template>
+        <div class="container tab-container" fxLayout="row wrap" fxLayout.xs="column" fxLayoutWrap
+             fxLayoutGap="0.5% grid"
+             fxLayoutAlign="start center">
+          <div class="grid md:grid-cols-3 gap-2">
+            <div *ngFor="let license of variationLicense">
+              <div
+                class="block max-w-sm p-2 bg-white border border-gray-200 rounded-sm shadow-sm hover:bg-gray-100 dark:!bg-gray-800 dark:!border-gray-700 dark:!hover:bg-gray-700">
+                <!-- Card Header -->
+                <h6
+                  class="text-md font-semibold text-gray-900 dark:!text-white text-oneline mb-3">{{ license.name }}</h6>
+
+                <!-- Card Image -->
+                <img src="/{{getImage(license.name)}}" alt="App Icon" class="w-full h-48 object-cover rounded-sm mb-4">
+
+                <!-- Card Content -->
+                <p class="text-gray-600 dark:!text-gray-300 text-sm mb-4">{{ license.description | limitTo:100 }}</p>
+
+                <!-- Card Actions -->
+                <div class="flex justify-end border-t border-gray-100 dark:!border-gray-700 pt-4  px-6">
+                  <button mat-button (click)="onVariationLicenseSelect(license)"
+                          class="text-blue-600 dark:!text-blue-400 hover:bg-blue-50 dark:!hover:bg-blue-900/20">
+                    Vary
+                    <mat-icon iconPositionEnd>chevron_right</mat-icon>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </mat-tab>
+
+      <mat-tab class="my-custom-class forthTab">
+        <ng-template mat-tab-label>
+          <div class="flex items-center text-gray-800 dark:text-white font-medium">
+            <mat-icon class="me-2 text-gray-600 dark:text-gray-400">swap_horiz</mat-icon>
+            Transfer License
+          </div>
+
+        </ng-template>
+        <div class="container tab-container" fxLayout="row wrap" fxLayout.xs="column" fxLayoutWrap
+             fxLayoutGap="0.5% grid"
+             fxLayoutAlign="start center">
+          <div class="grid md:grid-cols-3 gap-2">
+            <div *ngFor="let license of transferLicense">
+              <div
+                class="block max-w-sm p-2 bg-white border border-gray-200 rounded-sm shadow-sm hover:bg-gray-100 dark:!bg-gray-800 dark:!border-gray-700 dark:!hover:bg-gray-700">
+                <!-- Card Header -->
+                <h6
+                  class="text-md font-semibold text-gray-900 dark:!text-white text-oneline mb-3">{{ license.name }}</h6>
+
+                <!-- Card Image -->
+                <img src="/{{getImage(license.name)}}" alt="App Icon" class="w-full h-48 object-cover rounded-sm mb-4">
+
+                <!-- Card Content -->
+                <p class="text-gray-600 dark:!text-gray-300 text-sm mb-4">{{ license.description | limitTo:100 }}</p>
+
+                <!-- Card Actions -->
+                <div class="flex justify-end border-t border-gray-100 dark:!border-gray-700 pt-4  px-6">
+                  <button mat-button (click)="onTransferLicenseSelect(license)"
+                          class="text-blue-600 dark:!text-blue-400 hover:bg-blue-50 dark:!hover:bg-blue-900/20">
+                    Transfer
+                    <mat-icon iconPositionEnd>chevron_right</mat-icon>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </mat-tab>
+    </mat-tab-group>
+  }
+</div>
+

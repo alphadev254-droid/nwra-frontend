@@ -1,0 +1,49 @@
+.map {
+  width: 100%;
+  min-height: 100vh;
+  background-color: lightgray;
+}
+.leaflet-tooltip {
+  border-color: #3399FF;
+  border-width: 2px;
+  background-color: lightgreen;
+}
+
+.area-tooltip {
+  background-color: rgba(255, 255, 255, 0.95) !important;
+  border: 2px solid #3399FF !important;
+  border-radius: 4px !important;
+  padding: 5px 8px !important;
+  font-weight: bold !important;
+  font-size: 12px !important;
+  color: #2c3e50 !important;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.2) !important;
+}
+.map-title {
+  padding-bottom: 10px;
+}
+
+.progress-bar-container {
+  position: relative;
+}
+
+.loading-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  background-color: rgba(255, 255, 255, 0.7);
+  z-index: 1000;
+}
+
+.loading-text {
+  margin-top: 20px;
+  font-size: 18px;
+  font-weight: bold;
+  color: #3f51b5;
+}

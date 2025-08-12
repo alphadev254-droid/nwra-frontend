@@ -1,0 +1,132 @@
+/* Custom Breadcrumb Styles - Material Design Compatible */
+.breadcrumb-container {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  background: inherit;
+  /*backdrop-filter: blur(5px);*/
+  position: sticky;
+  top: 100px;
+  z-index: 50;
+}
+
+.back-button {
+  color: #6b7280;
+  transition: all 0.2s ease;
+}
+
+.back-button:not([disabled]):hover {
+  color: #2563eb;
+  background-color: rgba(37, 99, 235, 0.08);
+}
+
+.back-button[disabled] {
+  color: #d1d5db;
+  cursor: not-allowed;
+}
+
+.breadcrumb-list {
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  flex: 1;
+}
+
+.breadcrumb-item {
+  display: inline-flex;
+  align-items: center;
+}
+
+.breadcrumb-link {
+  display: flex;
+  align-items: center;
+  font-size: 0.875rem; /* 14px */
+  color: #6b7280; /* text-gray-500 equivalent */
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.breadcrumb-link:hover {
+  color: #2563eb; /* hover:text-blue-600 equivalent */
+}
+
+.breadcrumb-link:focus {
+  outline: none;
+  color: #2563eb; /* focus:text-blue-600 equivalent */
+}
+
+.breadcrumb-icon {
+  flex-shrink: 0;
+  margin-right: 0;
+  width: 1rem; /* size-4 equivalent */
+  height: 1rem;
+  stroke: currentColor;
+}
+
+.breadcrumb-separator {
+  flex-shrink: 0;
+  margin: 0 0.5rem; /* mx-2 equivalent */
+  width: 1rem; /* size-4 equivalent */
+  height: 1rem;
+  color: #9ca3af; /* text-gray-400 equivalent */
+  stroke: currentColor;
+}
+
+.breadcrumb-current {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.875rem; /* text-sm equivalent */
+  font-weight: 600; /* font-semibold equivalent */
+  color: #1f2937; /* text-gray-800 equivalent */
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+
+  .breadcrumb-link,
+  .breadcrumb-current {
+    font-size: 13px;
+  }
+
+  .breadcrumb-icon {
+    width: 14px;
+    height: 14px;
+    margin-right: 8px;
+  }
+
+  .breadcrumb-separator {
+    width: 14px;
+    height: 14px;
+    margin: 0 6px;
+  }
+}
+
+/* Dark mode support */
+@media (prefers-color-scheme: dark) {
+  .breadcrumb-list {
+    background-color: #374151;
+  }
+
+  .breadcrumb-link {
+    color: #9ca3af;
+  }
+
+  .breadcrumb-link:hover,
+  .breadcrumb-link:focus {
+    color: #60a5fa;
+  }
+
+  .breadcrumb-current {
+    color: #f9fafb;
+  }
+
+  .breadcrumb-separator {
+    color: #6b7280;
+  }
+}

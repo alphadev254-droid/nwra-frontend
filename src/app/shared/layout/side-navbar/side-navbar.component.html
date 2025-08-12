@@ -1,0 +1,32 @@
+<mat-nav-list class="side-navbar bg-white dark:!bg-gray-900 border-r border-gray-200 dark:!border-gray-700">
+  <h3 mat-subheader class="text-gray-700 dark:!text-gray-300"></h3>
+  <ng-container *ngFor="let menu of menuList; index as i;">
+    <ng-container [ngTemplateOutlet]="menu.children ?  childMenu : parentMenu"
+                  [ngTemplateOutletContext]="{menu:menu}">
+    </ng-container>
+  </ng-container>
+</mat-nav-list>
+
+<ng-template #parentMenu let-menu="menu">
+  <mat-list-item [routerLink]="menu.link" routerLinkActive="is-active"  [routerLinkActiveOptions]="{exact:
+        false}" matTooltip="{{menu.text}}" class="text-gray-700 dark:!text-gray-300 hover:text-gray-900 dark:!hover:text-white">
+    <div class="text-gray-700 dark:text-white">
+      <mat-icon class="text-blue-600 dark:!text-blue-400">{{menu.icon}}</mat-icon> {{menu.text}}
+    </div>
+  </mat-list-item>
+</ng-template>
+
+<ng-template #childMenu let-menu="menu">
+  <mat-expansion-panel [class.mat-elevation-z0]="true" [expanded] = "isLinkActive(menu.link)" class="bg-white dark:!bg-gray-900 border-none">
+    <mat-expansion-panel-header matTooltip="{{menu.text}}" class="text-gray-700 dark:!text-gray-300">
+      <mat-icon mat-list-icon class="text-blue-600 dark:!text-blue-400">{{menu.icon}}</mat-icon>{{menu.text}}
+    </mat-expansion-panel-header>
+    <mat-nav-list class="bg-gray-50 dark:!bg-gray-800">
+      <mat-list-item [routerLink]="submenu.link" *ngFor="let submenu of menu.children" [class.is-active]="isLinkActive2(submenu.link)" matTooltip="{{submenu.text}}" class="text-gray-600 dark:!text-gray-400 hover:text-gray-900 dark:!hover:text-white">
+        <mat-icon class="text-blue-500 dark:!text-blue-300">{{submenu.icon}}</mat-icon> {{submenu.text}}
+      </mat-list-item>
+    </mat-nav-list>
+  </mat-expansion-panel>
+</ng-template>
+
+

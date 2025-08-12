@@ -1,0 +1,393 @@
+import {AfterViewInit, Component, OnInit, ViewChild, OnDestroy} from '@angular/core';
+import {
+  MatTableDataSource
+} from "@angular/material/table";
+import {MatPaginator} from "@angular/material/paginator";
+import {MatSort} from "@angular/material/sort";
+import {SelectionModel} from '@angular/cdk/collections';
+import {MatDialog} from '@angular/material/dialog';
+import {SysUserAccountService} from "../../../shared/services/sys-user-account.service";
+import {ActivatedRoute, Router} from "@angular/router";
+import {NotificationService} from "../../../shared/services/notification.service";
+import {SysUserAccount} from "../../../shared/schema/sys-user-account";
+import {COMMON_MODULES} from "../../../custom-material/custom-material.module";
+import {CacheStorageService, CacheEvent} from "../../../shared/services/cache-storage.service";
+import {Subscription} from "rxjs";
+import {UserDetailsDialogComponent} from './user-details-dialog.component';
+
+@Component({
+  selector: 'app-overview',
+  standalone: true,
+  imports: [
+    ...COMMON_MODULES,
+  ],
+  templateUrl: './overview.component.html',
+  styleUrl: './overview.component.scss'
+})
+export class OverviewComponent implements OnInit, AfterViewInit, OnDestroy {
+  userAccounts: SysUserAccount[];
+  dataSource: MatTableDataSource<SysUserAccount>;
+  displayedColumns: string[] = ['select', 'name', 'username', 'userGroup', 'status', 'action'];
+  selection = new SelectionModel<SysUserAccount>(true, []);
+  isLoading = false;
+  userGroups: any[] = [];
+  accountStatuses: any[] = [];
+  selectedUserGroup = '';
+  selectedStatus = '';
+
+  totalRows = 0;
+  initPageSize = 10;
+  pageSizeOptions: number[] = [5, 10, 25, 100];
+
+  @ViewChild(MatPaginator, {static: true}) paginator: MatPaginator;
+  @ViewChild(MatSort, {static: true}) sort: MatSort;
+  private searchText = '';
+  private componentId = 'user-overview-component';
+  private cacheBaseKey = 'user-accounts';
+  private cacheSubscriptions: Subscription[] = [];
+
+  constructor(
+    private userAccountService: SysUserAccountService,
+    private route: ActivatedRoute,
+    private router: Router,
+    private notificationService: NotificationService,
+    private cacheService: CacheStorageService,
+    private dialog: MatDialog
+  ) { }
+
+  ngOnInit(): void {
+    this.setupCacheSubscriptions();
+    this.loadFilterOptions();
+    this.loadData();
+  }
+  ngAfterViewInit(): void {
+    this.paginator.page.subscribe(()=> {
+      this.loadData();
+    });
+  }
+  loadData() {
+    const pageIndex = this.paginator?.pageIndex ?? 0;
+    const pageSize = this.paginator?.pageSize ?? this.initPageSize;
+
+    const cachedData = this.cacheService.getWithPagination<SysUserAccount>(
+      this.cacheBaseKey,
+      pageIndex,
+      pageSize
+    );
+
+    if (cachedData.data && cachedData.meta) {
+      this.loadFromCache(cachedData.data, cachedData.meta);
+      return;
+    }
+
+    this.isLoading = true;
+    this.totalRows = 0;
+    this.userAccounts = [];
+    this.initialiseDataSource();
+
+    this.userAccountService.getAll(pageIndex, pageSize, this.searchText).then((res) => {
+      let filteredData = res.data as SysUserAccount[];
+
+      this.cacheService.setWithPagination(
+        this.cacheBaseKey,
+        filteredData,
+        pageIndex,
+        pageSize,
+        filteredData.length,
+        30
+      );
+
+      this.loadFromCache(filteredData, {
+        totalCount: filteredData.length,
+        lastUpdated: Date.now(),
+        pageSize,
+        currentPage: pageIndex
+      });
+
+    }).catch(() => {
+      this.isLoading = false;
+    });
+  }
+
+  private loadFromCache(data: SysUserAccount[], meta: any) {
+    let filteredData = [...data];
+
+    if (this.selectedUserGroup) {
+      filteredData = filteredData.filter(u => u.sysUserGroup?.id?.toString() === this.selectedUserGroup);
+    }
+    if (this.selectedStatus) {
+      filteredData = filteredData.filter(u => u.sysAccountStatus?.id?.toString() === this.selectedStatus);
+    }
+
+    this.userAccounts = filteredData;
+    this.totalRows = filteredData.length;
+    this.isLoading = false;
+
+    if (!this.userGroups.length || !this.accountStatuses.length) {
+      this.userGroups = [...new Map(data
+        .filter(u => u.sysUserGroup)
+        .map(u => [u.sysUserGroup.id, u.sysUserGroup])).values()];
+
+      this.accountStatuses = [...new Map(data
+        .filter(u => u.sysAccountStatus)
+        .map(u => [u.sysAccountStatus.id, u.sysAccountStatus])).values()];
+    }
+
+    setTimeout(() => {
+      this.initialiseDataSource();
+      this.selection.clear();
+    });
+  }
+  private initialiseDataSource(): void {
+    this.dataSource = new MatTableDataSource<SysUserAccount>(this.userAccounts);
+
+    this.dataSource.sortingDataAccessor = (item, property) => {
+      switch (property) {
+        case 'name': return item.firstName || item.lastName;
+        case 'username': return item.username;
+        case 'emailAddress': return item.emailAddress;
+        case 'userGroup': return item.sysUserGroup?.name;
+        case 'status': return item.sysAccountStatus?.name;
+        default: return item[property];
+      }
+    };
+    this.dataSource.sort = this.sort;
+  }
+
+  deleteUser(delete1: string, element: SysUserAccount) {
+    this.notificationService.coreConfirm().then( (res) => {
+      if(res) {
+        this.userAccountService.delete(element).then( () => {
+          this.userAccounts = this.userAccounts.filter(it => it.id !== element.id);
+          this.cacheService.removeItemFromList(
+            this.cacheBaseKey,
+            element.id,
+            this.paginator?.pageIndex ?? 0,
+            this.paginator?.pageSize ?? this.initPageSize
+          );
+          this.notificationService.coreSuccess('Success', 'User account deleted successfully');
+          this.initialiseDataSource();
+        });
+      }
+    });
+  }
+
+  viewUser(user: SysUserAccount) {
+    const dialogRef = this.dialog.open(UserDetailsDialogComponent, {
+      data: { user },
+      maxWidth: '800px',
+      width: '90vw'
+    });
+
+    dialogRef.afterClosed().subscribe(result => {
+      if (result?.action === 'edit') {
+        this.editUser('edit', result.user);
+      }
+    });
+  }
+
+  editUser(edit: string, element) {
+    this.router.navigate(['edit', element.id], { relativeTo: this.route }).then(() => {});
+  }
+
+  addUser() {
+    this.router.navigate(['create'], { relativeTo: this.route }).then(() => {});
+  }
+  filterData(value: string) {
+    this.paginator.pageIndex = 0;
+    this.searchText = value?.trim() || "";
+    this.loadData();
+  }
+
+  private searchTimeout: any;
+  onSearchInput(event: any) {
+    clearTimeout(this.searchTimeout);
+    this.searchTimeout = setTimeout(() => {
+      this.filterData(event.target.value);
+    }, 500);
+  }
+
+  loadFilterOptions() {
+    // Extract unique user groups and statuses from loaded data
+    if (this.userAccounts?.length) {
+      this.userGroups = [...new Map(this.userAccounts
+        .filter(u => u.sysUserGroup)
+        .map(u => [u.sysUserGroup.id, u.sysUserGroup])).values()];
+
+      this.accountStatuses = [...new Map(this.userAccounts
+        .filter(u => u.sysAccountStatus)
+        .map(u => [u.sysAccountStatus.id, u.sysAccountStatus])).values()];
+    }
+  }
+
+  onUserGroupFilter(value: any) {
+    this.selectedUserGroup = value || '';
+    this.applyFilters();
+  }
+
+  onStatusFilter(value: any) {
+    this.selectedStatus = value || '';
+    this.applyFilters();
+  }
+
+  applyFilters() {
+    this.paginator.pageIndex = 0;
+    this.loadData();
+  }
+
+  hasActiveFilters(): boolean {
+    return this.selectedUserGroup !== '' || this.selectedStatus !== '' || this.searchText !== '';
+  }
+
+  clearFilters() {
+    this.selectedUserGroup = '';
+    this.selectedStatus = '';
+    this.searchText = '';
+    // Reset search input
+    const searchInput = document.querySelector('input[type="text"]') as HTMLInputElement;
+    if (searchInput) searchInput.value = '';
+    this.applyFilters();
+  }
+
+  // Selection methods
+  isAllSelected() {
+    const numSelected = this.selection.selected.length;
+    const numRows = this.dataSource?.data.length || 0;
+    return numSelected === numRows;
+  }
+
+  toggleAllRows() {
+    if (this.isAllSelected()) {
+      this.selection.clear();
+      return;
+    }
+    this.selection.select(...this.dataSource.data);
+  }
+
+  exportData() {
+    const dataToExport = this.selection.selected.length > 0 
+      ? this.selection.selected 
+      : this.userAccounts;
+    
+    const csvData = this.convertToCSV(dataToExport);
+    const blob = new Blob([csvData], { type: 'text/csv' });
+    const url = window.URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `users_${new Date().toISOString().split('T')[0]}.csv`;
+    link.click();
+    window.URL.revokeObjectURL(url);
+  }
+
+  private convertToCSV(data: SysUserAccount[]): string {
+    const headers = ['Name', 'Username', 'Email', 'User Group', 'Status'];
+    const csvRows = [headers.join(',')];
+    
+    data.forEach(user => {
+      const row = [
+        `"${user.firstName} ${user.lastName}"`,
+        `"${user.username}"`,
+        `"${user.emailAddress || ''}"`,
+        `"${user.sysUserGroup?.description || ''}"`,
+        `"${user.sysAccountStatus?.name || ''}"`
+      ];
+      csvRows.push(row.join(','));
+    });
+    
+    return csvRows.join('\n');
+  }
+
+  getStatusClass(status: string): string {
+    if (!status) return 'bg-gray-100 text-gray-800';
+    
+    const statusLower = status.toLowerCase();
+    
+    if (statusLower.includes('active') || statusLower.includes('enabled')) {
+      return 'bg-green-100 text-green-800';
+    }
+    if (statusLower.includes('inactive') || statusLower.includes('disabled')) {
+      return 'bg-red-100 text-red-800';
+    }
+    if (statusLower.includes('pending') || statusLower.includes('waiting')) {
+      return 'bg-yellow-100 text-yellow-800';
+    }
+    if (statusLower.includes('suspended') || statusLower.includes('blocked')) {
+      return 'bg-orange-100 text-orange-800';
+    }
+    if (statusLower.includes('expired')) {
+      return 'bg-purple-100 text-purple-800';
+    }
+    
+    return 'bg-gray-100 text-gray-800';
+  }
+
+  private setupCacheSubscriptions(): void {
+    const cacheKeys = [
+      `${this.cacheBaseKey}_pagination_*`,
+      `${this.cacheBaseKey}_meta`
+    ];
+
+    const subscription = this.cacheService.subscribeToAll<SysUserAccount>(this.componentId)
+      .subscribe((event: CacheEvent<SysUserAccount>) => {
+        if (event.key.startsWith(this.cacheBaseKey)) {
+          this.handleCacheEvent(event);
+        }
+      });
+
+    this.cacheSubscriptions.push(subscription);
+  }
+
+  private handleCacheEvent(event: CacheEvent<SysUserAccount>): void {
+    switch (event.action) {
+      case 'UPDATE':
+        if (event.data && event.key.includes('pagination')) {
+          const pageIndex = this.paginator?.pageIndex ?? 0;
+          const pageSize = this.paginator?.pageSize ?? this.initPageSize;
+          const expectedKey = `${this.cacheBaseKey}_pagination_${pageIndex}_${pageSize}`;
+
+          if (event.key === expectedKey) {
+            const cachedData = this.cacheService.getWithPagination<SysUserAccount>(
+              this.cacheBaseKey,
+              pageIndex,
+              pageSize
+            );
+
+            if (cachedData.data && cachedData.meta) {
+              this.loadFromCache(cachedData.data, cachedData.meta);
+            }
+          }
+        }
+        break;
+      case 'DELETE':
+        this.refreshCurrentView();
+        break;
+      case 'CLEAR':
+        this.loadData();
+        break;
+    }
+  }
+
+  private refreshCurrentView(): void {
+    const pageIndex = this.paginator?.pageIndex ?? 0;
+    const pageSize = this.paginator?.pageSize ?? this.initPageSize;
+    const cachedData = this.cacheService.getWithPagination<SysUserAccount>(
+      this.cacheBaseKey,
+      pageIndex,
+      pageSize
+    );
+
+    if (cachedData.data && cachedData.meta) {
+      this.loadFromCache(cachedData.data, cachedData.meta);
+    }
+  }
+
+  refreshCache(): void {
+    this.cacheService.invalidatePattern(this.cacheBaseKey);
+    this.loadData();
+  }
+
+  ngOnDestroy(): void {
+    this.cacheSubscriptions.forEach(sub => sub.unsubscribe());
+    this.cacheService.unsubscribeComponent(this.componentId);
+  }
+}

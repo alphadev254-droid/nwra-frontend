@@ -1,0 +1,325 @@
+<div class="my-applications-container">
+    <!-- Header Section -->
+    <div class="header-section">
+        <div class="header-content">
+            <h2 class="page-title">My Applications</h2>
+            <p class="page-description">View and manage your water permit applications</p>
+        </div>
+
+        <div class="header-actions">
+            <!-- Bulk Actions -->
+            <div class="bulk-actions" *ngIf="selectedApplications.length > 0">
+                <span class="selection-info">{{ selectedApplications.length }} selected</span>
+                <button mat-raised-button color="accent" (click)="renewSelected()">
+                    <mat-icon>autorenew</mat-icon>
+                    Renew
+                </button>
+                <button mat-stroked-button (click)="exportSelected()">
+                    <mat-icon>download</mat-icon>
+                    Export
+                </button>
+                <button mat-icon-button (click)="clearSelection()" matTooltip="Clear selection">
+                    <mat-icon>clear</mat-icon>
+                </button>
+            </div>
+
+            <!-- Filters Button -->
+            <button mat-stroked-button
+                    [matMenuTriggerFor]="filterMenu"
+                    class="filter-button"
+                    [class.has-filters]="hasActiveFilters()">
+                <mat-icon>filter_list</mat-icon>
+                <span>Filters</span>
+                <div class="filter-badge" *ngIf="getActiveFilterCount() > 0">
+                    {{ getActiveFilterCount() }}
+                </div>
+            </button>
+
+            <mat-menu #filterMenu="matMenu" class="filter-menu">
+                <!-- Filter Tabs -->
+                <div class="filter-tabs-container" (click)="$event.stopPropagation()">
+                    <mat-tab-group dynamicHeight [(selectedIndex)]="selectedFilterTab" class="filter-tabs">
+                        <!-- Status Tab -->
+                        <mat-tab label="Status">
+                            <div class="filter-tab-content">
+                                <div class="filter-options">
+                                    <mat-checkbox
+                                        [(ngModel)]="filters.status.all"
+                                        (change)="onStatusAllChange($event)"
+                                        class="filter-checkbox">
+                                        All Statuses
+                                    </mat-checkbox>
+                                    <mat-checkbox
+                                        *ngFor="let status of availableStatuses"
+                                        [(ngModel)]="filters.status[status.key]"
+                                        (change)="onStatusFilterChange()"
+                                        [disabled]="filters.status.all"
+                                        class="filter-checkbox">
+                                        <div class="status-filter-item">
+                                            <div class="status-color-dot" [style.background-color]="status.color"></div>
+                                            {{ status.label }}
+                                        </div>
+                                    </mat-checkbox>
+                                </div>
+                            </div>
+                        </mat-tab>
+
+                        <!-- Payment Tab -->
+                        <mat-tab label="Payment">
+                            <div class="filter-tab-content">
+                                <div class="filter-options">
+                                    <mat-checkbox
+                                        [(ngModel)]="filters.payment.all"
+                                        (change)="onPaymentAllChange($event)"
+                                        class="filter-checkbox">
+                                        All Payment Status
+                                    </mat-checkbox>
+                                    <mat-checkbox
+                                        *ngFor="let payment of availablePaymentStatuses"
+                                        [(ngModel)]="filters.payment[payment.key]"
+                                        (change)="onPaymentFilterChange()"
+                                        [disabled]="filters.payment.all"
+                                        class="filter-checkbox">
+                                        <div class="payment-filter-item">
+                                            <div class="payment-color-dot" [style.background-color]="payment.color"></div>
+                                            {{ payment.label }}
+                                        </div>
+                                    </mat-checkbox>
+                                </div>
+                            </div>
+                        </mat-tab>
+
+                        <!-- Date Range Tab -->
+                        <mat-tab label="Date Range">
+                            <div class="filter-tab-content">
+                                <div class="filter-options">
+                                    <mat-checkbox
+                                        [(ngModel)]="filters.dateRange.all"
+                                        (change)="onDateRangeAllChange($event)"
+                                        class="filter-checkbox">
+                                        All Dates
+                                    </mat-checkbox>
+                                    <mat-checkbox
+                                        *ngFor="let range of availableDateRanges"
+                                        [(ngModel)]="filters.dateRange[range.key]"
+                                        (change)="onDateRangeFilterChange()"
+                                        [disabled]="filters.dateRange.all"
+                                        class="filter-checkbox">
+                                        {{ range.label }}
+                                    </mat-checkbox>
+                                </div>
+                            </div>
+                        </mat-tab>
+                    </mat-tab-group>
+
+                    <!-- Filter Actions -->
+                    <div class="filter-actions">
+                        <button mat-button (click)="clearAllFilters()" [disabled]="!hasActiveFilters()">
+                            <mat-icon>clear</mat-icon>
+                            Clear All
+                        </button>
+                        <button mat-raised-button color="primary" (click)="applyFilters()">
+                            <mat-icon>check</mat-icon>
+                            Apply
+                        </button>
+                    </div>
+                </div>
+            </mat-menu>
+
+            <button mat-raised-button color="primary" (click)="openLicenseSelectionDialog()">
+                <mat-icon>add</mat-icon>
+                New Application
+            </button>
+        </div>
+    </div>
+
+    <!-- Loading State -->
+    <div *ngIf="loading" class="loading-state">
+        <mat-spinner></mat-spinner>
+        <p>Loading your applications...</p>
+    </div>
+
+    <!-- Applications Table -->
+    <div *ngIf="!loading && filteredApplications.length > 0" class="applications-table-container">
+        <mat-table [dataSource]="filteredApplications" class="applications-table mat-elevation-2">
+
+            <!-- Checkbox Column -->
+            <ng-container matColumnDef="select">
+                <mat-header-cell *matHeaderCellDef>
+<!--                    <mat-checkbox-->
+<!--                        (change)="$event ? masterToggle() : null"-->
+<!--                        [checked]="isAllSelected()"-->
+<!--                        [indeterminate]="isIndeterminate()"-->
+<!--                        matTooltip="Select all">-->
+<!--                    </mat-checkbox>-->
+                </mat-header-cell>
+                <mat-cell *matCellDef="let app">
+<!--                    <mat-checkbox-->
+<!--                        (click)="$event.stopPropagation()"-->
+<!--                        (change)="$event ? toggleSelection(app) : null"-->
+<!--                        [checked]="isSelected(app)"-->
+<!--                        matTooltip="Select application">-->
+<!--                    </mat-checkbox>-->
+                </mat-cell>
+            </ng-container>
+
+            <!-- Application Type Column -->
+            <ng-container matColumnDef="type">
+                <mat-header-cell *matHeaderCellDef>
+                    <mat-icon class="column-icon">description</mat-icon>
+                    Application Type
+                </mat-header-cell>
+                <mat-cell *matCellDef="let app">
+                    <div class="cell-content">
+                        <div>
+                            <mat-icon class="type-icon" [style.color]="getStatusColor(app.status)">description</mat-icon>
+                        </div>
+                        <div class="cell-text">
+                            <div class="primary-text">{{ app.licenseType || 'Water Permit Application' }}</div>
+                            <div class="secondary-text">{{ app.applicantName || app.clientName }}</div>
+                            <div class="app-id-text" *ngIf="app.id">#{{ app.id.substring(0, 8) }}...</div>
+                        </div>
+                    </div>
+                </mat-cell>
+            </ng-container>
+
+
+            <!-- Status Column -->
+            <ng-container matColumnDef="status">
+                <mat-header-cell *matHeaderCellDef>
+                    <mat-icon class="column-icon">info</mat-icon>
+                    Status
+                </mat-header-cell>
+                <mat-cell *matCellDef="let app">
+                    <div class="status-chip"
+                         [style.background-color]="getStatusColor(app.status)"
+                         (click)="showStatusDetails(app.status)"
+                         matTooltip="Click to view status details">
+                        <span>{{ getStatusText(app.status) }}</span>
+                        <mat-icon class="status-icon">{{ getStatusIcon(app.status) }}</mat-icon>
+                    </div>
+                </mat-cell>
+            </ng-container>
+
+            <!-- Payment Column -->
+            <ng-container matColumnDef="payment">
+                <mat-header-cell *matHeaderCellDef>
+                    <mat-icon class="column-icon">payment</mat-icon>
+                    Payment
+                </mat-header-cell>
+                <mat-cell *matCellDef="let app">
+                    <div *ngIf="app.applicationMetadata.applicationType.toLowerCase()!=='variation' && app.applicationMetadata.applicationType.toLowerCase()!=='transfer' " class="payment-cell">
+                        <div class="payment-amount">{{ app.status=="APPROVED" ? ( formatCurrency(app.licenseFeeStatus?.amount || 0 )):(formatCurrency(app.paymentStatus?.amount || app.applicationFees || 5000) )}}</div>
+                        <div class="payment-chip"
+                             [style.background-color]="getPaymentStatusColor((app.status == 'APPROVED') ? app.licenseFeeStatus?.status : app.paymentStatus?.status)"
+                             (click)="showPaymentDetails(app)"
+                             matTooltip="Click to view payment details">
+                            <mat-icon class="payment-icon">{{ getPaymentIcon(app.status=="APPROVED" ? (app.licenseFeeStatus?.status) : (app.paymentStatus?.status) ) }}</mat-icon>
+                            <span>{{ getPaymentStatusText(app.status=="APPROVED" ? (app.licenseFeeStatus?.status) : (app.paymentStatus?.status) ) }}</span>
+                        </div>
+                    </div>
+                    <div *ngIf="app.applicationMetadata.applicationType.toLowerCase()==='variation' || app.applicationMetadata.applicationType.toLowerCase()==='transfer' " >
+                        <span>Not Payable </span>
+                    </div>
+                </mat-cell>
+            </ng-container>
+
+            <!-- Date Submitted Column -->
+            <ng-container matColumnDef="date">
+                <mat-header-cell *matHeaderCellDef>
+                    <mat-icon class="column-icon">today</mat-icon>
+                    Date Submitted
+                </mat-header-cell>
+                <mat-cell *matCellDef="let app">
+                    <div class="cell-content">
+                        <span class="date-text">{{ formatDate(app.applicationDate) }}</span>
+                    </div>
+                </mat-cell>
+            </ng-container>
+
+            <!-- Actions Column -->
+            <ng-container matColumnDef="actions">
+                <mat-header-cell *matHeaderCellDef>Actions</mat-header-cell>
+                <mat-cell *matCellDef="let app">
+                    <div class="actions-cell">
+                        <button mat-icon-button
+                                [matMenuTriggerFor]="menu"
+                                (click)="setSelectedApp(app)"
+                                matTooltip="Actions"
+                                class="action-button">
+                            <mat-icon>more_vert</mat-icon>
+                        </button>
+                    </div>
+                </mat-cell>
+            </ng-container>
+
+            <mat-header-row *matHeaderRowDef="displayedColumns"></mat-header-row>
+            <mat-row *matRowDef="let row; columns: displayedColumns;" class="application-row"></mat-row>
+        </mat-table>
+
+        <!-- Paginator -->
+        <mat-paginator [pageSizeOptions]="[5, 10, 20]"
+                       showFirstLastButtons
+                       aria-label="Select page of applications">
+        </mat-paginator>
+    </div>
+
+    <!-- Empty State -->
+    <div *ngIf="!loading && filteredApplications.length === 0" class="empty-state">
+        <mat-icon class="empty-icon">folder_open</mat-icon>
+        <h3>No Applications Found</h3>
+        <p>You haven't submitted any water permit applications yet.</p>
+        <button mat-raised-button color="primary" routerLink="/home">
+            <mat-icon>add</mat-icon>
+            Apply for Water Permit
+        </button>
+    </div>
+
+</div>
+
+<!-- Actions Menu -->
+<mat-menu #menu="matMenu">
+    <button mat-menu-item (click)="viewApplication(selectedApp)" *ngIf="selectedApp">
+        <mat-icon>visibility</mat-icon>
+        <span>View Details</span>
+    </button>
+<!--    <mat-divider></mat-divider>-->
+<!--    <button mat-menu-item (click)="previewInvoice(selectedApp)" *ngIf="selectedApp?.paymentStatus">-->
+<!--        <mat-icon>description</mat-icon>-->
+<!--        <span>View Invoice</span>-->
+<!--    </button>-->
+<!--    <button mat-menu-item (click)="previewLicense(selectedApp)"-->
+<!--            *ngIf="selectedApp?.status?.toLowerCase() === 'approved'">-->
+<!--        <mat-icon>badge</mat-icon>-->
+<!--        <span>License Preview</span>-->
+<!--    </button>-->
+    <mat-divider *ngIf="selectedApp?.paymentStatus?.status === 'PENDING' || selectedApp?.status?.toLowerCase() === 'approved'"></mat-divider>
+    <div
+            *ngIf="selectedApp?.applicationMetadata?.applicationType?.toLowerCase() !== 'variation' &&
+          selectedApp?.applicationMetadata?.applicationType?.toLowerCase() !== 'transfer'"
+            class="payment-cell">
+      <button
+        *ngIf="selectedApp?.licenseFeeStatus?.status?.toLowerCase() !== 'paid' && selectedApp?.licenseFeeStatus?.status?.toLowerCase() !== 'awaiting_approval' &&
+         selectedApp?.paymentStatus?.status !== 'AWAITING_APPROVAL'"
+        mat-menu-item
+        (click)="payNow(selectedApp)">
+
+        <mat-icon>payment</mat-icon>
+        <span>Pay Now</span>
+      </button>
+
+    </div>
+
+
+    <!--    <button mat-menu-item (click)="uploadReceipt(selectedApp)"-->
+<!--            *ngIf="selectedApp?.paymentStatus?.status === 'PENDING'">-->
+<!--        <mat-icon>attach_file</mat-icon>-->
+<!--        <span>Upload Receipt</span>-->
+<!--    </button>-->
+    <mat-divider *ngIf="isApplicationNeedsRevision(selectedApp)"></mat-divider>
+    <button mat-menu-item (click)="editApplication(selectedApp)"
+            *ngIf="isApplicationNeedsRevision(selectedApp)">
+        <mat-icon>edit</mat-icon>
+        <span>Edit Application</span>
+    </button>
+</mat-menu>

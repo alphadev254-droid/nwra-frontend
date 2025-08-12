@@ -1,0 +1,294 @@
+// Icon styling
+.mat-icon {
+  vertical-align: middle;
+}
+
+// Sidenav dimensions
+.sidenav {
+  width: 150px;
+
+}
+
+.sidenav-fixed {
+  height: 90vh;
+  position: fixed;
+  top: 64px !important;
+  overflow: auto;
+}
+
+// Main sidebar styling
+.side-navbar {
+  padding: 0 .1rem;
+
+  // Active link styling
+  .active-link {
+    background-color: #f3f4f6;
+    border-left: solid 3px #3b82f6;
+
+    @media (prefers-color-scheme: dark) {
+      background-color: #374151;
+      border-left: solid 3px #60a5fa;
+    }
+  }
+
+  // Hover transitions
+  .hover {
+    transition-duration: 400ms;
+    transition-timing-function: cubic-bezier(0.25, 0.8, 0.25, 1);
+    transition-property: transform, border, background-color;
+  }
+
+  // List item styling
+  .mat-mdc-list-item,
+  a {
+    border-radius: 4px;
+    margin-bottom: .1rem;
+    border: none;
+    box-sizing: border-box;
+    text-decoration: none;
+    border-left: solid 3px transparent;
+    transition: .2s ease-in-out;
+
+    &:hover {
+      cursor: pointer;
+      background-color: #f3f4f6;
+      border-left: solid 3px #3b82f6;
+
+      @media (prefers-color-scheme: dark) {
+        background-color: #374151;
+        border-left: solid 3px #60a5fa;
+      }
+    }
+
+    @media (prefers-color-scheme: dark) {
+      color: #d1d5db;
+    }
+  }
+
+  // Icon styling
+  mat-icon {
+    color: #3b82f6;
+
+    @media (prefers-color-scheme: dark) {
+      color: #60a5fa;
+    }
+  }
+}
+
+// Line padding
+.mat-line {
+  padding-right: 0;
+  padding-left: 16px;
+}
+
+// Subheader styling
+.mat-mdc-subheader {
+  margin: 16px !important;
+
+  @media (prefers-color-scheme: dark) {
+    color: #9ca3af;
+  }
+}
+
+// Expansion panel styling
+.mat-expansion-panel-header {
+  padding: 0 16px !important;
+  border-radius: 4px;
+
+  @media (prefers-color-scheme: dark) {
+    background-color: #1f2937;
+    color: #d1d5db;
+  }
+}
+
+.mat-expansion-panel {
+  border-radius: 4px;
+  box-shadow: none;
+  border: 1px solid #e5e7eb;
+
+  @media (prefers-color-scheme: dark) {
+    background-color: #1f2937;
+    border-color: #374151;
+  }
+}
+
+.mat-expansion-panel-body {
+  padding: 0 !important;
+}
+
+.mat-expansion-panel-header {
+  height: 48px !important;
+}
+
+.mat-expansion-panel .mat-mdc-list-item {
+  padding-left: 15px !important;
+}
+
+// Navigation list styling
+.mat-mdc-nav-list .mat-icon {
+  margin-right: 10px;
+}
+
+// Active state styling
+.mat-mdc-nav-list .is-active {
+  background-color: #f3f4f6;
+  border-left: solid 3px #3b82f6;
+  border-radius: 4px;
+
+  @media (prefers-color-scheme: dark) {
+    background-color: #374151;
+    border-left: solid 3px #60a5fa;
+    color: #ffffff;
+  }
+}
+
+.mat-mdc-list-base {
+  padding-top: 0 !important;
+
+  @media (prefers-color-scheme: dark) {
+    background-color: #1f2937;
+  }
+}
+
+.mat-mdc-nav-list .mat-mdc-list-item.is-active .mdc-list-item-content {
+  padding: 0 8px;
+}
+
+// Material component dark theme overrides
+.mat-mdc-nav-list {
+  @media (prefers-color-scheme: dark) {
+    background-color: #1f2937;
+    color: #d1d5db;
+  }
+}
+
+.mat-mdc-list-item {
+  @media (prefers-color-scheme: dark) {
+    color: #d1d5db !important;
+
+    &:hover {
+      background-color: #374151;
+      color: #ffffff !important;
+    }
+  }
+}
+
+// Expansion panel styling
+.mat-expansion-panel {
+  @media (prefers-color-scheme: dark) {
+    background-color: #1f2937 !important;
+    color: #d1d5db !important;
+  }
+}
+
+.mat-expansion-panel-header {
+  @media (prefers-color-scheme: dark) {
+    background-color: #1f2937 !important;
+    color: #d1d5db !important;
+
+    &:hover {
+      background-color: #374151 !important;
+    }
+  }
+}
+
+// Expansion panel content styling
+.mat-expansion-panel .mat-mdc-nav-list {
+  @media (prefers-color-scheme: dark) {
+    background-color: #111827 !important;
+  }
+}
+
+// Submenu item styling
+.mat-expansion-panel .mat-mdc-list-item {
+  @media (prefers-color-scheme: dark) {
+    color: #9ca3af !important;
+    background-color: transparent !important;
+
+    &:hover {
+      color: #ffffff !important;
+      background-color: #374151 !important;
+    }
+
+    &.is-active {
+      color: #ffffff !important;
+      background-color: #374151 !important;
+    }
+
+    // Force text color for nested content
+    .mdc-list-item__content {
+      color: inherit !important;
+    }
+
+    // Force icon colors
+    mat-icon {
+      color: #60a5fa !important;
+    }
+  }
+}
+
+// Force text colors on all Material list items
+:host ::ng-deep {
+  .mat-mdc-list-item {
+    @media (prefers-color-scheme: dark) {
+      color: #d1d5db !important;
+
+      .mdc-list-item__content {
+        color: #d1d5db !important;
+      }
+
+      &:hover {
+        color: #ffffff !important;
+
+        .mdc-list-item__content {
+          color: #ffffff !important;
+        }
+      }
+    }
+  }
+
+  .mat-expansion-panel .mat-mdc-list-item {
+    @media (prefers-color-scheme: dark) {
+      color: #9ca3af !important;
+
+      .mdc-list-item__content {
+        color: #9ca3af !important;
+      }
+
+      &:hover {
+        color: #ffffff !important;
+
+        .mdc-list-item__content {
+          color: #ffffff !important;
+        }
+      }
+
+      &.is-active {
+        color: #ffffff !important;
+
+        .mdc-list-item__content {
+          color: #ffffff !important;
+        }
+      }
+    }
+  }
+
+  // Expansion panel header text
+  .mat-expansion-panel-header {
+    @media (prefers-color-scheme: dark) {
+      color: #d1d5db !important;
+
+      .mat-expansion-panel-header-title {
+        color: #d1d5db !important;
+      }
+
+      &:hover {
+        color: #ffffff !important;
+
+        .mat-expansion-panel-header-title {
+          color: #ffffff !important;
+        }
+      }
+    }
+  }
+}

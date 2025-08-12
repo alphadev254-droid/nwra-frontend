@@ -1,0 +1,234 @@
+<div class="min-h-screen flex flex-col">
+  <!-- Professional Government Header -->
+  <header class="sticky top-0 bg-white border-b-1 border-blue-600 z-50">
+    <!-- Top stripe with gradient background image -->
+    <div class="h-1">
+      <img class="size-full" src="/images/background/header-footer-gradient-bg.png" alt="">
+    </div>
+
+    <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex justify-between items-center py-3">
+        <!-- Government Brand with Coat of Arms -->
+        <div class="flex items-center space-x-2 sm:space-x-4">
+          <div class="flex items-center">
+            <img src="/images/logo_pomz.png" alt="Republic of Malawi Coat of Arms" class="h-10 w-10 sm:h-12 md:h-16 sm:w-12 md:w-16"/>
+
+            <!-- Vertical Malawi Flag Separator -->
+            <div class="flex flex-col mx-1 sm:mx-2 md:mx-4 h-10 sm:h-12 md:h-16 w-1">
+              <div class="bg-black w-full flex-1"></div>
+              <div class="bg-red-600 w-full flex-1"></div>
+              <div class="bg-green-600 w-full flex-1"></div>
+            </div>
+
+            <img src="/images/logo_docs.png" alt="Republic of Malawi" class="h-10 w-10 sm:h-12 md:h-16 sm:w-12 md:w-16"/>
+          </div>
+          <div class="hidden sm:block border-l-2 border-gray-300 pl-3 sm:pl-4">
+            <div class="fle">
+              <span class="font-bold !ms-0 text-gray-800 text-sm md:text-lg leading-tight">NWRA</span><br>
+              <span class="text-green-700 text-xs md:text-sm font-semibold">National Water Resources Authority</span>
+            </div>
+          </div>
+          <!-- Mobile Compact Title -->
+          <div class="sm:hidden">
+            <span class="font-bold text-gray-800 text-sm">NWRA</span>
+          </div>
+        </div>
+
+        <!-- Desktop Navigation -->
+        <div class="hidden lg:flex items-center space-x-6">
+          <a
+            routerLink="/"
+            routerLinkActive="text-blue-600 bg-blue-50"
+            [routerLinkActiveOptions]="{exact: true}"
+            class="px-4 py-2 text-sm font-medium text-gray-700 hover:text-blue-600 transition-colors duration-200 hover:bg-blue-50 rounded">
+            Overview
+          </a>
+          <a
+            routerLink="/help"
+            routerLinkActive="text-blue-600 bg-blue-50"
+            class="px-4 py-2 text-sm font-medium text-gray-700 hover:text-blue-600 transition-colors duration-200 hover:bg-blue-50 rounded">
+            FAQs
+          </a>
+          <a
+            routerLink="/contact-us"
+            routerLinkActive="text-blue-600 bg-blue-50"
+            class="px-4 py-2 text-sm font-medium text-gray-700 hover:text-blue-600 transition-colors duration-200 hover:bg-blue-50 rounded">
+            Contact
+          </a>
+
+          <!-- Action Buttons -->
+          <div class="flex items-center space-x-2 ml-4 border-l border-gray-300 pl-4">
+            <div class="relative group">
+              <button class="px-4 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-md transition-colors duration-200 flex items-center">
+                Related sites
+                <mat-icon class="ml-1 text-sm">keyboard_arrow_down</mat-icon>
+              </button>
+            </div>
+            <button
+              (click)="navigateToPortal()"
+              class="px-4 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-md transition-colors duration-200">
+              Register
+            </button>
+            <button
+              (click)="navigateToLogin()"
+              class="px-4 py-2 text-sm font-medium text-blue-600 border border-blue-600 hover:bg-blue-50 rounded-md transition-colors duration-200">
+              Login
+            </button>
+          </div>
+        </div>
+
+        <!-- Mobile Menu Button -->
+        <div class="lg:hidden">
+          <button
+            (click)="toggleMobileMenu()"
+            class="inline-flex items-center justify-center p-2 rounded-md text-gray-700 hover:text-blue-600 hover:bg-blue-50 transition-colors duration-200"
+            [attr.aria-expanded]="mobileMenuOpen"
+            aria-label="Toggle navigation menu">
+            <mat-icon *ngIf="!mobileMenuOpen">menu</mat-icon>
+            <mat-icon *ngIf="mobileMenuOpen">close</mat-icon>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Navigation Menu -->
+      <div class="lg:hidden mobile-menu" [class.menu-open]="mobileMenuOpen">
+        <div class="px-2 pt-2 pb-3 space-y-1 bg-white border-t border-gray-200">
+          <a
+            routerLink="/"
+            routerLinkActive="text-blue-600 bg-blue-50"
+            [routerLinkActiveOptions]="{exact: true}"
+            (click)="mobileMenuOpen = false"
+            class="block px-3 py-2 text-base font-medium text-gray-700 hover:text-blue-600 hover:bg-blue-50 rounded-md transition-colors duration-200">
+            Overview
+          </a>
+          <a
+            routerLink="/help"
+            routerLinkActive="text-blue-600 bg-blue-50"
+            (click)="mobileMenuOpen = false"
+            class="block px-3 py-2 text-base font-medium text-gray-700 hover:text-blue-600 hover:bg-blue-50 rounded-md transition-colors duration-200">
+            FAQs
+          </a>
+          <a
+            routerLink="/contact-us"
+            routerLinkActive="text-blue-600 bg-blue-50"
+            (click)="mobileMenuOpen = false"
+            class="block px-3 py-2 text-base font-medium text-gray-700 hover:text-blue-600 hover:bg-blue-50 rounded-md transition-colors duration-200">
+            Contact
+          </a>
+
+          <!-- Mobile Action Buttons -->
+          <div class="pt-3 space-y-2 border-t border-gray-200">
+            <button
+              (click)="navigateToPortal()"
+              class="w-full text-left px-3 py-2 text-base font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-md transition-colors duration-200">
+              Register
+            </button>
+            <button
+              (click)="navigateToLogin()"
+              class="w-full text-left px-3 py-2 text-base font-medium text-blue-600 border border-blue-600 hover:bg-blue-50 rounded-md transition-colors duration-200">
+              Login
+            </button>
+          </div>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Main Content Area -->
+  <main class="flex-1">
+    <router-outlet></router-outlet>
+  </main>
+
+  <!-- Professional Government Footer -->
+  <footer class="bg-gray-900 text-white py-8 sm:py-12 border-t border-gray-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+      <!-- Main Footer Content -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-8">
+
+        <!-- Government Identity -->
+        <div class="lg:col-span-2">
+          <div class="flex items-start space-x-4 mb-4">
+            <img src="/images/logo_pomz.png" alt="Republic of Malawi" class="h-16 w-16 flex-shrink-0" />
+            <div>
+              <h3 class="text-lg font-semibold mb-1">National Water Resources Authority</h3>
+              <p class="text-gray-400 text-sm mb-2">Republic of Malawi Government</p>
+              <p class="text-gray-300 text-sm leading-relaxed">
+                Official government authority responsible for the regulation, management, and development of water resources in Malawi.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Links -->
+        <div>
+          <h4 class="text-sm font-semibold text-white mb-4 uppercase tracking-wider">Quick Links</h4>
+          <nav class="space-y-2">
+            <a routerLink="/" class="block text-sm text-gray-300 hover:text-white transition-colors">Home</a>
+            <a routerLink="/help" class="block text-sm text-gray-300 hover:text-white transition-colors">Help & FAQs</a>
+            <a routerLink="/contact-us" class="block text-sm text-gray-300 hover:text-white transition-colors">Contact Us</a>
+            <a href="#" class="block text-sm text-gray-300 hover:text-white transition-colors">Application Status</a>
+            <a href="#" class="block text-sm text-gray-300 hover:text-white transition-colors">Fee Structure</a>
+          </nav>
+        </div>
+
+        <!-- Legal & Policy -->
+        <div>
+          <h4 class="text-sm font-semibold text-white mb-4 uppercase tracking-wider">Legal</h4>
+          <nav class="space-y-2">
+            <a routerLink="/terms" class="block text-sm text-gray-300 hover:text-white transition-colors">Terms & Conditions</a>
+            <a routerLink="/privacy" class="block text-sm text-gray-300 hover:text-white transition-colors">Privacy Policy</a>
+            <a href="#" class="block text-sm text-gray-300 hover:text-white transition-colors">Water Resources Act</a>
+            <a href="#" class="block text-sm text-gray-300 hover:text-white transition-colors">Regulations (2018)</a>
+            <a href="#" class="block text-sm text-gray-300 hover:text-white transition-colors">Accessibility</a>
+          </nav>
+        </div>
+      </div>
+
+      <!-- Contact Information Bar -->
+      <div class="border-t border-gray-800 pt-6 mb-6">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div class="flex items-center">
+            <mat-icon class="text-gray-400 mr-3 flex-shrink-0">location_on</mat-icon>
+            <div>
+              <p class="text-sm font-medium text-white">Address</p>
+              <p class="text-xs text-gray-300">Area 47, P.O. Box 30103, Lilongwe, Malawi</p>
+            </div>
+          </div>
+          <div class="flex items-center">
+            <mat-icon class="text-gray-400 mr-3 flex-shrink-0">phone</mat-icon>
+            <div>
+              <p class="text-sm font-medium text-white">Phone</p>
+              <p class="text-xs text-gray-300">+265 884 561 026 / +265 997 434 806</p>
+            </div>
+          </div>
+          <div class="flex items-center">
+            <mat-icon class="text-gray-400 mr-3 flex-shrink-0">schedule</mat-icon>
+            <div>
+              <p class="text-sm font-medium text-white">Office Hours</p>
+              <p class="text-xs text-gray-300">Mon-Fri: 7:30 AM - 5:00 PM</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Footer -->
+      <div class="border-t border-gray-800 pt-6">
+        <div class="flex flex-col sm:flex-row justify-between items-center space-y-4 sm:space-y-0">
+          <div class="flex flex-col sm:flex-row items-center space-y-1 sm:space-y-0 sm:space-x-4 text-center sm:text-left">
+            <p class="text-xs text-gray-400">© 2025 National Water Resources Authority, Republic of Malawi</p>
+            <span class="hidden sm:inline text-gray-600">|</span>
+            <p class="text-xs text-gray-500">All rights reserved under Malawi law</p>
+          </div>
+
+          <!-- Water Theme Accent -->
+          <div class="flex items-center space-x-1">
+            <div class="h-4 w-1 bg-blue-600 rounded-full"></div>
+            <div class="h-4 w-1 bg-cyan-500 rounded-full"></div>
+            <div class="h-4 w-1 bg-green-600 rounded-full"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </footer>
+</div>

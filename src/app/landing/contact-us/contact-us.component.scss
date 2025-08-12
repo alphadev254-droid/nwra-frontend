@@ -1,0 +1,23 @@
+// Professional government styling - minimal custom styles needed
+// Tailwind classes handle most styling
+
+:host {
+  display: block;
+}
+
+// Ensure proper typography hierarchy
+h1, h2, h3 {
+  letter-spacing: -0.025em;
+}
+
+// Smooth transitions for interactive elements
+.hover\:shadow-md {
+  transition: box-shadow 0.2s ease-in-out;
+}
+
+// Custom focus states for accessibility
+button:focus,
+a:focus {
+  outline: 2px solid #3b82f6;
+  outline-offset: 2px;
+}

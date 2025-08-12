@@ -1,0 +1,258 @@
+<div class="documents-container">
+  <!-- Header Section -->
+  <div class="header-section">
+    <div class="header-content">
+      <h2 class="page-title">Application Documents</h2>
+      <p class="page-description">Manage and view your application documents</p>
+    </div>
+
+    <div class="header-controls">
+      <!-- View Toggle -->
+      <mat-button-toggle-group [(value)]="viewMode" name="viewMode" aria-label="View Mode" class="view-toggle">
+        <mat-button-toggle value="grid">
+          <mat-icon>grid_view</mat-icon>
+          Grid
+        </mat-button-toggle>
+        <mat-button-toggle value="table">
+          <mat-icon>table_view</mat-icon>
+          Table
+        </mat-button-toggle>
+      </mat-button-toggle-group>
+
+      <!-- Add Document Button -->
+      <button mat-raised-button color="primary" (click)="action({action: 'create', row: null})">
+        <mat-icon>add</mat-icon>
+        Add Document
+      </button>
+    </div>
+  </div>
+
+  <!-- Filters Section -->
+  <div class="filters-section" *ngIf="viewMode === 'grid'">
+    <div class="filters-row">
+      <!-- Search -->
+      <div class="search-field">
+        <div class="search-input-wrapper">
+          <mat-icon class="search-icon">search</mat-icon>
+          <input
+            type="text"
+            class="search-input"
+            [(ngModel)]="searchTerm"
+            (ngModelChange)="onSearchChange()"
+            placeholder="Search documents..."
+          >
+        </div>
+      </div>
+
+      <!-- Filters Dropdown -->
+      <div class="filters-dropdown-container">
+        <button mat-stroked-button [matMenuTriggerFor]="filtersMenu" class="filters-dropdown-btn">
+          <mat-icon>tune</mat-icon>
+            <span class="flex items-center gap-3">
+                  Filters
+                  <span *ngIf="getActiveFiltersCount() > 0" class="filter-badge">{{ getActiveFiltersCount() }}</span>
+                  <mat-icon>expand_more</mat-icon>
+            </span>
+        </button>
+
+        <!-- Filters Menu -->
+        <mat-menu #filtersMenu="matMenu" class="filters-menu" xPosition="after" yPosition="below" [overlapTrigger]="false">
+          <div class="filters-menu-content" (click)="$event.stopPropagation()">
+            <mat-tab-group class="filter-tabs">
+              <!-- Category Tab -->
+              <mat-tab>
+                <ng-template mat-tab-label>
+                  <span>Category</span>
+                  <span *ngIf="getCategoryFiltersCount() > 0" class="tab-badge">{{ getCategoryFiltersCount() }}</span>
+                </ng-template>
+                <div class="filter-tab-content">
+                  <div class="filter-options">
+                    <mat-checkbox
+                      *ngFor="let category of categories"
+                      [checked]="isCategorySelected(category)"
+                      (change)="toggleCategory(category)"
+                      class="filter-checkbox">
+                      {{ category }}
+                    </mat-checkbox>
+                  </div>
+                </div>
+              </mat-tab>
+
+              <!-- File Type Tab -->
+              <mat-tab>
+                <ng-template mat-tab-label>
+                  <span>File Type</span>
+                  <span *ngIf="getFileTypeFiltersCount() > 0" class="tab-badge">{{ getFileTypeFiltersCount() }}</span>
+                </ng-template>
+                <div class="filter-tab-content">
+                  <div class="filter-options">
+                    <mat-checkbox
+                      *ngFor="let fileType of fileTypes"
+                      [checked]="isFileTypeSelected(fileType)"
+                      (change)="toggleFileType(fileType)"
+                      class="filter-checkbox">
+                      {{ fileType }}
+                    </mat-checkbox>
+                  </div>
+                </div>
+              </mat-tab>
+
+              <!-- Date Range Tab -->
+              <mat-tab>
+                <ng-template mat-tab-label>
+                  <span>Date</span>
+                  <span *ngIf="getDateFiltersCount() > 0" class="tab-badge">{{ getDateFiltersCount() }}</span>
+                </ng-template>
+                <div class="filter-tab-content">
+                  <!-- Preset Date Ranges -->
+                  <div class="date-section">
+                    <h5 class="date-section-title">Quick Ranges</h5>
+                    <div class="filter-options">
+                      <mat-checkbox
+                        *ngFor="let range of dateRanges"
+                        [checked]="isDateRangeSelected(range)"
+                        (change)="toggleDateRange(range)"
+                        class="filter-checkbox">
+                        {{ range }}
+                      </mat-checkbox>
+                    </div>
+                  </div>
+
+                  <!-- Custom Date Range -->
+                  <div class="date-section">
+                    <h5 class="date-section-title">Custom Range</h5>
+                    <div class="custom-date-inputs">
+                      <mat-form-field appearance="outline" class="date-input">
+                        <mat-label>Start Date</mat-label>
+                        <input matInput [matDatepicker]="startPicker" [(ngModel)]="customStartDate" (ngModelChange)="onCustomDateChange()">
+                        <mat-datepicker-toggle matIconSuffix [for]="startPicker"></mat-datepicker-toggle>
+                        <mat-datepicker #startPicker></mat-datepicker>
+                      </mat-form-field>
+
+                      <mat-form-field appearance="outline" class="date-input">
+                        <mat-label>End Date</mat-label>
+                        <input matInput [matDatepicker]="endPicker" [(ngModel)]="customEndDate" (ngModelChange)="onCustomDateChange()">
+                        <mat-datepicker-toggle matIconSuffix [for]="endPicker"></mat-datepicker-toggle>
+                        <mat-datepicker #endPicker></mat-datepicker>
+                      </mat-form-field>
+                    </div>
+                  </div>
+                </div>
+              </mat-tab>
+            </mat-tab-group>
+
+            <!-- Clear Filters -->
+            <div class="filter-actions">
+              <button mat-button (click)="clearFilters()" class="clear-filters-btn">
+                <mat-icon>clear</mat-icon>
+                Clear All Filters
+              </button>
+            </div>
+          </div>
+        </mat-menu>
+      </div>
+    </div>
+
+    <!-- Results Summary -->
+    <div class="results-summary">
+      <span class="results-text">
+        Showing {{ filteredData.length }} of {{ data.length }} documents
+      </span>
+    </div>
+  </div>
+
+  <!-- Documents Grid View -->
+  <div class="documents-grid" *ngIf="viewMode === 'grid'">
+    <mat-card *ngFor="let document of filteredData" class="document-card">
+      <mat-card-header>
+        <div mat-card-avatar class="document-avatar">
+          <mat-icon [style.color]="getFileIconColor(document.documentUrl)">
+            {{ getFileIcon(document.documentUrl) }}
+          </mat-icon>
+        </div>
+        <mat-card-title class="document-title">{{ document.documentUrl }}</mat-card-title>
+        <mat-card-subtitle>Application #{{ document.coreLicenseApplication?.id }}</mat-card-subtitle>
+
+        <!-- Actions Menu -->
+        <button mat-icon-button [matMenuTriggerFor]="menu" class="document-menu" *ngIf="canDelete">
+          <mat-icon>more_vert</mat-icon>
+        </button>
+        <mat-menu #menu="matMenu">
+          <button mat-menu-item (click)="action({action: 'delete', row: document})" class="delete-action">
+            <mat-icon>delete</mat-icon>
+            <span>Delete</span>
+          </button>
+        </mat-menu>
+      </mat-card-header>
+
+      <mat-card-content>
+        <!-- Status Chip -->
+        <div class="document-status">
+          <mat-chip [style.background-color]="getStatusColor(document.coreDocumentCategory?.name)"
+                   [style.color]="'white'"
+                   class="status-chip">
+            {{ document.coreDocumentCategory?.name || 'Document' }}
+          </mat-chip>
+        </div>
+
+        <!-- Document Info -->
+        <div class="document-info">
+          <div class="info-item">
+            <mat-icon class="info-icon">calendar_today</mat-icon>
+            <span class="info-text">Created: {{ document.dateCreated | date:'short' }}</span>
+          </div>
+          <div class="info-item" *ngIf="document.dateUpdated">
+            <mat-icon class="info-icon">update</mat-icon>
+            <span class="info-text">Updated: {{ document.dateUpdated | date:'short' }}</span>
+          </div>
+        </div>
+      </mat-card-content>
+
+      <mat-card-actions>
+        <button mat-button (click)="viewDocument(document)">
+          <mat-icon>visibility</mat-icon>
+          View
+        </button>
+        <button mat-button (click)="downloadDocument(document)">
+          <mat-icon>download</mat-icon>
+          Download
+        </button>
+        <button mat-button (click)="action({action: 'edit', row: document})" *ngIf="canEdit">
+          <mat-icon>edit</mat-icon>
+          Edit
+        </button>
+      </mat-card-actions>
+    </mat-card>
+  </div>
+
+  <!-- Empty State -->
+  <div *ngIf="filteredData.length === 0 && viewMode === 'grid'" class="empty-state">
+    <mat-icon class="empty-icon">{{ data.length === 0 ? 'folder_open' : 'search_off' }}</mat-icon>
+    <h3>{{ data.length === 0 ? 'No Documents Found' : 'No Results Found' }}</h3>
+    <p>{{ data.length === 0 ? 'Upload your first document to get started' : 'Try adjusting your filters or search terms' }}</p>
+    <button mat-raised-button color="primary" (click)="action({action: 'create', row: null})">
+      <mat-icon>add</mat-icon>
+      Add Document
+    </button>
+  </div>
+
+  <!-- Table View -->
+  <div *ngIf="viewMode === 'table'" class="table-container">
+    <app-custom-table
+      [tableData]="data"
+      [totalRows]="totalRows"
+      [tableColumns]="cols"
+      [canAdd]="canAdd"
+      [canEdit]="canEdit"
+      [canDelete]="canDelete"
+      [canDownload]="canDownload"
+      [isFilterable]="isFilterable"
+      [isPageable]="isPageable"
+      [defaultPageSize]="pageSize || initPageSize"
+      (matPageChange)="pageChanged($event)"
+      (rowAction)="action($event)"
+      (onSearch)="filterData($event)"
+      (sort)="sortData($event)">
+    </app-custom-table>
+  </div>
+</div>

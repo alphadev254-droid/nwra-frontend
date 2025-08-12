@@ -1,0 +1,105 @@
+<div class="account-page">
+  <div class="page-container">
+    <div class="content-layout">
+      <!-- Sidebar -->
+      <div class="sidebar">
+        <!-- Profile Card -->
+        <div class="profile-card">
+          <app-profile-detail></app-profile-detail>
+        </div>
+
+        <!-- Tab Navigation -->
+        <div class="tab-nav">
+          <button 
+            *ngFor="let tab of tabs; let i = index" 
+            class="tab-button" 
+            [class.active]="activeTab === i" 
+            (click)="setActiveTab(i)">
+            <mat-icon>{{ tab.icon }}</mat-icon>
+            <span>{{ tab.label }}</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Content Area -->
+      <div class="content-area">
+        <div class="content-card">
+          <!-- Change Password Tab -->
+          <div *ngIf="activeTab === 0" class="tab-content">
+            <div class="content-header">
+              <h3>Change Password</h3>
+              <p>Update your password to keep your account secure</p>
+            </div>
+            <div class="content-body">
+              <app-change-password></app-change-password>
+            </div>
+          </div>
+
+          <!-- Notifications Tab -->
+          <div *ngIf="activeTab === 1" class="tab-content">
+            <div class="content-header">
+              <h3>Notification Settings</h3>
+              <p>Choose what notifications you want to receive</p>
+            </div>
+            <div class="content-body">
+              <div class="settings-group">
+                <h4>Email Notifications</h4>
+                <div class="setting-item">
+                  <div class="setting-info">
+                    <span class="setting-title">Application Updates</span>
+                    <span class="setting-desc">Get notified when your application status changes</span>
+                  </div>
+                  <mat-slide-toggle color="primary"></mat-slide-toggle>
+                </div>
+                <div class="setting-item">
+                  <div class="setting-info">
+                    <span class="setting-title">Payment Notifications</span>
+                    <span class="setting-desc">Receive alerts about payment confirmations and issues</span>
+                  </div>
+                  <mat-slide-toggle color="primary"></mat-slide-toggle>
+                </div>
+                <div class="setting-item">
+                  <div class="setting-info">
+                    <span class="setting-title">System Alerts</span>
+                    <span class="setting-desc">Important system maintenance and updates</span>
+                  </div>
+                  <mat-slide-toggle color="primary"></mat-slide-toggle>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Preferences Tab -->
+          <div *ngIf="activeTab === 2" class="tab-content">
+            <div class="content-header">
+              <h3>Preferences</h3>
+              <p>Customize your experience</p>
+            </div>
+            <div class="content-body">
+              <div class="settings-group">
+                <h4>Language & Region</h4>
+                <div class="form-row">
+                  <mat-form-field appearance="outline">
+                    <mat-label>Language</mat-label>
+                    <mat-select value="en">
+                      <mat-option value="en">English</mat-option>
+                      <mat-option value="ny">Chichewa</mat-option>
+                    </mat-select>
+                  </mat-form-field>
+                  
+                  <mat-form-field appearance="outline">
+                    <mat-label>Time Zone</mat-label>
+                    <mat-select value="africa/blantyre">
+                      <mat-option value="africa/blantyre">Africa/Blantyre</mat-option>
+                      <mat-option value="africa/johannesburg">Africa/Johannesburg</mat-option>
+                    </mat-select>
+                  </mat-form-field>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,414 @@
+
+<!-- Hero Section with Background -->
+<div id="home" class="hero-section relative overflow-hidden bg-no-repeat"  style="background-image: url('/images/background/bg-2.jpg')">
+
+  <!-- Overlay for better text contrast -->
+  <div class="absolute inset-0 bg-gradient-to-r from-blue-900/20 via-blue-800/40 to-cyan-900/20"></div>
+
+  <!-- Content -->
+  <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 lg:py-20">
+<!--    &lt;!&ndash; Government Identity &ndash;&gt;-->
+<!--    <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between mb-8 space-y-6 lg:space-y-0">-->
+<!--      <div class="flex flex-col sm:flex-row items-center sm:items-center space-y-6 sm:space-y-0 sm:space-x-6 lg:space-x-8">-->
+<!--        <img src="/images/logo_docs.png" alt="Republic of Malawi"-->
+<!--             class="h-24 w-24 sm:h-32 sm:w-32 lg:h-48 lg:w-48 logo-float drop-shadow-lg"/>-->
+<!--        <div class="text-center sm:text-left">-->
+<!--          <h1 class="text-2xl sm:text-3xl lg:text-4xl font-bold text-white mb-2 drop-shadow-lg">Republic of Malawi</h1>-->
+<!--          <p class="text-cyan-100 text-base sm:text-lg lg:text-xl font-medium mb-1">Ministry of Water and Sanitation</p>-->
+<!--          <p class="text-cyan-200 text-base sm:text-lg lg:text-xl font-semibold">National Water Resources Authority</p>-->
+<!--        </div>-->
+<!--      </div>-->
+<!--      -->
+<!--      <div class="text-center lg:text-right bg-white/10 backdrop-blur-sm rounded-lg p-4 border border-white/20">-->
+<!--        <p class="text-sm sm:text-base text-cyan-100 mb-2 font-medium">Official Government System</p>-->
+<!--        <p class="text-sm text-cyan-200 mb-3">Water Resources Act (2013)</p>-->
+<!--        <button -->
+<!--          (click)="navigateToPortal()" -->
+<!--          class="bg-white/20 hover:bg-white/30 text-white border border-white/30 hover:border-white/50 px-4 py-2 rounded-md transition-all duration-200 backdrop-blur-sm font-medium">-->
+<!--          Get Started-->
+<!--        </button>-->
+<!--      </div>-->
+<!--    </div>-->
+
+    <!-- System Title -->
+    <div class="text-center lg:text-left ">
+      <h2 class="text-3xl sm:text-4xl lg:text-5xl font-bold mb-4 text-white animate-on-scroll glow-text drop-shadow-lg">
+        E-Water Permitting System
+      </h2>
+      <p class="text-lg sm:text-xl lg:text-2xl text-cyan-100 mb-8 max-w-4xl animate-on-scroll stagger-1 leading-relaxed">
+        Official online portal for water permit applications, renewals, and licensing services in accordance with
+        Malawi's water resource regulations.
+      </p>
+
+      <!-- Call to Action -->
+      <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start space-y-4 sm:space-y-0 sm:space-x-6">
+        <button
+          class="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-8 py-4 rounded-lg transition-all duration-200 flex items-center text-base sm:text-lg shadow-xl hover:shadow-2xl hover:scale-105 transform"
+          (click)="navigateToPortal()">
+          <mat-icon class="mr-3 text-lg sm:text-xl">login</mat-icon>
+          Access Permit Portal
+        </button>
+        <p class="text-cyan-200 text-sm sm:text-base text-center sm:text-left bg-white/10 px-4 py-2 rounded-lg backdrop-blur-sm">
+          For licensed water resource users and permit applicants
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Decorative Elements -->
+  <div class="absolute bottom-0 left-0 right-0">
+    <svg viewBox="0 0 1200 120" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-12 sm:h-16 lg:h-20">
+      <path d="M0,96L48,112C96,128,192,160,288,160C384,160,480,128,576,112C672,96,768,96,864,112C960,128,1056,160,1152,160C1200,160,1200,160,1200,160V120H1152C1056,120,960,120,864,120C768,120,672,120,576,120C480,120,384,120,288,120C192,120,96,120,48,120H0V96Z" fill="white" fill-opacity="0.1"/>
+    </svg>
+  </div>
+</div>
+
+<!-- Notice Section -->
+<section class="bg-yellow-50 border-l-4 border-yellow-400 py-3 sm:py-4">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex flex-col sm:flex-row items-start sm:items-center space-y-2 sm:space-y-0 sm:space-x-3">
+      <mat-icon class="text-yellow-600 text-lg sm:text-base flex-shrink-0">info</mat-icon>
+      <div>
+        <p class="text-yellow-800 font-medium text-sm sm:text-base">Official Government Notice</p>
+        <p class="text-yellow-700 text-xs sm:text-sm">This system is for authorized users only. All water resource
+          activities require proper permits as mandated by law.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Permit Categories Section -->
+<section class="py-12 sm:py-16 bg-white">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center mb-8 sm:mb-12">
+      <h2 class="text-2xl sm:text-3xl font-bold text-gray-800 mb-3 sm:mb-4">Water Permit Categories</h2>
+      <p class="text-gray-600 max-w-3xl mx-auto text-sm sm:text-base">The National Water Resources Authority regulates
+        and issues permits for the following categories of water resource utilization in Malawi.</p>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+      <!-- Surface & Groundwater -->
+      <div class="border border-gray-200 rounded-lg p-4 sm:p-6 bg-gray-50">
+        <div class="flex flex-col sm:flex-row sm:items-center mb-4 space-y-3 sm:space-y-0">
+          <div
+            class="w-10 h-10 sm:w-12 sm:h-12 bg-blue-100 rounded-full flex items-center justify-center sm:mr-4 mx-auto sm:mx-0">
+            <mat-icon class="text-blue-600 text-lg sm:text-base">waves</mat-icon>
+          </div>
+          <h3 class="text-lg sm:text-xl font-semibold text-gray-800 text-center sm:text-left">Surface & Groundwater
+            Abstraction</h3>
+        </div>
+        <ul class="space-y-2 text-gray-600 text-xs sm:text-sm">
+          <li class="flex items-start">
+            <span class="w-2 h-2 bg-blue-600 rounded-full mt-2 mr-2 flex-shrink-0"></span>
+            New License Application
+          </li>
+          <li class="flex items-start">
+            <span class="w-2 h-2 bg-blue-600 rounded-full mt-2 mr-2 flex-shrink-0"></span>
+            License Renewal (Expiring/Expired)
+          </li>
+          <li class="flex items-start">
+            <span class="w-2 h-2 bg-blue-600 rounded-full mt-2 mr-2 flex-shrink-0"></span>
+            Provisional License (6 months)
+          </li>
+          <li class="flex items-start">
+            <span class="w-2 h-2 bg-blue-600 rounded-full mt-2 mr-2 flex-shrink-0"></span>
+            License Variation & Transfer
+          </li>
+          <li class="flex items-start">
+            <span class="w-2 h-2 bg-blue-600 rounded-full mt-2 mr-2 flex-shrink-0"></span>
+            Registration of Existing Rights
+          </li>
+        </ul>
+      </div>
+
+      <!-- Effluent Discharge -->
+      <div class="border border-gray-200 rounded-lg p-4 sm:p-6 bg-gray-50">
+        <div class="flex flex-col sm:flex-row sm:items-center mb-4 space-y-3 sm:space-y-0">
+          <div
+            class="w-10 h-10 sm:w-12 sm:h-12 bg-green-100 rounded-full flex items-center justify-center sm:mr-4 mx-auto sm:mx-0">
+            <mat-icon class="text-green-600 text-lg sm:text-base">water</mat-icon>
+          </div>
+          <h3 class="text-lg sm:text-xl font-semibold text-gray-800 text-center sm:text-left">Effluent Discharge
+            Permits</h3>
+        </div>
+        <ul class="space-y-2 text-gray-600 text-xs sm:text-sm">
+          <li class="flex items-start">
+            <span class="w-2 h-2 bg-green-600 rounded-full mt-2 mr-2 flex-shrink-0"></span>
+            New Discharge Permit Application
+          </li>
+          <li class="flex items-start">
+            <span class="w-2 h-2 bg-green-600 rounded-full mt-2 mr-2 flex-shrink-0"></span>
+            Permit Renewal Applications
+          </li>
+          <li class="flex items-start">
+            <span class="w-2 h-2 bg-green-600 rounded-full mt-2 mr-2 flex-shrink-0"></span>
+            Permit Variation Requests
+          </li>
+          <li class="flex items-start">
+            <span class="w-2 h-2 bg-green-600 rounded-full mt-2 mr-2 flex-shrink-0"></span>
+            Transfer of Discharge Rights
+          </li>
+          <li class="flex items-start">
+            <span class="w-2 h-2 bg-green-600 rounded-full mt-2 mr-2 flex-shrink-0"></span>
+            Registration of Existing Discharge
+          </li>
+        </ul>
+      </div>
+
+      <!-- Borehole & Construction -->
+      <div class="border border-gray-200 rounded-lg p-4 sm:p-6 bg-gray-50 sm:col-span-2 lg:col-span-1">
+        <div class="flex flex-col sm:flex-row sm:items-center mb-4 space-y-3 sm:space-y-0">
+          <div
+            class="w-10 h-10 sm:w-12 sm:h-12 bg-orange-100 rounded-full flex items-center justify-center sm:mr-4 mx-auto sm:mx-0">
+            <mat-icon class="text-orange-600 text-lg sm:text-base">construction</mat-icon>
+          </div>
+          <h3 class="text-lg sm:text-xl font-semibold text-gray-800 text-center sm:text-left">Borehole Drilling &
+            Construction</h3>
+        </div>
+        <ul class="space-y-2 text-gray-600 text-xs sm:text-sm">
+          <li class="flex items-start">
+            <span class="w-2 h-2 bg-orange-600 rounded-full mt-2 mr-2 flex-shrink-0"></span>
+            Borehole Drilling License (New)
+          </li>
+          <li class="flex items-start">
+            <span class="w-2 h-2 bg-orange-600 rounded-full mt-2 mr-2 flex-shrink-0"></span>
+            Borehole Construction Permit
+          </li>
+          <li class="flex items-start">
+            <span class="w-2 h-2 bg-orange-600 rounded-full mt-2 mr-2 flex-shrink-0"></span>
+            Borehole Rehabilitation Permit
+          </li>
+          <li class="flex items-start">
+            <span class="w-2 h-2 bg-orange-600 rounded-full mt-2 mr-2 flex-shrink-0"></span>
+            License Renewal & Variation
+          </li>
+          <li class="flex items-start">
+            <span class="w-2 h-2 bg-orange-600 rounded-full mt-2 mr-2 flex-shrink-0"></span>
+            Contractor Registration
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Application Process -->
+<section class="py-12 sm:py-16 bg-gray-50">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center mb-8 sm:mb-12">
+      <h2 class="text-2xl sm:text-3xl font-bold text-gray-800 mb-3 sm:mb-4">Permit Application Process</h2>
+      <p class="text-gray-600 max-w-3xl mx-auto text-sm sm:text-base">Follow the regulated process for water permit
+        applications as outlined in the Water Resources Regulations (2018).</p>
+    </div>
+
+    <!-- Mobile: Vertical Layout, Desktop: Horizontal -->
+    <div class="flex flex-col md:grid md:grid-cols-5 md:gap-4 lg:gap-8 space-y-6 md:space-y-0">
+      <!-- Step 1 -->
+      <div class="text-center">
+        <div
+          class="w-14 h-14 sm:w-16 sm:h-16 bg-blue-600 rounded-full flex items-center justify-center mx-auto mb-3 sm:mb-4">
+          <span class="text-white font-bold text-lg sm:text-xl">1</span>
+        </div>
+        <h3 class="font-semibold mb-2 text-gray-800 text-sm sm:text-base">Submit Application</h3>
+        <p class="text-xs sm:text-sm text-gray-600">Complete online application form with required documentation and pay
+          application fee.</p>
+      </div>
+
+      <!-- Mobile: Down Arrow, Desktop: Right Arrow -->
+      <div class="flex items-center justify-center md:hidden">
+        <mat-icon class="text-gray-400 transform rotate-90">arrow_forward</mat-icon>
+      </div>
+      <div class="hidden md:flex items-center justify-center">
+        <mat-icon class="text-gray-400">arrow_forward</mat-icon>
+      </div>
+
+      <!-- Step 2 -->
+      <div class="text-center">
+        <div
+          class="w-14 h-14 sm:w-16 sm:h-16 bg-green-600 rounded-full flex items-center justify-center mx-auto mb-3 sm:mb-4">
+          <span class="text-white font-bold text-lg sm:text-xl">2</span>
+        </div>
+        <h3 class="font-semibold mb-2 text-gray-800 text-sm sm:text-base">Technical Review</h3>
+        <p class="text-xs sm:text-sm text-gray-600">NWRA conducts technical assessment, field evaluation, and
+          stakeholder consultation.</p>
+      </div>
+
+      <!-- Mobile: Down Arrow, Desktop: Right Arrow -->
+      <div class="flex items-center justify-center md:hidden">
+        <mat-icon class="text-gray-400 transform rotate-90">arrow_forward</mat-icon>
+      </div>
+      <div class="hidden md:flex items-center justify-center">
+        <mat-icon class="text-gray-400">arrow_forward</mat-icon>
+      </div>
+
+      <!-- Step 3 -->
+      <div class="text-center">
+        <div
+          class="w-14 h-14 sm:w-16 sm:h-16 bg-purple-600 rounded-full flex items-center justify-center mx-auto mb-3 sm:mb-4">
+          <span class="text-white font-bold text-lg sm:text-xl">3</span>
+        </div>
+        <h3 class="font-semibold mb-2 text-gray-800 text-sm sm:text-base">Board Approval</h3>
+        <p class="text-xs sm:text-sm text-gray-600">Technical Committee and Board review application for final approval
+          decision.</p>
+      </div>
+    </div>
+
+    <div class="text-center mt-8 sm:mt-12">
+      <div class="inline-flex items-center bg-white border border-gray-200 rounded-lg px-4 sm:px-6 py-2 sm:py-3">
+        <mat-icon class="text-blue-600 mr-2 text-lg sm:text-base">schedule</mat-icon>
+        <span class="text-gray-700 font-medium text-xs sm:text-sm lg:text-base">Processing Time: 30-45 working days (varies by permit type)</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Requirements Section -->
+<section class="py-12 sm:py-16 bg-white">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center mb-8 sm:mb-12">
+      <h2 class="text-2xl sm:text-3xl font-bold text-gray-800 mb-3 sm:mb-4">Application Requirements</h2>
+      <p class="text-gray-600 max-w-3xl mx-auto text-sm sm:text-base">Ensure you have all required documents and
+        information before beginning your application.</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
+      <!-- General Requirements -->
+      <div class="bg-gray-50 rounded-lg p-4 sm:p-6">
+        <h3
+          class="text-lg sm:text-xl font-semibold text-gray-800 mb-3 sm:mb-4 flex flex-col sm:flex-row sm:items-center">
+          <mat-icon class="text-blue-600 mb-1 sm:mb-0 sm:mr-2 mx-auto sm:mx-0">assignment_turned_in</mat-icon>
+          <span class="text-center sm:text-left">General Requirements</span>
+        </h3>
+        <ul class="space-y-2 sm:space-y-3 text-gray-600">
+          <li class="flex items-start text-xs sm:text-sm">
+            <mat-icon class="text-green-600 mr-2 mt-0.5 text-sm flex-shrink-0">check_circle</mat-icon>
+            Valid identification documents
+          </li>
+          <li class="flex items-start text-xs sm:text-sm">
+            <mat-icon class="text-green-600 mr-2 mt-0.5 text-sm flex-shrink-0">check_circle</mat-icon>
+            Proof of land ownership or legal access
+          </li>
+          <li class="flex items-start text-xs sm:text-sm">
+            <mat-icon class="text-green-600 mr-2 mt-0.5 text-sm flex-shrink-0">check_circle</mat-icon>
+            Technical specifications and maps
+          </li>
+          <li class="flex items-start text-xs sm:text-sm">
+            <mat-icon class="text-green-600 mr-2 mt-0.5 text-sm flex-shrink-0">check_circle</mat-icon>
+            Environmental impact assessment (if applicable)
+          </li>
+          <li class="flex items-start text-xs sm:text-sm">
+            <mat-icon class="text-green-600 mr-2 mt-0.5 text-sm flex-shrink-0">check_circle</mat-icon>
+            Payment of prescribed application fees
+          </li>
+        </ul>
+      </div>
+
+      <!-- Fees Information -->
+      <div class="bg-blue-50 rounded-lg p-4 sm:p-6">
+        <h3
+          class="text-lg sm:text-xl font-semibold text-gray-800 mb-3 sm:mb-4 flex flex-col sm:flex-row sm:items-center">
+          <mat-icon class="text-blue-600 mb-1 sm:mb-0 sm:mr-2 mx-auto sm:mx-0">payment</mat-icon>
+          <span class="text-center sm:text-left">Fee Structure</span>
+        </h3>
+        <ul class="space-y-2 sm:space-y-3 text-gray-600">
+          <li class="flex flex-col sm:flex-row sm:justify-between text-xs sm:text-sm space-y-1 sm:space-y-0">
+            <span class="font-medium sm:font-normal">Application Fee:</span>
+            <span class="font-medium text-center sm:text-right">As per 23rd Schedule</span>
+          </li>
+          <li class="flex flex-col sm:flex-row sm:justify-between text-xs sm:text-sm space-y-1 sm:space-y-0">
+            <span class="font-medium sm:font-normal">License Fee:</span>
+            <span class="font-medium text-center sm:text-right">Upon approval</span>
+          </li>
+          <li class="flex flex-col sm:flex-row sm:justify-between text-xs sm:text-sm space-y-1 sm:space-y-0">
+            <span class="font-medium sm:font-normal">Annual Rental:</span>
+            <span class="font-medium text-center sm:text-right">As prescribed</span>
+          </li>
+          <li class="flex flex-col sm:flex-row sm:justify-between text-xs sm:text-sm space-y-1 sm:space-y-0">
+            <span class="font-medium sm:font-normal">Payment Method:</span>
+            <span class="font-medium text-center sm:text-right">Online/Bank</span>
+          </li>
+        </ul>
+        <div class="mt-3 sm:mt-4 p-2 sm:p-3 bg-white rounded border-l-4 border-blue-600">
+          <p class="text-xs sm:text-sm text-gray-700 flex flex-col sm:flex-row sm:items-start">
+            <mat-icon class="text-blue-600 mr-1 text-sm mb-1 sm:mb-0 mx-auto sm:mx-0 flex-shrink-0">info</mat-icon>
+            <span class="text-center sm:text-left">Fees are non-refundable as per Water Resources Regulations</span>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Contact & Support -->
+<section class="py-12 sm:py-16 bg-gray-800 text-white">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+      <!-- Contact Information -->
+      <div class="text-center sm:text-left">
+        <h3 class="text-lg sm:text-xl font-semibold mb-3 sm:mb-4 flex flex-col sm:flex-row sm:items-center">
+          <mat-icon class="mb-1 sm:mb-0 sm:mr-2 mx-auto sm:mx-0">contact_phone</mat-icon>
+          <span>Contact NRWA</span>
+        </h3>
+        <div class="space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-start">
+            <mat-icon class="mb-2 sm:mb-0 sm:mr-3 sm:mt-1 text-gray-400 mx-auto sm:mx-0 flex-shrink-0">location_on
+            </mat-icon>
+            <div class="text-center sm:text-left">
+              <p class="font-medium text-sm sm:text-base">Physical Address</p>
+              <p class="text-gray-300 text-xs sm:text-sm">Area 47, P.O. Box 30103<br>Lilongwe, Malawi</p>
+            </div>
+          </div>
+          <div class="flex flex-col sm:flex-row sm:items-start">
+            <mat-icon class="mb-2 sm:mb-0 sm:mr-3 sm:mt-1 text-gray-400 mx-auto sm:mx-0 flex-shrink-0">phone</mat-icon>
+            <div class="text-center sm:text-left">
+              <p class="font-medium text-sm sm:text-base">Phone Numbers</p>
+              <p class="text-gray-300 text-xs sm:text-sm">+265 884 561 026<br>+265 997 434 806</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Office Hours -->
+      <div class="text-center sm:text-left">
+        <h3 class="text-lg sm:text-xl font-semibold mb-3 sm:mb-4 flex flex-col sm:flex-row sm:items-center">
+          <mat-icon class="mb-1 sm:mb-0 sm:mr-2 mx-auto sm:mx-0">schedule</mat-icon>
+          <span>Office Hours</span>
+        </h3>
+        <div class="space-y-1 sm:space-y-2 text-gray-300 text-xs sm:text-sm">
+          <p><span class="font-medium text-white">Monday - Friday:</span> 7:30 AM - 5:00 PM</p>
+          <p><span class="font-medium text-white">Saturday:</span> Closed</p>
+          <p><span class="font-medium text-white">Sunday:</span> Closed</p>
+          <p><span class="font-medium text-white">Public Holidays:</span> Closed</p>
+        </div>
+        <div class="mt-3 sm:mt-4 p-2 sm:p-3 bg-gray-700 rounded">
+          <p class="text-xs sm:text-sm text-gray-300 flex flex-col sm:flex-row sm:items-center">
+            <mat-icon class="text-yellow-400 mr-1 text-sm mb-1 sm:mb-0 mx-auto sm:mx-0 flex-shrink-0">info</mat-icon>
+            <span class="text-center sm:text-left">Online system accessible 24/7</span>
+          </p>
+        </div>
+      </div>
+
+      <!-- Legal Notice -->
+      <div class="text-center sm:text-left sm:col-span-2 lg:col-span-1">
+        <h3 class="text-lg sm:text-xl font-semibold mb-3 sm:mb-4 flex flex-col sm:flex-row sm:items-center">
+          <mat-icon class="mb-1 sm:mb-0 sm:mr-2 mx-auto sm:mx-0">gavel</mat-icon>
+          <span>Legal Notice</span>
+        </h3>
+        <div class="space-y-2 sm:space-y-3 text-gray-300 text-xs sm:text-sm">
+          <p>This system operates under the authority of:</p>
+          <ul class="space-y-1 ml-0 sm:ml-4 list-none sm:list-disc">
+            <li>• Water Resources Act (2013)</li>
+            <li>• Water Resources Regulations (2018)</li>
+            <li>• NRWA Licensing Procedures</li>
+          </ul>
+          <div class="mt-3 sm:mt-4 p-2 sm:p-3 bg-red-900 bg-opacity-50 rounded border-l-4 border-red-400">
+            <p class="text-red-200 font-medium text-xs sm:text-sm">Important:</p>
+            <p class="text-red-300 text-xs">Unauthorized water resource use is subject to penalties under Malawi
+              law.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+

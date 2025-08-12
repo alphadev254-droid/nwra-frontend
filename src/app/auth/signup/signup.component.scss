@@ -1,0 +1,457 @@
+// Survey form styling
+:host {
+  display: block;
+  min-height: 90vh;
+  padding: 2rem;
+}
+
+::ng-deep {
+  .sv-root {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+  
+  .sv-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 2rem;
+    text-align: center;
+    
+    .sv-title {
+      font-size: 2rem;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+    }
+    
+    .sv-description {
+      font-size: 1rem;
+      opacity: 0.9;
+    }
+  }
+  
+  .sv-body {
+    padding: 2rem;
+  }
+  
+  .sv-page {
+    .sv-page__title {
+      font-size: 1.5rem;
+      color: #333;
+      margin-bottom: 1rem;
+      border-bottom: 2px solid #667eea;
+      padding-bottom: 0.5rem;
+    }
+  }
+  
+  .sv-question {
+    margin-bottom: 1.5rem;
+    
+    .sv-question__title {
+      font-weight: 600;
+      color: #333;
+      margin-bottom: 0.5rem;
+    }
+    
+    .sv-question__description {
+      color: #666;
+      font-size: 0.9rem;
+      margin-bottom: 0.75rem;
+    }
+  }
+  
+  .sv-text, .sv-dropdown-popup, .sv-comment {
+    border: 2px solid #e1e5e9;
+    border-radius: 8px;
+    padding: 0.75rem;
+    font-size: 1rem;
+    transition: border-color 0.3s ease;
+    
+    &:focus {
+      border-color: #667eea;
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+  }
+  
+  .sv-dropdown {
+    .sv-dropdown__filter-string {
+      border: 2px solid #e1e5e9;
+      border-radius: 8px;
+      padding: 0.75rem;
+    }
+  }
+  
+  .sv-file {
+    border: 2px dashed #e1e5e9;
+    border-radius: 8px;
+    padding: 1rem;
+    text-align: center;
+    transition: border-color 0.3s ease;
+    
+    &:hover {
+      border-color: #667eea;
+    }
+  }
+  
+  .sv-navigation {
+    padding: 1.5rem 2rem;
+    background: #f8f9fa;
+    border-top: 1px solid #e1e5e9;
+    
+    .sv-btn {
+      background: #667eea;
+      color: white;
+      border: none;
+      padding: 0.75rem 1.5rem;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+      
+      &:hover:not(:disabled) {
+        background: #5a67d8;
+      }
+      
+      &:disabled {
+        background: #cbd5e0;
+        cursor: not-allowed;
+      }
+      
+      &.sv-btn--navigation-complete {
+        background: #48bb78;
+        
+        &:hover:not(:disabled) {
+          background: #38a169;
+        }
+      }
+    }
+  }
+  
+  .sv-progress {
+    background: #e1e5e9;
+    height: 6px;
+    border-radius: 3px;
+    overflow: hidden;
+    
+    .sv-progress__bar {
+      background: linear-gradient(90deg, #667eea, #764ba2);
+      height: 100%;
+      transition: width 0.3s ease;
+    }
+  }
+  
+  .sv-checkbox, .sv-radio {
+    .sv-item__control {
+      margin-right: 0.5rem;
+    }
+    
+    .sv-item__decorator {
+      border: 2px solid #e1e5e9;
+      border-radius: 4px;
+      
+      &:hover {
+        border-color: #667eea;
+      }
+    }
+    
+    .sv-item--checked .sv-item__decorator {
+      background: #667eea;
+      border-color: #667eea;
+    }
+  }
+  
+  .sv-boolean {
+    .sv-boolean__switch {
+      background: #e1e5e9;
+      border-radius: 12px;
+      
+      &.sv-boolean__switch--checked {
+        background: #667eea;
+      }
+    }
+  }
+  
+  .sv-error {
+    color: #e53e3e;
+    font-size: 0.875rem;
+    margin-top: 0.25rem;
+  }
+}
+
+@media (max-width: 768px) {
+  :host {
+    padding: 1rem;
+  }
+  
+  ::ng-deep {
+    .sv-header {
+      padding: 1.5rem;
+      
+      .sv-title {
+        font-size: 1.5rem;
+      }
+    }
+    
+    .sv-body {
+      padding: 1rem;
+    }
+    
+    .sv-navigation {
+      padding: 1rem;
+    }
+  }
+}
+//
+//.signup-card {
+//  position: relative;
+//  display: flex;
+//  background-color: #ffffff;
+//  border-radius: 10px;
+//  box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+//  width: 85%;
+//  min-height: 80vh;
+//  max-height: 95vh;
+//  animation: fadein 1s ease-in-out;
+//}
+//
+//.signup-header {
+//  position: relative;
+//  top: 1rem;
+//  margin-bottom: 2rem;
+//  font-size: 2.5rem;
+//  color: #0c1066;
+//  letter-spacing: 0.2rem;
+//  font-weight: bold;
+//  animation: slidedown 1.5s ease-in-out;
+//}
+//
+//.signup-content {
+//  flex: 2 2;
+//  display: flex;
+//  flex-flow: column;
+//  justify-content: center;
+//  align-items: center;
+//  animation: fadein 1.5s ease-in-out;
+//  min-height: 100%;
+//}
+//
+//.signup-form {
+//  display: flex;
+//  flex-flow: column;
+//  width: 80%;
+//  align-items: center;
+//  animation: slidedown 2s ease-in-out;
+//}
+//
+//.signup-aside {
+//  animation: fadein 2.25s ease-in-out;
+//  flex: 3 3;
+//  display: flex;
+//  justify-content: flex-end;
+//  flex-flow: column;
+//  min-height: 100%;
+//  border-radius: 0 10px 10px 0;
+//  background: url("http://localhost:4200/orkhon-waterfall-1365x2048.jpg") no-repeat center center;
+//  background-size: cover;
+//  position: relative;
+//}
+//
+//.signup-aside-overlay {
+//  position: absolute;
+//  top: 0;
+//  left: 0;
+//  height: 100%;
+//  width: 100%;
+//  background-color: rgba(0, 0, 0, 0.15);
+//  border-radius: 0 10px 10px 0;
+//}
+//
+//.signup-aside-hr {
+//  height: 0.5rem;
+//  width: 8rem;
+//  border: none;
+//  outline: none;
+//  background-color: white;
+//  position: relative;
+//  z-index: 5;
+//  margin: 0 0 8rem 3rem;
+//  animation: slideright 4s ease-out;
+//}
+//
+//.signup-welcome-text {
+//  color: white;
+//  letter-spacing: 0.03rem;
+//  margin: 0 0 2rem 3rem;
+//  font-size: 2.75rem;
+//  position: relative;
+//  z-index: 5;
+//  animation: slideright 2s ease-out;
+//}
+//
+//.signup-input {
+//  margin: 1rem 0;
+//  padding: 1.5rem;
+//  border-radius: 2rem;
+//  outline: none;
+//  border: none;
+//  box-shadow: 0 0 2rem rgba(0, 0, 255, 0.3);
+//  width: 80%;
+//}
+//.text-input {
+//  //margin: 1rem 0;
+//  padding: 0.5rem;
+//  border-radius: 2rem;
+//  //outline: none;
+//  //border: none;
+//  box-shadow: 0 0 2rem rgba(0, 0, 255, 0.3);
+//  width: 95%;
+//}
+//
+//
+//.signup-btn {
+//  background-color: #00ff9b;
+//  padding: 1rem;
+//  border-radius: 2rem;
+//  outline: none;
+//  border: none;
+//  color: white;
+//  font-size: 1.1rem;
+//  cursor: pointer;
+//  margin-top: 1.5rem;
+//  width: 50%;
+//  box-shadow: 0 0 2rem rgba(0, 0, 255, 0.1);
+//}
+//
+//.signup-btn:hover {
+//  background: linear-gradient(to right, #03a9f4, #00ff9b);
+//}
+//
+//.signup-input::placeholder {
+//  color: #39437a;
+//  font-size: 0.9rem;
+//}
+//
+//.btn-disabled {
+//  background-color: lightgray;
+//}
+//
+//.btn-disabled:hover {
+//  background: lightgray;
+//}
+//
+//
+//.login-link-wrapper {
+//  margin-top: 3rem;
+//  animation: slideup 1s ease-in-out;
+//}
+//
+//.login-link {
+//  text-transform: uppercase;
+//  margin-top: 1rem;
+//  text-decoration: none;
+//  color: #ff3a82;
+//  margin-left: 1rem;
+//}
+//
+//
+//
+//.mdc-text-field--outlined {
+//  --mdc-outlined-text-field-container-shape: 28px !important;
+//}
+//
+//.login-wrapper {
+//  height: 100%;
+//  overflow-y: auto;
+//  margin-top: 2rem;
+//  //padding-top: 20rem;
+//}
+////
+////.positronx {
+////  text-decoration: none;
+////  color: #ffffff;
+////}
+////
+////.box {
+////  position: relative;
+////  top: 0;
+////  opacity: 1;
+////  float: left;
+////  padding: 60px 50px 40px 50px;
+////  width: 100%;
+////  background: #fff;
+////  border-radius: 10px;
+////  transform: scale(1);
+////  -webkit-transform: scale(1);
+////  -ms-transform: scale(1);
+////  z-index: 5;
+////  max-width: 330px;
+////}
+////
+////.box.back {
+////  transform: scale(.95);
+////  -webkit-transform: scale(.95);
+////  -ms-transform: scale(.95);
+////  top: -20px;
+////  opacity: .8;
+////  z-index: -1;
+////}
+////
+////.box:before {
+////  content: "";
+////  width: 100%;
+////  height: 30px;
+////  border-radius: 10px;
+////  position: absolute;
+////  top: -10px;
+////  background: rgba(255, 255, 255, .6);
+////  left: 0;
+////  transform: scale(.95);
+////  -webkit-transform: scale(.95);
+////  -ms-transform: scale(.95);
+////  z-index: -1;
+////}
+////
+//.login-wrapper .example-form {
+//  min-width: 100%;
+//  max-width: 400px;
+//  width: 100%;
+//  //margin-top: 2rem;
+//}
+//
+//.login-wrapper .example-full-width,
+//.login-wrapper .btn-block {
+//  width: 100%;
+//}
+////
+////.login-wrapper mat-card-header {
+////  text-align: center;
+////  width: 100%;
+////  display: block;
+////  font-weight: 700;
+////}
+////
+////.login-wrapper mat-card-header mat-card-title {
+////  font-size: 30px;
+////  margin: 0;
+////}
+////
+////.login-wrapper .mat-card {
+////  padding: 40px 70px 50px;
+////}
+////
+////.login-wrapper .mat-stroked-button {
+////  border: 1px solid currentColor;
+////  line-height: 54px;
+////  background: #FFF7FA;
+////}
+////
+////.login-wrapper .mat-form-field-appearance-legacy .mat-form-field-infix {
+////  padding: 0.8375em 0;
+////}
+////
+//
+

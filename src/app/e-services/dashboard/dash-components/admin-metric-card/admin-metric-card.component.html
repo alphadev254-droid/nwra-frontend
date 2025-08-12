@@ -1,0 +1,45 @@
+<div class="relative">
+  <!-- Background paper layers -->
+  <div class="absolute inset-0 translate-x-1 -translate-y-2 scale-[.95] bg-gray-400 rounded-sm shadow-inner z-0"></div>
+  <div class="absolute inset-0 translate-x-1 -translate-y-1 scale-[.98] bg-gray-200 rounded-sm shadow-inner z-0"></div>
+
+  <!-- Foreground paper -->
+  <div class="relative z-10 bg-white rounded-sm shadow-md border border-gray-100 p-1 px-3 hover:shadow-lg transition-shadow duration-300">
+    <div class="flex items-center justify-between">
+      <div class="flex items-start space-x-4">
+
+        <!-- Icon Section -->
+        <div class="flex-shrink-0">
+          <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
+            <!-- Loading skeleton for icon -->
+            <div *ngIf="loading" class="w-6 h-6 bg-gray-300 rounded animate-pulse"></div>
+            <!-- Actual icon when loaded -->
+            <mat-icon *ngIf="!loading" class="text-blue-600">{{icon}}</mat-icon>
+          </div>
+        </div>
+
+        <!-- Content Section -->
+        <div class="flex-1">
+          <!-- Title -->
+          <div class="mb-2">
+            <!-- Loading skeleton for title -->
+            <div *ngIf="loading" class="h-4 bg-gray-300 rounded w-24 animate-pulse"></div>
+            <!-- Actual title when loaded -->
+            <h6 *ngIf="!loading" class="!text-sm font-medium text-gray-500">{{title}}</h6>
+          </div>
+
+          <!-- Value -->
+          <div>
+            <!-- Loading skeleton for value -->
+            <div *ngIf="loading" class="h-8 bg-gray-300 rounded w-20 animate-pulse"></div>
+            <!-- Actual value when loaded -->
+            <div *ngIf="!loading" class="text-2xl font-semibold text-gray-900">
+              {{formatNumber(value)}}
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>

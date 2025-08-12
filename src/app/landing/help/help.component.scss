@@ -1,0 +1,51 @@
+// Professional government styling with Material Design principles
+:host {
+  display: block;
+}
+
+// Typography enhancements
+h1, h2, h3, h4 {
+  letter-spacing: -0.025em;
+}
+
+// Material expansion panels - remove default styling
+mat-expansion-panel {
+  box-shadow: none !important;
+  
+  &.mat-expanded {
+    margin: 0 !important;
+  }
+}
+
+mat-expansion-panel-header {
+  &:hover {
+    background-color: #f9fafb !important;
+  }
+  
+  &.mat-expanded {
+    height: auto !important;
+  }
+}
+
+// Smooth transitions for hover states
+.transition-shadow {
+  transition: box-shadow 0.2s ease-in-out;
+}
+
+.transition-colors {
+  transition: all 0.2s ease-in-out;
+}
+
+// Accessibility focus states
+a:focus,
+button:focus {
+  outline: 2px solid #3b82f6;
+  outline-offset: 2px;
+}
+
+// Clean mat-accordion styling
+.mat-expansion-panel:not(.mat-expanded) .mat-expansion-panel-header:not([aria-disabled=true]).cdk-keyboard-focused,
+.mat-expansion-panel:not(.mat-expanded) .mat-expansion-panel-header:not([aria-disabled=true]).cdk-program-focused,
+.mat-expansion-panel:not(.mat-expanded) .mat-expansion-panel-header:not([aria-disabled=true]):hover {
+  background: #f9fafb;
+}

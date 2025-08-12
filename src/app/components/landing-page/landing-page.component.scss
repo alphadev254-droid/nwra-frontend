@@ -1,0 +1,17 @@
+// Government Landing Page - Pure Tailwind CSS Implementation
+// All styling is handled via Tailwind utility classes in the template
+
+// Only include any component-specific overrides if needed
+.government-layout {
+  // Minimal custom CSS - rely on Tailwind utilities
+}
+
+// Ensure proper text color inheritance for Material icons within Tailwind colored elements
+mat-icon {
+  color: inherit;
+}
+
+// Smooth scroll behavior for better UX
+html {
+  scroll-behavior: smooth;
+}

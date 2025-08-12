@@ -1,0 +1,93 @@
+<div class="bg-white dark:bg-gray-800 rounded-lg overflow-hidden">
+  <!-- Header -->
+  <div class="px-6 py-4 bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-gray-700 dark:to-gray-600 border-b border-gray-200 dark:border-gray-600">
+    <div class="flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <div class="w-10 h-10 bg-blue-600 rounded-full flex items-center justify-center">
+          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+          </svg>
+        </div>
+        <h2 class="text-lg font-semibold text-gray-900 dark:text-gray-100">About {{ data.systemName }}</h2>
+      </div>
+      <button mat-icon-button (click)="onClose()" class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300">
+        <mat-icon>close</mat-icon>
+      </button>
+    </div>
+  </div>
+
+  <!-- Content -->
+  <div class="p-6 space-y-6">
+    <!-- System Description -->
+    <div>
+      <h3 class="text-sm font-medium text-gray-900 dark:text-gray-100 mb-2">System Description</h3>
+      <p class="text-sm text-gray-600 dark:text-gray-400 leading-relaxed">{{ data.systemDescription }}</p>
+    </div>
+
+    <!-- System Information -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div class="space-y-3">
+        <div>
+          <dt class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">Version</dt>
+          <dd class="text-sm text-gray-900 dark:text-gray-100 mt-1">1.0.0</dd>
+        </div>
+        <div>
+          <dt class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">Organization</dt>
+          <dd class="text-sm text-gray-900 dark:text-gray-100 mt-1">National Water Resources Authority</dd>
+        </div>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <dt class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">Contact</dt>
+          <dd class="text-sm text-blue-600 dark:text-blue-400 mt-1">info@nwra.gov.mw</dd>
+        </div>
+        <div>
+          <dt class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">Website</dt>
+          <dd class="text-sm text-blue-600 dark:text-blue-400 mt-1">www.nwra.gov.mw</dd>
+        </div>
+      </div>
+    </div>
+
+    <!-- Features -->
+    <div>
+      <h3 class="text-sm font-medium text-gray-900 dark:text-gray-100 mb-3">Key Features</h3>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+        <div class="flex items-center space-x-2">
+          <div class="w-2 h-2 bg-blue-600 rounded-full"></div>
+          <span class="text-sm text-gray-600 dark:text-gray-400">Water License Management</span>
+        </div>
+        <div class="flex items-center space-x-2">
+          <div class="w-2 h-2 bg-green-600 rounded-full"></div>
+          <span class="text-sm text-gray-600 dark:text-gray-400">Online Applications</span>
+        </div>
+        <div class="flex items-center space-x-2">
+          <div class="w-2 h-2 bg-purple-600 rounded-full"></div>
+          <span class="text-sm text-gray-600 dark:text-gray-400">Payment Processing</span>
+        </div>
+        <div class="flex items-center space-x-2">
+          <div class="w-2 h-2 bg-orange-600 rounded-full"></div>
+          <span class="text-sm text-gray-600 dark:text-gray-400">Document Management</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <div class="px-6 py-4 bg-gray-50 dark:bg-gray-700 border-t border-gray-200 dark:border-gray-600">
+    <div class="flex justify-between items-center">
+      <div class="flex space-x-2">
+        <button mat-stroked-button (click)="viewTerms()" class="!text-gray-600 dark:!text-gray-300 !border-gray-300 dark:!border-gray-600 hover:!bg-gray-100 dark:hover:!bg-gray-600 !text-sm">
+          <mat-icon class="!text-sm mr-2">description</mat-icon>
+          Terms of Service
+        </button>
+        <button mat-stroked-button (click)="viewPrivacy()" class="!text-gray-600 dark:!text-gray-300 !border-gray-300 dark:!border-gray-600 hover:!bg-gray-100 dark:hover:!bg-gray-600 !text-sm">
+          <mat-icon class="!text-sm mr-2">privacy_tip</mat-icon>
+          Privacy Policy
+        </button>
+      </div>
+      <button mat-button (click)="onClose()" class="!text-blue-600 dark:!text-blue-400 hover:!bg-blue-50 dark:hover:!bg-blue-900/20">
+        Close
+      </button>
+    </div>
+  </div>
+</div>

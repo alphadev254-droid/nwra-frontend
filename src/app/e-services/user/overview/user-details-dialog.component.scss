@@ -1,0 +1,9 @@
+.user-details-dialog {
+  min-width: 600px;
+  max-width: 800px;
+  
+  @media (max-width: 768px) {
+    min-width: 90vw;
+    max-width: 95vw;
+  }
+}

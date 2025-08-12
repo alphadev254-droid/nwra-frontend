@@ -1,0 +1,160 @@
+<div class="min-h-screen bg-gray-50">
+  <!-- Professional Government Header -->
+  <div class="bg-white shadow-sm border-b border-gray-200">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+      <div class="text-center">
+        <div class="flex justify-center mb-4">
+          <div class="h-1 w-16 rounded-full overflow-hidden">
+            <img class="size-full" src="/images/background/header-footer-gradient-bg.png" alt="">
+          </div>
+        </div>
+        <h1 class="text-3xl sm:text-4xl font-light text-gray-900 mb-2">Help & Support</h1>
+        <p class="text-lg text-gray-600 max-w-2xl mx-auto">
+          Find answers to frequently asked questions and get assistance with water permit applications
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    
+    <!-- Quick Help Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+      <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6 text-center hover:shadow-md transition-shadow">
+        <div class="w-12 h-12 bg-blue-50 rounded-lg flex items-center justify-center mx-auto mb-4">
+          <mat-icon class="text-blue-600 text-2xl">phone</mat-icon>
+        </div>
+        <h3 class="text-lg font-medium text-gray-900 mb-2">Phone Support</h3>
+        <p class="text-sm text-gray-600 mb-3">Get immediate assistance</p>
+        <p class="font-medium text-blue-600">+265 884 561 026</p>
+        <p class="text-xs text-gray-500">Mon-Fri, 7:30 AM - 5:00 PM</p>
+      </div>
+
+      <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6 text-center hover:shadow-md transition-shadow">
+        <div class="w-12 h-12 bg-green-50 rounded-lg flex items-center justify-center mx-auto mb-4">
+          <mat-icon class="text-green-600 text-2xl">email</mat-icon>
+        </div>
+        <h3 class="text-lg font-medium text-gray-900 mb-2">Email Support</h3>
+        <p class="text-sm text-gray-600 mb-3">Send us your questions</p>
+        <p class="font-medium text-green-600">support@nwra.mw</p>
+        <p class="text-xs text-gray-500">Response within 24 hours</p>
+      </div>
+
+      <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6 text-center hover:shadow-md transition-shadow">
+        <div class="w-12 h-12 bg-red-50 rounded-lg flex items-center justify-center mx-auto mb-4">
+          <mat-icon class="text-red-600 text-2xl">schedule</mat-icon>
+        </div>
+        <h3 class="text-lg font-medium text-gray-900 mb-2">Office Visit</h3>
+        <p class="text-sm text-gray-600 mb-3">In-person assistance</p>
+        <p class="font-medium text-red-600">Area 47, Lilongwe</p>
+        <p class="text-xs text-gray-500">Bring required documents</p>
+      </div>
+    </div>
+
+    <!-- FAQ Section -->
+    <div class="bg-white rounded-lg shadow-sm border border-gray-200 mb-8">
+      <div class="p-6 border-b border-gray-200">
+        <div class="flex items-center">
+          <div class="w-8 h-8 bg-blue-50 rounded-lg flex items-center justify-center mr-3">
+            <mat-icon class="text-blue-600">help_outline</mat-icon>
+          </div>
+          <h2 class="text-2xl font-light text-gray-900">Frequently Asked Questions</h2>
+        </div>
+      </div>
+      
+      <div class="divide-y divide-gray-200">
+        <mat-accordion class="divide-y-0">
+          @for (faq of faqs; track $index) {
+            <mat-expansion-panel class="border-0 shadow-none">
+              <mat-expansion-panel-header class="px-6 py-4 hover:bg-gray-50">
+                <mat-panel-title class="text-base font-medium text-gray-900">
+                  {{ faq.question }}
+                </mat-panel-title>
+              </mat-expansion-panel-header>
+              <div class="px-6 pb-4">
+                <p class="text-gray-600 leading-relaxed">{{ faq.answer }}</p>
+              </div>
+            </mat-expansion-panel>
+          }
+        </mat-accordion>
+      </div>
+    </div>
+
+    <!-- Resources Section -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+      
+      <!-- Documentation -->
+      <div class="bg-white rounded-lg shadow-sm border border-gray-200">
+        <div class="p-6">
+          <div class="flex items-center mb-4">
+            <div class="w-8 h-8 bg-green-50 rounded-lg flex items-center justify-center mr-3">
+              <mat-icon class="text-green-600">description</mat-icon>
+            </div>
+            <h3 class="text-xl font-light text-gray-900">Documentation</h3>
+          </div>
+          
+          <div class="space-y-3">
+            <a href="#" class="block p-3 border border-gray-200 rounded-lg hover:border-gray-300 hover:bg-gray-50 transition-colors">
+              <div class="flex items-center justify-between">
+                <div>
+                  <h4 class="font-medium text-gray-900">Application Process Guide</h4>
+                  <p class="text-sm text-gray-600">Step-by-step application instructions</p>
+                </div>
+                <mat-icon class="text-gray-400">arrow_forward_ios</mat-icon>
+              </div>
+            </a>
+            
+            <a href="#" class="block p-3 border border-gray-200 rounded-lg hover:border-gray-300 hover:bg-gray-50 transition-colors">
+              <div class="flex items-center justify-between">
+                <div>
+                  <h4 class="font-medium text-gray-900">Required Documents</h4>
+                  <p class="text-sm text-gray-600">Complete checklist of needed documents</p>
+                </div>
+                <mat-icon class="text-gray-400">arrow_forward_ios</mat-icon>
+              </div>
+            </a>
+            
+            <a href="#" class="block p-3 border border-gray-200 rounded-lg hover:border-gray-300 hover:bg-gray-50 transition-colors">
+              <div class="flex items-center justify-between">
+                <div>
+                  <h4 class="font-medium text-gray-900">Fee Structure</h4>
+                  <p class="text-sm text-gray-600">Current licensing and application fees</p>
+                </div>
+                <mat-icon class="text-gray-400">arrow_forward_ios</mat-icon>
+              </div>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Emergency & Important -->
+      <div class="bg-white rounded-lg shadow-sm border border-gray-200">
+        <div class="p-6">
+          <div class="flex items-center mb-4">
+            <div class="w-8 h-8 bg-red-50 rounded-lg flex items-center justify-center mr-3">
+              <mat-icon class="text-red-600">warning</mat-icon>
+            </div>
+            <h3 class="text-xl font-light text-gray-900">Important Information</h3>
+          </div>
+          
+          <!-- Emergency Contact -->
+          <div class="bg-red-50 border border-red-200 rounded-lg p-4 mb-4">
+            <h4 class="font-medium text-red-800 mb-2">Emergency Reporting</h4>
+            <p class="text-sm text-red-700 mb-3">Report water resource violations or environmental emergencies immediately:</p>
+            <p class="font-bold text-red-800">Emergency Hotline: +265 884 561 026</p>
+          </div>
+          
+          <!-- Business Hours Notice -->
+          <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
+            <h4 class="font-medium text-blue-800 mb-2">Office Hours</h4>
+            <div class="text-sm text-blue-700 space-y-1">
+              <p><strong>Monday - Friday:</strong> 7:30 AM - 5:00 PM</p>
+              <p><strong>Weekends & Holidays:</strong> Closed</p>
+              <p class="mt-2"><strong>Note:</strong> Online services available 24/7</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

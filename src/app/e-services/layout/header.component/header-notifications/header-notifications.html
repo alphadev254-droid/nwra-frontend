@@ -1,0 +1,63 @@
+<!-- Notifications Header -->
+<div class="px-4 py-3 bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-gray-700 dark:to-gray-600 border-b border-gray-200 dark:border-gray-600">
+  <div class="flex items-center justify-between">
+    <h3 class="text-sm font-semibold text-gray-900 dark:text-gray-100">Notifications</h3>
+    <span *ngIf="!isLoading" class="bg-red-500 text-white text-xs px-2 py-1 rounded-full">{{ unreadCount }}</span>
+    <div *ngIf="isLoading" class="w-6 h-4 bg-gray-300 dark:bg-gray-600 rounded-full animate-pulse"></div>
+  </div>
+</div>
+
+<!-- Loading Skeleton -->
+<div *ngIf="isLoading" class="max-h-80 overflow-y-auto">
+  <div class="divide-y divide-gray-200 dark:divide-gray-600">
+    <div *ngFor="let item of [1,2,3]" class="p-4">
+      <div class="flex items-start space-x-3">
+        <div class="w-8 h-8 bg-gray-300 dark:bg-gray-600 rounded-full animate-pulse flex-shrink-0"></div>
+        <div class="flex-1 min-w-0 space-y-2">
+          <div class="h-4 bg-gray-300 dark:bg-gray-600 rounded animate-pulse w-3/4"></div>
+          <div class="h-3 bg-gray-200 dark:bg-gray-700 rounded animate-pulse w-full"></div>
+          <div class="h-3 bg-gray-200 dark:bg-gray-700 rounded animate-pulse w-1/2"></div>
+          <div class="h-2 bg-gray-200 dark:bg-gray-700 rounded animate-pulse w-1/4"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Notifications List -->
+<div *ngIf="!isLoading" class="max-h-80 overflow-y-auto">
+  <div class="divide-y divide-gray-200 dark:divide-gray-600">
+    <div *ngFor="let notification of notifications" class="p-4 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors cursor-pointer">
+      <div class="flex items-start space-x-3">
+        <div [class]="getIconClass(notification.type)">
+          <svg *ngIf="notification.type === 'success'" class="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 20 20">
+            <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+          <svg *ngIf="notification.type === 'warning'" class="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
+          </svg>
+          <svg *ngIf="notification.type === 'info'" class="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/>
+          </svg>
+        </div>
+        <div class="flex-1 min-w-0">
+          <p class="text-sm font-medium text-gray-900 dark:text-gray-100">{{ notification.title }}</p>
+          <p class="text-xs text-gray-600 dark:text-gray-400 mt-1">{{ notification.message }}</p>
+          <p class="text-xs text-gray-500 dark:text-gray-500 mt-1">{{ notification.timestamp }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Notifications Footer -->
+<div *ngIf="!isLoading" class="border-t border-gray-200 dark:border-gray-600 p-3">
+  <div class="flex justify-between items-center">
+    <button (click)="markAllAsRead()" class="text-sm text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 font-medium">
+      Mark all as read
+    </button>
+    <button class="text-sm text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-300">
+      View all notifications
+    </button>
+  </div>
+</div>

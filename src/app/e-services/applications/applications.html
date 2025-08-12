@@ -1,0 +1,171 @@
+<!-- Applications Content -->
+<div class="p-3 sm:p-4 lg:p-6">
+  
+  <!-- Page Header -->
+  <div class="mb-6 lg:mb-8">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
+      <div>
+        <h2 class="text-lg sm:text-xl lg:text-2xl font-bold text-gray-800 mb-1 sm:mb-2">Application Management</h2>
+        <p class="text-sm sm:text-base text-gray-600">Manage water permit applications and track their status</p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button class="bg-blue-600 text-white px-3 py-1.5 sm:px-4 sm:py-2 rounded-md text-xs sm:text-sm hover:bg-blue-700 transition-colors">
+          + New Application
+        </button>
+        <button class="bg-gray-100 text-gray-700 px-3 py-1.5 sm:px-4 sm:py-2 rounded-md text-xs sm:text-sm hover:bg-gray-200 transition-colors">
+          Export
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile Filters -->
+  <div class="mb-4 sm:hidden">
+    <div class="flex gap-2 overflow-x-auto pb-2">
+      <button class="flex-shrink-0 px-3 py-1.5 bg-blue-100 text-blue-700 rounded-full text-xs font-medium">
+        All
+      </button>
+      <button class="flex-shrink-0 px-3 py-1.5 bg-gray-100 text-gray-700 rounded-full text-xs">
+        Pending
+      </button>
+      <button class="flex-shrink-0 px-3 py-1.5 bg-gray-100 text-gray-700 rounded-full text-xs">
+        Approved
+      </button>
+      <button class="flex-shrink-0 px-3 py-1.5 bg-gray-100 text-gray-700 rounded-full text-xs">
+        Under Review
+      </button>
+    </div>
+  </div>
+
+  <!-- Applications Table/Cards -->
+  <div class="bg-white rounded-lg shadow">
+    <!-- Desktop Header -->
+    <div class="hidden sm:flex px-4 lg:px-6 py-3 sm:py-4 border-b border-gray-200 justify-between items-center">
+      <h3 class="text-base sm:text-lg font-medium text-gray-800">Recent Applications</h3>
+      <div class="flex items-center gap-2">
+        <select class="text-xs sm:text-sm border border-gray-300 rounded-md px-2 py-1">
+          <option>All Status</option>
+          <option>Pending</option>
+          <option>Approved</option>
+          <option>Under Review</option>
+        </select>
+      </div>
+    </div>
+    
+    <!-- Mobile Header -->
+    <div class="sm:hidden px-3 py-3 border-b border-gray-200">
+      <h3 class="text-base font-medium text-gray-800">Applications (2)</h3>
+    </div>
+    <!-- Desktop Table View -->
+    <div class="hidden lg:block overflow-x-auto">
+      <table class="min-w-full divide-y divide-gray-200">
+        <thead class="bg-gray-50">
+          <tr>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Application ID</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Type</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Applicant</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Submitted</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+          </tr>
+        </thead>
+        <tbody class="bg-white divide-y divide-gray-200">
+          <tr class="hover:bg-gray-50">
+            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">SW2025001</td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">Surface Water</td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">ABC Mining Corp</td>
+            <td class="px-6 py-4 whitespace-nowrap">
+              <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-yellow-100 text-yellow-800">
+                Under Review
+              </span>
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">2025-01-08</td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+              <a href="#" class="text-blue-600 hover:text-blue-900 mr-3">View</a>
+              <a href="#" class="text-green-600 hover:text-green-900">Process</a>
+            </td>
+          </tr>
+          <tr class="hover:bg-gray-50">
+            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">BH2025002</td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">Borehole Drilling</td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">Water Solutions Ltd</td>
+            <td class="px-6 py-4 whitespace-nowrap">
+              <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">
+                Approved
+              </span>
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">2025-01-05</td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+              <a href="#" class="text-blue-600 hover:text-blue-900 mr-3">View</a>
+              <a href="#" class="text-purple-600 hover:text-purple-900">Issue License</a>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Mobile/Tablet Card View -->
+    <div class="lg:hidden">
+      <div class="divide-y divide-gray-200">
+        
+        <!-- Application Card 1 -->
+        <div class="p-3 sm:p-4 hover:bg-gray-50 transition-colors">
+          <div class="flex items-start justify-between mb-2">
+            <div>
+              <h4 class="text-sm font-medium text-gray-900">SW2025001</h4>
+              <p class="text-xs text-gray-500">Surface Water</p>
+            </div>
+            <span class="px-2 py-1 text-xs font-semibold rounded-full bg-yellow-100 text-yellow-800">
+              Under Review
+            </span>
+          </div>
+          <div class="space-y-1 mb-3">
+            <p class="text-sm text-gray-900">ABC Mining Corp</p>
+            <p class="text-xs text-gray-500">Submitted: Jan 8, 2025</p>
+          </div>
+          <div class="flex justify-between items-center">
+            <div class="flex space-x-3">
+              <button class="text-xs text-blue-600 hover:text-blue-800 font-medium">View</button>
+              <button class="text-xs text-green-600 hover:text-green-800 font-medium">Process</button>
+            </div>
+            <button class="p-1 text-gray-400 hover:text-gray-600">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z"></path>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Application Card 2 -->
+        <div class="p-3 sm:p-4 hover:bg-gray-50 transition-colors">
+          <div class="flex items-start justify-between mb-2">
+            <div>
+              <h4 class="text-sm font-medium text-gray-900">BH2025002</h4>
+              <p class="text-xs text-gray-500">Borehole Drilling</p>
+            </div>
+            <span class="px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800">
+              Approved
+            </span>
+          </div>
+          <div class="space-y-1 mb-3">
+            <p class="text-sm text-gray-900">Water Solutions Ltd</p>
+            <p class="text-xs text-gray-500">Submitted: Jan 5, 2025</p>
+          </div>
+          <div class="flex justify-between items-center">
+            <div class="flex space-x-3">
+              <button class="text-xs text-blue-600 hover:text-blue-800 font-medium">View</button>
+              <button class="text-xs text-purple-600 hover:text-purple-800 font-medium">Issue License</button>
+            </div>
+            <button class="p-1 text-gray-400 hover:text-gray-600">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z"></path>
+              </svg>
+            </button>
+          </div>
+        </div>
+        
+      </div>
+    </div>
+  </div>
+
+</div>

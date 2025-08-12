@@ -1,0 +1,204 @@
+<div class="report-container">
+  <div class="report-header">
+    <h1>
+      <mat-icon>water_drop</mat-icon>
+      Water Allocation Level Report
+    </h1>
+    <p class="report-description">
+      This report shows water allocation levels by comparing total abstraction to available runoff across water resource areas.
+    </p>
+    <div class="header-actions">
+      <button mat-raised-button color="primary" (click)="refreshReport()" [disabled]="loading">
+        <mat-icon>refresh</mat-icon>
+        Refresh Report
+      </button>
+      <button mat-raised-button color="accent" (click)="downloadReport()" [disabled]="loading">
+        <mat-icon>download</mat-icon>
+        Download Report
+      </button>
+    </div>
+  </div>
+
+  <div *ngIf="loading" class="loading-container">
+    <mat-spinner></mat-spinner>
+    <p>Generating water allocation level report...</p>
+  </div>
+
+  <div *ngIf="error" class="error-container">
+    <mat-icon color="warn">error</mat-icon>
+    <p>{{ error }}</p>
+  </div>
+
+  <div *ngIf="reportData && !loading" class="report-content">
+    <!-- Summary Cards -->
+    <div class="summary-cards">
+      <mat-card class="summary-card">
+        <mat-card-content>
+          <div class="card-content">
+            <mat-icon class="card-icon">water</mat-icon>
+            <div class="card-details">
+              <h3>{{ reportData.nationalTotalAbstraction | number:'1.0-0' }}</h3>
+              <p>Total National Abstraction (m³/day)</p>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="summary-card">
+        <mat-card-content>
+          <div class="card-content">
+            <mat-icon class="card-icon">location_on</mat-icon>
+            <div class="card-details">
+              <h3>{{ reportData.summary?.totalAreas || 0 }}</h3>
+              <p>Water Resource Areas</p>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="summary-card">
+        <mat-card-content>
+          <div class="card-content">
+            <mat-icon class="card-icon">warning</mat-icon>
+            <div class="card-details">
+              <h3>{{ reportData.summary?.highAllocationAreas || 0 }}</h3>
+              <p>High Allocation Areas (≥80%)</p>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="summary-card">
+        <mat-card-content>
+          <div class="card-content">
+            <mat-icon class="card-icon">analytics</mat-icon>
+            <div class="card-details">
+              <h3>{{ reportData.summary?.averageAllocationLevel | number:'1.1-1' }}%</h3>
+              <p>Average Allocation Level</p>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+
+    <!-- Chart -->
+    <mat-card class="chart-card">
+      <mat-card-header>
+        <mat-card-title>Allocation Level Distribution</mat-card-title>
+        <mat-card-subtitle>Top water resource areas by allocation level percentage</mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="chart-container">
+          <canvas id="allocationLevelChart"></canvas>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- High Allocation Areas -->
+    <mat-card *ngIf="reportData.highAllocationAreas?.length > 0" class="high-areas-card">
+      <mat-card-header>
+        <mat-card-title>
+          <mat-icon>warning</mat-icon>
+          High Allocation Areas (≥80% Allocation Level)
+        </mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="high-areas-grid">
+          <div *ngFor="let area of reportData.highAllocationAreas" class="high-area-item">
+            <h4>{{ area.areaName }}</h4>
+            <p><strong>{{ area.level | number:'1.1-1' }}%</strong> allocation level</p>
+            <p>{{ area.abstraction | number:'1.0-0' }} m³/day abstraction</p>
+            <p>{{ area.runoff | number:'1.0-0' }} m³/day runoff</p>
+            <p>{{ area.permits }} active permits</p>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- National Summary -->
+    <mat-card class="national-summary-card">
+      <mat-card-header>
+        <mat-card-title>
+          <mat-icon>public</mat-icon>
+          National Allocation Summary
+        </mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="national-summary-grid">
+          <div class="summary-item">
+            <h4>National Allocation Level</h4>
+            <p class="big-number" [style.color]="reportData.nationalAllocationLevel >= 80 ? '#f44336' : reportData.nationalAllocationLevel >= 50 ? '#ff9800' : '#4caf50'">
+              {{ reportData.nationalAllocationLevel | number:'1.1-1' }}%
+            </p>
+          </div>
+          <div class="summary-item">
+            <h4>Total Abstraction</h4>
+            <p class="big-number">{{ reportData.nationalTotalAbstraction | number:'1.0-0' }} m³/day</p>
+          </div>
+          <div class="summary-item">
+            <h4>Total Runoff</h4>
+            <p class="big-number">{{ reportData.nationalTotalRunoff | number:'1.0-0' }} m³/day</p>
+          </div>
+          <div class="summary-item">
+            <h4>Total Active Permits</h4>
+            <p class="big-number">{{ reportData.summary?.totalPermits | number }}</p>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Detailed Table -->
+    <mat-card class="table-card">
+      <mat-card-header>
+        <mat-card-title>Water Resource Areas - Detailed View</mat-card-title>
+        <mat-card-subtitle>All areas sorted by allocation level</mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="table-container">
+          <table mat-table [dataSource]="reportData.waterResourceAreas" class="report-table">
+            <ng-container matColumnDef="areaName">
+              <th mat-header-cell *matHeaderCellDef>Area Name</th>
+              <td mat-cell *matCellDef="let area">{{ area.areaName }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="abstraction">
+              <th mat-header-cell *matHeaderCellDef>Abstraction (m³/day)</th>
+              <td mat-cell *matCellDef="let area">{{ area.abstraction | number:'1.0-0' }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="runoff">
+              <th mat-header-cell *matHeaderCellDef>Runoff (m³/day)</th>
+              <td mat-cell *matCellDef="let area">{{ area.runoff | number:'1.0-0' }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="level">
+              <th mat-header-cell *matHeaderCellDef>Allocation Level</th>
+              <td mat-cell *matCellDef="let area">
+                <strong [style.color]="area.level >= 80 ? '#f44336' : area.level >= 50 ? '#ff9800' : '#4caf50'">
+                  {{ area.level | number:'1.1-1' }}%
+                </strong>
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="permits">
+              <th mat-header-cell *matHeaderCellDef>Active Permits</th>
+              <td mat-cell *matCellDef="let area">{{ area.permits | number }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="status">
+              <th mat-header-cell *matHeaderCellDef>Status</th>
+              <td mat-cell *matCellDef="let area">
+                <mat-chip [color]="getStatusColor(area.status)" selected>
+                  {{ area.status }}
+                </mat-chip>
+              </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+          </table>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+</div>

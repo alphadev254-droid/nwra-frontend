@@ -1,0 +1,62 @@
+// Professional legal document styling
+:host {
+  display: block;
+}
+
+// Typography enhancements for legal content
+h1, h2, h3, h4 {
+  letter-spacing: -0.025em;
+}
+
+// Improved readability for legal text
+.prose {
+  max-width: none;
+  
+  p {
+    margin-bottom: 1rem;
+    line-height: 1.7;
+  }
+  
+  ul {
+    margin: 1rem 0;
+  }
+  
+  li {
+    margin: 0.25rem 0;
+    line-height: 1.6;
+  }
+}
+
+// Section anchoring for long documents
+section {
+  scroll-margin-top: 2rem;
+}
+
+// Enhanced focus states for legal compliance
+a:focus,
+button:focus {
+  outline: 2px solid #3b82f6;
+  outline-offset: 2px;
+}
+
+// Warning and notice styling
+.bg-red-50 {
+  .text-red-700, .text-red-800 {
+    font-weight: 500;
+  }
+}
+
+// Legal text emphasis
+strong {
+  font-weight: 600;
+  color: #374151;
+}
+
+// Grid layout for legal sections
+.grid {
+  gap: 1rem;
+  
+  @media (min-width: 768px) {
+    gap: 1.5rem;
+  }
+}

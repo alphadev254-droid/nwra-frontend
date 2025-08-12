@@ -1,0 +1,237 @@
+<div class="p-5 flex flex-col gap-4">
+  <div class="flex flex-col lg:flex-row lg:justify-between items-center gap-4">
+    <div class="grid gap-3 w-full grid-cols-1 md:grid-cols-3">
+      <!-- Search Input -->
+      <div class="relative">
+        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+          <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+          </svg>
+        </div>
+        <input type="text"
+               placeholder="Search users..."
+               (input)="onSearchInput($event)"
+               class="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-md leading-5 bg-white placeholder-gray-500 focus:outline-none focus:placeholder-gray-400 focus:ring-1 focus:ring-blue-500 focus:border-blue-500 sm:text-sm h-10">
+      </div>
+
+      <!-- Filter Dropdowns -->
+      <div class="flex  items-center gap-3">
+       <div class="-mb-4">
+         <mat-form-field appearance="outline" class="filter-field">
+           <mat-label>User Group</mat-label>
+           <mat-select [(value)]="selectedUserGroup" (selectionChange)="onUserGroupFilter($event.value)">
+             <mat-option value="">All User Groups</mat-option>
+             <mat-option *ngFor="let group of userGroups" [value]="group.id">{{group.description}}</mat-option>
+           </mat-select>
+         </mat-form-field>
+       </div>
+
+       <div class="-mb-4">
+         <mat-form-field appearance="outline" class="filter-field">
+           <mat-label>Status</mat-label>
+           <mat-select [(value)]="selectedStatus" (selectionChange)="onStatusFilter($event.value)">
+             <mat-option value="">All Statuses</mat-option>
+             <mat-option *ngFor="let status of accountStatuses" [value]="status.id">{{status.name}}</mat-option>
+           </mat-select>
+         </mat-form-field>
+       </div>
+      </div>
+      <div class="flex items-center justify-end w-full gap-3">
+<!--        <button *ngIf="hasActiveFilters()"-->
+<!--                mat-stroked-button-->
+<!--                (click)="clearFilters()"-->
+<!--                class="h-10">-->
+<!--          Clear Filters-->
+<!--        </button>-->
+
+        <button (click)="addUser()" mat-stroked-button matTooltip="Add user"
+                class="menu-button mat-elevation-z2">
+          <i class="material-icons">&#xE145;</i>
+          Add user
+        </button>
+        <button (click)="exportData()" matIconButton matTooltip="Export data"
+                class="" [disabled]="isLoading">
+          <mat-icon>download</mat-icon>
+        </button>
+      </div>
+    </div>
+
+
+  </div>
+
+  <!-- Desktop Skeleton Loading -->
+  <div *ngIf="isLoading" fxLayout="column" class="border rounded-lg border-gray-200" fxHide.lt-md>
+    <div class="material-table">
+      <div class="skeleton-table">
+        <div class="skeleton-header">
+          <div class="skeleton-text skeleton-header-cell"></div>
+          <div class="skeleton-text skeleton-header-cell"></div>
+          <div class="skeleton-text skeleton-header-cell"></div>
+          <div class="skeleton-text skeleton-header-cell"></div>
+          <div class="skeleton-text skeleton-header-cell"></div>
+        </div>
+        <div *ngFor="let skeleton of [1,2,3,4,5]" class="skeleton-row">
+          <div class="skeleton-text"></div>
+          <div class="skeleton-text"></div>
+          <div class="skeleton-text"></div>
+          <div class="skeleton-text"></div>
+          <div class="skeleton-actions">
+            <div class="skeleton-button"></div>
+            <div class="skeleton-button"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile Skeleton Loading -->
+  <div *ngIf="isLoading" class="border rounded-lg border-gray-200 p-4" fxHide.gt-sm>
+    <div class="card-container">
+      <div *ngFor="let skeleton of [1,2,3,4,5]" class="skeleton-card">
+        <div class="skeleton-card-header">
+          <div class="skeleton-text skeleton-title"></div>
+          <div class="skeleton-card-actions">
+            <div class="skeleton-button"></div>
+            <div class="skeleton-button"></div>
+          </div>
+        </div>
+        <div class="skeleton-card-details">
+          <div class="skeleton-detail-row">
+            <div class="skeleton-text skeleton-label"></div>
+            <div class="skeleton-text skeleton-value"></div>
+          </div>
+          <div class="skeleton-detail-row">
+            <div class="skeleton-text skeleton-label"></div>
+            <div class="skeleton-text skeleton-value"></div>
+          </div>
+          <div class="skeleton-detail-row">
+            <div class="skeleton-text skeleton-label"></div>
+            <div class="skeleton-text skeleton-value"></div>
+          </div>
+          <div class="skeleton-detail-row">
+            <div class="skeleton-text skeleton-label"></div>
+            <div class="skeleton-text skeleton-value"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Desktop Table View -->
+  <div *ngIf="!isLoading" fxLayout="column" class="border rounded-lg border-gray-200" fxHide.lt-md>
+    <div class="material-table border-gray-200">
+      <table mat-table matSort matSortDisableClear [dataSource]="dataSource" class="border-separate border-spacing-0">
+        <!-- Checkbox Column -->
+        <ng-container matColumnDef="select">
+          <th mat-header-cell *matHeaderCellDef class="border-b !border-gray-200 !bg-gray-100">
+            <mat-checkbox (change)="$event ? toggleAllRows() : null"
+                          [checked]="selection.hasValue() && isAllSelected()"
+                          [indeterminate]="selection.hasValue() && !isAllSelected()">
+            </mat-checkbox>
+          </th>
+          <td mat-cell *matCellDef="let row" class="border-b !border-gray-200">
+            <mat-checkbox (click)="$event.stopPropagation()"
+                          (change)="$event ? selection.toggle(row) : null"
+                          [checked]="selection.isSelected(row)">
+            </mat-checkbox>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="name">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header class="border-b !border-gray-200 !bg-gray-100"> Name </th>
+          <td mat-cell *matCellDef="let user" class="border-b !border-gray-200"> {{user.firstName }} {{user.lastName }} </td>
+        </ng-container>
+        <ng-container matColumnDef="username">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header class="border-b !border-gray-200 !bg-gray-100"> User Info </th>
+          <td mat-cell *matCellDef="let user" class="border-b !border-gray-200">
+          <div class="flex flex-col">
+            <span>{{user.username}}</span>
+            <span class="text-sm text-gray-500">{{user?.emailAddress}}</span>
+          </div>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="userGroup">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header class="border-b !border-gray-200 !bg-gray-100"> User group </th>
+          <td mat-cell *matCellDef="let user" class="border-b !border-gray-200"> {{user?.sysUserGroup?.description}} </td>
+        </ng-container>
+        <ng-container matColumnDef="status">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header class="border-b !border-gray-200 !bg-gray-100"> Status </th>
+          <td mat-cell *matCellDef="let user" class="border-b !border-gray-200">
+            <span [ngClass]="getStatusClass(user.sysAccountStatus?.name)" class="px-2 py-1 rounded-full text-xs font-medium">
+              {{user.sysAccountStatus?.name}}
+            </span>
+          </td>
+        </ng-container>
+
+        <!-- Action Column -->
+        <ng-container matColumnDef="action">
+          <th mat-header-cell *matHeaderCellDef class="center-align border-b !border-gray-200 !bg-gray-100"> Action </th>
+          <td mat-cell *matCellDef="let element" class="action-link border-b !border-gray-200">
+        <span fxLayout="row" fxLayoutAlign="center center">
+          <button mat-icon-button (click)="viewUser(element)" class="text-blue-600 hover:bg-blue-50"><mat-icon>visibility</mat-icon></button>
+          <button mat-icon-button (click)="editUser('edit',element)" class="text-green-600 hover:bg-green-50"><mat-icon>edit</mat-icon></button>
+          <button mat-icon-button (click)="deleteUser('delete',element)" class="text-red-600 hover:bg-red-50"><mat-icon>delete</mat-icon></button>
+        </span>
+          </td>
+        </ng-container>
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+
+        <tr class="mat-row" *matNoDataRow>
+          <td class="mat-cell" colspan="6">No data matching the filter</td>
+        </tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- Mobile Card View -->
+  <div *ngIf="!isLoading" class="border rounded-lg border-gray-200 p-4" fxHide.gt-sm>
+    <div class="card-container">
+      <mat-card *ngFor="let user of userAccounts" class="user-card !bg-white !shadow-none !border border-gray-200 mat-elevation-z1">
+        <mat-card-content>
+          <div class="card-header">
+            <h3>{{user.firstName}} {{user.lastName}}</h3>
+            <div class="card-actions">
+              <button mat-icon-button (click)="viewUser(user)" class="text-blue-600 hover:bg-blue-50">
+                <mat-icon>visibility</mat-icon>
+              </button>
+              <button mat-icon-button (click)="editUser('edit',user)" class="text-green-600 hover:bg-green-50">
+                <mat-icon>edit</mat-icon>
+              </button>
+              <button mat-icon-button (click)="deleteUser('delete',user)" class="text-red-600 hover:bg-red-50">
+                <mat-icon>delete</mat-icon>
+              </button>
+            </div>
+          </div>
+          <div class="card-details">
+            <div class="detail-row">
+              <span class="label">Username:</span>
+              <span>{{user.username}}</span>
+            </div>
+            <div class="detail-row">
+              <span class="label">Email:</span>
+              <span>{{user?.emailAddress}}</span>
+            </div>
+            <div class="detail-row">
+              <span class="label">User Group:</span>
+              <span>{{user?.sysUserGroup?.description}}</span>
+            </div>
+            <div class="detail-row">
+              <span class="label">Status:</span>
+              <span [ngClass]="getStatusClass(user.sysAccountStatus?.name)" class="px-2 py-1 rounded-full text-xs font-medium">
+                {{user.sysAccountStatus?.name}}
+              </span>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+      <div *ngIf="userAccounts?.length === 0" class="no-data">
+        No data matching the filter
+      </div>
+    </div>
+  </div>
+  <mat-paginator #paginator [length]="totalRows" [pageSize]="initPageSize"
+                 [pageSizeOptions]="pageSizeOptions" aria-label="Select page" showFirstLastButtons>
+  </mat-paginator>
+
+</div>

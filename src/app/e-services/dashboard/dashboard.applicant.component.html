@@ -1,0 +1,251 @@
+<div class="dashboard-container">
+  <div class="dashboard-header flex items-center">
+      <mat-icon>person</mat-icon>
+    <p class="welcome-text">Welcome back, {{ currentUser?.firstName || 'User' }}! Manage your water permit applications.</p>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="loading" class="loading-container flex justify-center items-center py-8">
+    <mat-spinner diameter="50"></mat-spinner>
+    <span class="ml-4">Loading dashboard data...</span>
+  </div>
+
+  <!-- Key Metrics Cards -->
+  <div *ngIf="!loading" class="metrics-grid grid gap-1 md:grid-cols-4">
+    <mat-card class="metric-card primary">
+      <mat-card-content>
+        <div class="metric-content">
+          <div class="metric-icon">
+            <mat-icon>assignment</mat-icon>
+          </div>
+          <div class="metric-details">
+            <h2>{{ dashboardData.myApplications | number }}</h2>
+            <p>My Applications</p>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card class="metric-card warning">
+      <mat-card-content>
+        <div class="metric-content">
+          <div class="metric-icon">
+            <mat-icon>pending_actions</mat-icon>
+          </div>
+          <div class="metric-details">
+            <h2>{{ dashboardData.pendingApplications | number }}</h2>
+            <p>Pending Applications</p>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card class="metric-card success">
+      <mat-card-content>
+        <div class="metric-content">
+          <div class="metric-icon">
+            <mat-icon>check_circle</mat-icon>
+          </div>
+          <div class="metric-details">
+            <h2>{{ dashboardData.approvedApplications | number }}</h2>
+            <p>Approved Applications</p>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card class="metric-card accent">
+      <mat-card-content>
+        <div class="metric-content">
+          <div class="metric-icon">
+            <mat-icon>verified</mat-icon>
+          </div>
+          <div class="metric-details">
+            <h2>{{ dashboardData.activeLicenses | number }}</h2>
+            <p>Active Licenses</p>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+  <!-- Charts Section -->
+  <div class="charts-section">
+    <div class="charts-grid">
+      <mat-card class="chart-card">
+        <mat-card-header>
+          <mat-card-title>My Application Status</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="chart-container">
+            <canvas id="applicantStatusChart"></canvas>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+
+    </div>
+  </div>
+
+  <!-- Content Tabs -->
+  <mat-tab-group class="dashboard-tabs">
+    <mat-tab label="My Applications">
+      <div class="tab-content">
+        <mat-card>
+          <mat-card-header>
+            <mat-card-title>Recent Applications</mat-card-title>
+            <mat-card-subtitle>Your latest permit applications</mat-card-subtitle>
+          </mat-card-header>
+          <mat-card-content>
+            <div *ngIf="myApplications.length > 0; else noApplications" class="table-container">
+              <table mat-table [dataSource]="myApplications" class="applications-table">
+                <ng-container matColumnDef="type">
+                  <th mat-header-cell *matHeaderCellDef>Type</th>
+                  <td mat-cell *matCellDef="let app">
+                    <mat-chip [color]="'primary'" selected>{{ app[3] || app.type || 'N/A' }}</mat-chip>
+                  </td>
+                </ng-container>
+
+                <ng-container matColumnDef="status">
+                  <th mat-header-cell *matHeaderCellDef>Status</th>
+                  <td mat-cell *matCellDef="let app">
+                    <mat-chip [color]="getStatusColor(app[2] || app.status)" selected>{{ app[2] || app.status || 'N/A' }}</mat-chip>
+                  </td>
+                </ng-container>
+
+                <ng-container matColumnDef="date">
+                  <th mat-header-cell *matHeaderCellDef>Date</th>
+                  <td mat-cell *matCellDef="let app">{{ app[1] || app.date | date:'short' }}</td>
+                </ng-container>
+
+                <tr mat-header-row *matHeaderRowDef="['type', 'status', 'date']"></tr>
+                <tr mat-row *matRowDef="let row; columns: ['type', 'status', 'date']"></tr>
+              </table>
+            </div>
+            
+            <ng-template #noApplications>
+              <div class="empty-state text-center py-8">
+                <mat-icon class="empty-icon text-6xl text-gray-400">assignment</mat-icon>
+                <h3 class="text-lg font-medium mt-2">No Applications Yet</h3>
+                <p class="text-gray-600 mt-1">You haven't submitted any applications yet.</p>
+                <button mat-raised-button color="primary" class="mt-4" (click)="applyForPermit()">
+                  Create New Application
+                </button>
+              </div>
+            </ng-template>
+            <div class="table-actions">
+              <button mat-raised-button color="primary" (click)="navigateToApplications()">
+                View All Applications
+              </button>
+            </div>
+          </mat-card-content>
+        </mat-card>
+      </div>
+    </mat-tab>
+
+    <mat-tab label="My Licenses">
+      <div class="tab-content">
+        <mat-card>
+          <mat-card-header>
+            <mat-card-title>Active Licenses</mat-card-title>
+            <mat-card-subtitle>Your current water permits and licenses</mat-card-subtitle>
+          </mat-card-header>
+          <mat-card-content>
+            <div *ngIf="myLicenses.length > 0; else noLicenses" class="table-container">
+              <table mat-table [dataSource]="myLicenses" class="applications-table">
+                <ng-container matColumnDef="licenseNumber">
+                  <th mat-header-cell *matHeaderCellDef>License Number</th>
+                  <td mat-cell *matCellDef="let license">{{ license.licenseNumber }}</td>
+                </ng-container>
+
+                <ng-container matColumnDef="licenseType">
+                  <th mat-header-cell *matHeaderCellDef>License Type</th>
+                  <td mat-cell *matCellDef="let license">
+                    <mat-chip [color]="'primary'" selected>{{ license.coreLicenseApplication?.coreLicenseType?.name || 'N/A' }}</mat-chip>
+                  </td>
+                </ng-container>
+
+                <ng-container matColumnDef="dateIssued">
+                  <th mat-header-cell *matHeaderCellDef>Date Issued</th>
+                  <td mat-cell *matCellDef="let license">{{ license.dateIssued | date:'short' }}</td>
+                </ng-container>
+
+                <ng-container matColumnDef="expirationDate">
+                  <th mat-header-cell *matHeaderCellDef>Expiration Date</th>
+                  <td mat-cell *matCellDef="let license">{{ license.expirationDate | date:'short' }}</td>
+                </ng-container>
+
+                <ng-container matColumnDef="applicationStatus">
+                  <th mat-header-cell *matHeaderCellDef>Application Status</th>
+                  <td mat-cell *matCellDef="let license">
+                    <mat-chip [color]="getStatusColor(license.coreLicenseApplication?.coreApplicationStatus?.name)" selected>
+                      {{ license.coreLicenseApplication?.coreApplicationStatus?.name || 'N/A' }}
+                    </mat-chip>
+                  </td>
+                </ng-container>
+
+                <ng-container matColumnDef="actions">
+                  <th mat-header-cell *matHeaderCellDef>Actions</th>
+                  <td mat-cell *matCellDef="let license">
+                    <button mat-icon-button matTooltip="View Details">
+                      <mat-icon>visibility</mat-icon>
+                    </button>
+                  </td>
+                </ng-container>
+
+                <tr mat-header-row *matHeaderRowDef="['licenseNumber', 'licenseType', 'dateIssued', 'expirationDate', 'applicationStatus', 'actions']"></tr>
+                <tr mat-row *matRowDef="let row; columns: ['licenseNumber', 'licenseType', 'dateIssued', 'expirationDate', 'applicationStatus', 'actions']"></tr>
+              </table>
+            </div>
+            
+            <ng-template #noLicenses>
+              <div class="empty-state text-center py-8">
+                <mat-icon class="empty-icon text-6xl text-gray-400">verified</mat-icon>
+                <h3 class="text-lg font-medium mt-2">No Licenses Yet</h3>
+                <p class="text-gray-600 mt-1">You don't have any active licenses yet.</p>
+                <button mat-raised-button color="primary" class="mt-4" (click)="applyForPermit()">
+                  Apply for License
+                </button>
+              </div>
+            </ng-template>
+            <div class="table-actions">
+              <button mat-raised-button color="primary" (click)="navigateToLicenses()">
+                View All Licenses
+              </button>
+            </div>
+          </mat-card-content>
+        </mat-card>
+      </div>
+    </mat-tab>
+
+    <mat-tab label="Quick Actions">
+      <div class="tab-content">
+        <div class="quick-actions-grid">
+          <mat-card class="action-card" (click)="applyForPermit()">
+            <mat-card-content>
+              <mat-icon>add_circle</mat-icon>
+              <h3>New Application</h3>
+              <p>Submit a new water permit application</p>
+            </mat-card-content>
+          </mat-card>
+
+          <mat-card class="action-card" (click)="navigateToApplications()">
+            <mat-card-content>
+              <mat-icon>list</mat-icon>
+              <h3>My Applications</h3>
+              <p>View and track your applications</p>
+            </mat-card-content>
+          </mat-card>
+
+          <mat-card class="action-card" (click)="navigateToLicenses()">
+            <mat-card-content>
+              <mat-icon>verified</mat-icon>
+              <h3>My Licenses</h3>
+              <p>Manage your active licenses</p>
+            </mat-card-content>
+          </mat-card>
+        </div>
+      </div>
+    </mat-tab>
+  </mat-tab-group>
+</div>

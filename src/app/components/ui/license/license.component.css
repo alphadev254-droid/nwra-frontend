@@ -1,0 +1,366 @@
+/* Base Styles - Fixed A4 Document */
+.permit-container {
+  font-family: 'Times New Roman', serif;
+  width: 210mm; /* A4 width */
+  margin: 0 auto;
+  padding: 20px;
+  color: #000000; /* Black text */
+  overflow-x: auto; /* Allow horizontal scroll if needed */
+  min-width: 210mm; /* Ensure minimum A4 width */
+}
+
+/* Error State Styles */
+.error-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 400px;
+  padding: 40px;
+}
+
+.error-content {
+  text-align: center;
+  background: #fff;
+  border: 2px solid #e74c3c;
+  border-radius: 12px;
+  padding: 40px;
+  box-shadow: 0 4px 12px rgba(231, 76, 60, 0.1);
+  max-width: 500px;
+  width: 100%;
+}
+
+.error-icon {
+  font-size: 48px;
+  margin-bottom: 20px;
+}
+
+.error-content h2 {
+  color: #e74c3c;
+  margin: 0 0 16px 0;
+  font-size: 24px;
+  font-weight: bold;
+}
+
+.error-message {
+  color: #2c3e50;
+  font-size: 16px;
+  margin: 0 0 20px 0;
+  line-height: 1.5;
+}
+
+.missing-fields {
+  background: #ffeaea;
+  border: 1px solid #f5c6cb;
+  border-radius: 6px;
+  padding: 16px;
+  margin: 20px 0;
+  text-align: left;
+}
+
+.missing-fields h4 {
+  color: #e74c3c;
+  margin: 0 0 12px 0;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.missing-fields ul {
+  margin: 0;
+  padding-left: 20px;
+  color: #721c24;
+}
+
+.missing-fields li {
+  margin-bottom: 4px;
+}
+
+.error-help {
+  color: #6c757d;
+  font-size: 14px;
+  margin: 20px 0 0 0;
+  font-style: italic;
+}
+
+/* Remove all responsive behavior - Fixed A4 Document */
+* {
+  box-sizing: border-box;
+}
+
+/* Override any responsive styles */
+@media screen {
+  .permit-container {
+    width: 210mm !important;
+    min-width: 210mm !important;
+    max-width: none !important;
+  }
+  
+  .permit-content {
+    width: 170mm !important;
+    min-width: 170mm !important;
+    max-width: none !important;
+    min-height: 247mm !important;
+  }
+}
+
+/* Ensure fixed sizing for all internal elements */
+.header,
+.permit-details,
+.conditions,
+.signature-section,
+.footer {
+  width: 100%;
+  max-width: none;
+}
+
+/* Fixed font sizes - no responsive scaling */
+.header h1 {
+  font-size: 18pt !important;
+}
+
+.header h2 {
+  font-size: 14pt !important;
+}
+
+.header h3 {
+  font-size: 12pt !important;
+}
+
+.header h4 {
+  font-size: 11pt !important;
+}
+
+.permit-details p,
+.conditions p,
+.footer p {
+  font-size: 10pt !important;
+  line-height: 1.4 !important;
+}
+
+.conditions ol li {
+  font-size: 10pt !important;
+  line-height: 1.4 !important;
+}
+
+/* Fixed QR code size */
+.qr-code-container {
+  width: 100px !important;
+  height: 120px !important;
+}
+
+/* No responsive behavior on any breakpoint */
+@media (max-width: 768px),
+@media (max-width: 480px),
+@media print {
+  .permit-container {
+    width: 210mm !important;
+    min-width: 210mm !important;
+    padding: 20px !important;
+  }
+  
+  .permit-content {
+    width: 170mm !important;
+    min-width: 170mm !important;
+    padding: 30px !important;
+  }
+  
+  /* Maintain all font sizes */
+  .header h1 { font-size: 18pt !important; }
+  .header h2 { font-size: 14pt !important; }
+  .header h3 { font-size: 12pt !important; }
+  .header h4 { font-size: 11pt !important; }
+  .permit-details p, .conditions p, .footer p { font-size: 10pt !important; }
+}
+
+.permit-content {
+  position: relative;
+  border: 2px solid #000;
+  padding: 30px;
+  background-color: white;
+  margin-top: 20px;
+  width: 170mm; /* A4 width minus padding */
+  min-height: 247mm; /* A4 height minus padding */
+  box-sizing: border-box;
+}
+
+/* Watermark Style */
+.permit-content::after {
+  content: "";
+  background-image: url('/assets/logo.png');
+  background-size: 400px;
+  background-repeat: no-repeat;
+  background-position: center;
+  opacity: 0.1;
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  right: 0;
+  z-index: -1;
+}
+
+/* Header Section */
+.header {
+  display: flex;
+  align-items: center;
+  margin-bottom: 30px;
+  border-bottom: 2px solid #000;
+  padding-bottom: 20px;
+}
+
+.logo-placeholder {
+  width: 120px;
+  margin-right: 20px;
+  text-align: center;
+}
+
+.logo {
+  width: 100%;
+  height: auto;
+  border: 1px solid #ddd;
+  padding: 5px;
+}
+
+.logo-text {
+  font-size: 12px;
+  margin-top: 5px;
+  font-weight: bold;
+}
+
+.header-text {
+  flex: 1;
+}
+
+.header-text h1 {
+  font-size: 24px;
+  margin: 5px 0;
+  font-weight: bold;
+}
+
+.header-text h2 {
+  font-size: 18px;
+  margin: 5px 0;
+}
+
+.header-text h3 {
+  font-size: 16px;
+  margin: 5px 0;
+}
+
+.header-text h4 {
+  font-size: 16px;
+  margin: 10px 0 0;
+  text-decoration: underline;
+}
+
+/* QR Code */
+.qr-code-container {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  text-align: center;
+  background: white;
+  padding: 10px;
+  border: 1px solid #ddd;
+  z-index: 1;
+}
+
+.qr-label {
+  margin-top: 5px;
+  font-size: 10px;
+  font-weight: bold;
+}
+
+/* Permit Details */
+.permit-details p {
+  margin: 10px 0;
+  line-height: 1.5;
+}
+
+.indent {
+  margin-left: 30px;
+}
+
+.authorization {
+  font-style: italic;
+  margin: 20px 0;
+  text-align: center;
+}
+
+/* Conditions List */
+.conditions {
+  margin: 25px 0;
+}
+
+.conditions ol {
+  margin-left: 20px;
+}
+
+.conditions li {
+  margin-bottom: 10px;
+}
+
+/* Signature Section */
+.signature-section {
+  margin: 40px 0;
+}
+
+.signature-section table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.stamp-cell {
+  text-align: center;
+}
+
+.stamp-placeholder {
+  border: 2px dashed #999;
+  padding: 40px 20px;
+  display: inline-block;
+  color: #666;
+  font-weight: bold;
+}
+
+/* Footer */
+.footer {
+  margin-top: 40px;
+  text-align: center;
+  font-size: 14px;
+  border-top: 1px solid #000;
+  padding-top: 15px;
+}
+
+/* Download Button */
+button {
+  display: block;
+  margin: 20px auto;
+  padding: 10px 20px;
+  background-color: #000;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 16px;
+}
+
+button:hover {
+  background-color: #333;
+}
+
+/* Force fixed header layout - no responsive behavior */
+.header {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+}
+
+.logo-placeholder {
+  margin-right: 20px !important;
+  margin-bottom: 0 !important;
+}
+
+.qr-code-container {
+  position: absolute !important;
+  top: 20px !important;
+  right: 20px !important;
+}

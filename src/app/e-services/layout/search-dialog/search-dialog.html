@@ -1,0 +1,31 @@
+<h2 mat-dialog-title class="text-gray-800 dark:text-gray-100">Search Portal</h2>
+
+<mat-dialog-content class="bg-white dark:bg-gray-800">
+  <div class="py-4">
+    <mat-form-field appearance="outline" class="w-full">
+      <mat-label>Search anything...</mat-label>
+      <input 
+        matInput 
+        [(ngModel)]="searchQuery"
+        (keyup.enter)="onSearch()"
+        placeholder="Applications, licenses, users, documents..."
+        autofocus
+      >
+      <mat-icon matSuffix>search</mat-icon>
+    </mat-form-field>
+  </div>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end" class="bg-white dark:bg-gray-800">
+  <button mat-button (click)="onClose()" class="text-gray-600 dark:text-gray-400">
+    Cancel
+  </button>
+  <button 
+    mat-raised-button 
+    color="primary" 
+    (click)="onSearch()"
+    [disabled]="!searchQuery.trim()"
+  >
+    Search
+  </button>
+</mat-dialog-actions>

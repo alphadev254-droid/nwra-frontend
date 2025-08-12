@@ -1,0 +1,178 @@
+<div class="report-container">
+  <div class="report-header">
+    <h1>
+      <mat-icon>money_off</mat-icon>
+      Largest Debt Holders Report
+    </h1>
+    <p class="report-description">
+      This report lists the top (n) largest licensing debt holders based on their outstanding license fees.
+    </p>
+    <div class="header-controls">
+      <mat-form-field appearance="outline">
+        <mat-label>Number of Debt Holders</mat-label>
+        <input matInput type="number" [(ngModel)]="limit" (change)="onLimitChange()" min="1" max="100">
+      </mat-form-field>
+      <button mat-raised-button color="primary" (click)="refreshReport()" [disabled]="loading">
+        <mat-icon>refresh</mat-icon>
+        Refresh Report
+      </button>
+      <button mat-raised-button color="accent" (click)="downloadReport()" [disabled]="loading">
+        <mat-icon>download</mat-icon>
+        Download Report
+      </button>
+    </div>
+  </div>
+
+  <div *ngIf="loading" class="loading-container">
+    <mat-spinner></mat-spinner>
+    <p>Generating largest debt holders report...</p>
+  </div>
+
+  <div *ngIf="error" class="error-container">
+    <mat-icon color="warn">error</mat-icon>
+    <p>{{ error }}</p>
+  </div>
+
+  <div *ngIf="reportData && !loading" class="report-content">
+    <!-- Summary Cards -->
+    <div class="summary-cards">
+      <mat-card class="summary-card">
+        <mat-card-content>
+          <div class="card-content">
+            <mat-icon class="card-icon">money_off</mat-icon>
+            <div class="card-details">
+              <h3>MWK {{ reportData.summary?.totalDebt | number:'1.0-2' }}</h3>
+              <p>Total Outstanding Debt</p>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="summary-card">
+        <mat-card-content>
+          <div class="card-content">
+            <mat-icon class="card-icon">people</mat-icon>
+            <div class="card-details">
+              <h3>{{ reportData.actualCount || 0 }}</h3>
+              <p>Debt Holders Listed</p>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="summary-card">
+        <mat-card-content>
+          <div class="card-content">
+            <mat-icon class="card-icon">trending_up</mat-icon>
+            <div class="card-details">
+              <h3>MWK {{ reportData.summary?.maxDebt | number:'1.0-2' }}</h3>
+              <p>Highest Individual Debt</p>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="summary-card">
+        <mat-card-content>
+          <div class="card-content">
+            <mat-icon class="card-icon">analytics</mat-icon>
+            <div class="card-details">
+              <h3>MWK {{ reportData.summary?.averageDebt | number:'1.0-2' }}</h3>
+              <p>Average Debt per Holder</p>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+
+    <!-- Chart -->
+    <mat-card class="chart-card">
+      <mat-card-header>
+        <mat-card-title>Debt Amount Comparison</mat-card-title>
+        <mat-card-subtitle>Outstanding license fees by largest debt holders</mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="chart-container">
+          <canvas id="largestDebtHoldersChart"></canvas>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Top Debt Holders Highlight -->
+    <mat-card *ngIf="reportData.largestDebtHolders?.length > 0" class="top-debt-holders-card">
+      <mat-card-header>
+        <mat-card-title>
+          <mat-icon>warning</mat-icon>
+          Top 3 Largest Debt Holders
+        </mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="top-debt-holders-grid">
+          <div *ngFor="let holder of reportData.largestDebtHolders.slice(0, 3); let i = index" class="top-debt-holder-item" [class]="'rank-' + (i + 1)">
+            <div class="rank-badge">{{ holder.rank }}</div>
+            <h4>{{ holder.applicantName }}</h4>
+            <p class="organization">{{ holder.organization }}</p>
+            <p class="debt"><strong>MWK {{ holder.debtAmount | number:'1.0-2' }}</strong></p>
+            <p class="percentage">{{ holder.percentageOfTotal | number:'1.1-1' }}% of total debt</p>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Detailed Table -->
+    <mat-card class="table-card">
+      <mat-card-header>
+        <mat-card-title>Complete Ranking - Top {{ reportData.actualCount }} Debt Holders</mat-card-title>
+        <mat-card-subtitle>Detailed breakdown of largest debt holders</mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="table-container">
+          <table mat-table [dataSource]="reportData.largestDebtHolders" class="report-table">
+            <ng-container matColumnDef="rank">
+              <th mat-header-cell *matHeaderCellDef>Rank</th>
+              <td mat-cell *matCellDef="let holder">
+                <span class="rank-number">{{ holder.rank }}</span>
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="applicantName">
+              <th mat-header-cell *matHeaderCellDef>Applicant Name</th>
+              <td mat-cell *matCellDef="let holder">{{ holder.applicantName }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="organization">
+              <th mat-header-cell *matHeaderCellDef>Organization</th>
+              <td mat-cell *matCellDef="let holder">{{ holder.organization }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="debtAmount">
+              <th mat-header-cell *matHeaderCellDef>Debt Amount (MWK)</th>
+              <td mat-cell *matCellDef="let holder">
+                <strong>MWK {{ holder.debtAmount | number:'1.0-2' }}</strong>
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="percentageOfTotal">
+              <th mat-header-cell *matHeaderCellDef>% of Total Debt</th>
+              <td mat-cell *matCellDef="let holder">
+                {{ holder.percentageOfTotal | number:'1.1-1' }}%
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="debtCategory">
+              <th mat-header-cell *matHeaderCellDef>Category</th>
+              <td mat-cell *matCellDef="let holder">
+                <mat-chip [color]="getCategoryColor(holder.debtCategory)" selected>
+                  {{ holder.debtCategory }}
+                </mat-chip>
+              </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+          </table>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+</div>

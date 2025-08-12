@@ -1,0 +1,44 @@
+// Professional government document styling
+:host {
+  display: block;
+}
+
+// Typography enhancements
+h1, h2, h3 {
+  letter-spacing: -0.025em;
+}
+
+// Prose styling for better readability
+.prose {
+  max-width: none;
+  
+  p {
+    margin-bottom: 1rem;
+    line-height: 1.7;
+  }
+  
+  ul {
+    margin: 1rem 0;
+  }
+  
+  li {
+    margin: 0.25rem 0;
+  }
+}
+
+// Section spacing
+section {
+  scroll-margin-top: 2rem;
+}
+
+// Focus states for accessibility
+a:focus,
+button:focus {
+  outline: 2px solid #3b82f6;
+  outline-offset: 2px;
+}
+
+// Smooth transitions
+.transition-shadow {
+  transition: box-shadow 0.2s ease-in-out;
+}

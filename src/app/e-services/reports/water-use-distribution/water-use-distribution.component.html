@@ -1,0 +1,164 @@
+<div class="report-container">
+  <div class="report-header">
+    <h1>
+      <mat-icon>water_drop</mat-icon>
+      Water Use Distribution Report
+    </h1>
+    <p class="report-description">
+      This report shows which water resource areas have high water abstraction relative to national total abstraction.
+    </p>
+    <div class="header-actions">
+      <button mat-raised-button color="primary" (click)="refreshReport()" [disabled]="loading">
+        <mat-icon>refresh</mat-icon>
+        Refresh Report
+      </button>
+      <button mat-raised-button color="accent" (click)="downloadReport()" [disabled]="loading">
+        <mat-icon>download</mat-icon>
+        Download Report
+      </button>
+    </div>
+  </div>
+
+  <div *ngIf="loading" class="loading-container">
+    <mat-spinner></mat-spinner>
+    <p>Generating water use distribution report...</p>
+  </div>
+
+  <div *ngIf="error" class="error-container">
+    <mat-icon color="warn">error</mat-icon>
+    <p>{{ error }}</p>
+  </div>
+
+  <div *ngIf="reportData && !loading" class="report-content">
+    <!-- Summary Cards -->
+    <div class="summary-cards">
+      <mat-card class="summary-card">
+        <mat-card-content>
+          <div class="card-content">
+            <mat-icon class="card-icon">water</mat-icon>
+            <div class="card-details">
+              <h3>{{ reportData.nationalTotalAbstraction | number:'1.0-2' }}</h3>
+              <p>National Total Abstraction (m³/day)</p>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="summary-card">
+        <mat-card-content>
+          <div class="card-content">
+            <mat-icon class="card-icon">location_on</mat-icon>
+            <div class="card-details">
+              <h3>{{ reportData.summary?.totalAreas || 0 }}</h3>
+              <p>Water Resource Areas</p>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="summary-card">
+        <mat-card-content>
+          <div class="card-content">
+            <mat-icon class="card-icon">trending_up</mat-icon>
+            <div class="card-details">
+              <h3>{{ reportData.summary?.highAbstractionAreas || 0 }}</h3>
+              <p>High Abstraction Areas</p>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="summary-card">
+        <mat-card-content>
+          <div class="card-content">
+            <mat-icon class="card-icon">description</mat-icon>
+            <div class="card-details">
+              <h3>{{ reportData.summary?.totalAbstractionPermits || 0 }}</h3>
+              <p>Total Abstraction Permits</p>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+
+    <!-- Chart -->
+    <mat-card class="chart-card">
+      <mat-card-header>
+        <mat-card-title>Water Abstraction Distribution</mat-card-title>
+        <mat-card-subtitle>Top water resource areas by abstraction volume</mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="chart-container">
+          <canvas id="useDistributionChart"></canvas>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- High Abstraction Areas -->
+    <mat-card *ngIf="reportData.highAbstractionAreas?.length > 0" class="high-areas-card">
+      <mat-card-header>
+        <mat-card-title>
+          <mat-icon>warning</mat-icon>
+          High Abstraction Areas (>15% of National Total)
+        </mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="high-areas-grid">
+          <div *ngFor="let area of reportData.highAbstractionAreas" class="high-area-item">
+            <h4>{{ area.areaName }}</h4>
+            <p><strong>{{ area.percentageOfNational | number:'1.1-1' }}%</strong> of national abstraction</p>
+            <p>{{ area.totalAbstraction | number:'1.0-2' }} m³/day</p>
+            <p>{{ area.activeAbstractionPermits }} active permits</p>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Detailed Table -->
+    <mat-card class="table-card">
+      <mat-card-header>
+        <mat-card-title>Water Resource Areas - Detailed View</mat-card-title>
+        <mat-card-subtitle>All areas sorted by abstraction percentage</mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="table-container">
+          <table mat-table [dataSource]="reportData.waterResourceAreas" class="report-table">
+            <ng-container matColumnDef="areaName">
+              <th mat-header-cell *matHeaderCellDef>Area Name</th>
+              <td mat-cell *matCellDef="let area">{{ area.areaName }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="totalAbstraction">
+              <th mat-header-cell *matHeaderCellDef>Total Abstraction (m³/day)</th>
+              <td mat-cell *matCellDef="let area">{{ area.totalAbstraction | number:'1.0-2' }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="percentageOfNational">
+              <th mat-header-cell *matHeaderCellDef>% of National</th>
+              <td mat-cell *matCellDef="let area">
+                <strong>{{ area.percentageOfNational | number:'1.1-1' }}%</strong>
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="activeAbstractionPermits">
+              <th mat-header-cell *matHeaderCellDef>Active Permits</th>
+              <td mat-cell *matCellDef="let area">{{ area.activeAbstractionPermits }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="abstractionStatus">
+              <th mat-header-cell *matHeaderCellDef>Status</th>
+              <td mat-cell *matCellDef="let area">
+                <mat-chip [color]="getStatusColor(area.abstractionStatus)" selected>
+                  {{ area.abstractionStatus }}
+                </mat-chip>
+              </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+          </table>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+</div>

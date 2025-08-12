@@ -1,0 +1,252 @@
+// Navbar styling
+.navbar-spacer {
+  flex: 1 1 auto;
+}
+
+.navbar {
+  z-index: 2;
+}
+
+.navbar-brand {
+  text-decoration: none;
+  color: white;
+}
+
+// Container styling
+.navbar-container {
+  display: flex;
+  flex-direction: column;
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  right: 0;
+}
+
+.navbar-is-mobile .navbar {
+  position: fixed;
+  z-index: 2;
+}
+
+.navbar-sidenav-container {
+  flex: 1;
+}
+
+.navbar-is-mobile .navbar-sidenav-container {
+  flex: 1 0 auto;
+}
+
+// Sidenav styling with dark theme support
+.mat-sidenav {
+  min-width: 180px !important;
+  border-right: 1px solid rgba(0,0,0,0.1);
+  background: #ffffff;
+  border-radius: 0;
+
+  @media (prefers-color-scheme: dark) {
+    background: #1f2937;
+    border-right: 1px solid #374151;
+  }
+}
+
+// Progress bar container
+.progress-bar-container {
+  height: 5px;
+  position: absolute;
+  right: 0;
+  top: 0;
+  left: 0;
+}
+
+// Active list item
+a.mat-mdc-list-item.active {
+  background: rgba(59, 130, 246, 0.1);
+
+  @media (prefers-color-scheme: dark) {
+    background: rgba(96, 165, 250, 0.2);
+  }
+}
+
+#push-bottom {
+  position: absolute;
+  bottom: 0;
+}
+
+// Material drawer styling
+.mat-drawer {
+  width: auto;
+  border-top-right-radius: unset;
+  border-bottom-right-radius: unset;
+
+  @media (prefers-color-scheme: dark) {
+    background-color: #1f2937;
+    border-color: #374151;
+  }
+}
+
+// Main content styling
+.main-content {
+  padding-left: 10px;
+  padding-right: 10px;
+  min-height: 100vh;
+
+  @media (prefers-color-scheme: dark) {
+    background-color: #111827;
+  }
+}
+
+// Sidenav container
+.sidenav-container {
+  height: 100%;
+
+  @media (prefers-color-scheme: dark) {
+    background-color: #111827;
+  }
+}
+
+.sidenav {
+  box-sizing: border-box;
+
+  @media (prefers-color-scheme: dark) {
+    background-color: #1f2937;
+  }
+}
+
+// Material toolbar
+.mat-toolbar.mat-primary {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+// Sidenav content
+mat-sidenav-content {
+  padding-right: 16px;
+
+  @media (prefers-color-scheme: dark) {
+    background-color: #111827;
+    color: #e5e7eb;
+  }
+}
+
+// Scroll wrapper
+.sidenav-scroll-wrapper {
+  overflow: auto;
+  border-radius: 4px;
+  box-sizing: border-box;
+
+  @media (prefers-color-scheme: dark) {
+    background-color: #111827;
+  }
+}
+
+// Sidenav content scrolling
+.sidenav-content {
+  max-height: 100%;
+  overflow-y: auto;
+  box-sizing: border-box;
+
+  @media (prefers-color-scheme: dark) {
+    background-color: #111827;
+  }
+
+  @media (pointer: fine) {
+    &::-webkit-scrollbar {
+      background-color: transparent;
+      width: 8px;
+    }
+    &::-webkit-scrollbar-thumb {
+      border-radius: 4px;
+      background-color: rgba(156, 163, 175, 0.5);
+
+      @media (prefers-color-scheme: dark) {
+        background-color: rgba(75, 85, 99, 0.8);
+      }
+    }
+    &::-webkit-scrollbar-track {
+      @media (prefers-color-scheme: dark) {
+        background-color: #1f2937;
+      }
+    }
+  }
+}
+
+// Mobile responsive styles
+@media (max-width: 959.98px) {
+  mat-sidenav-content {
+    padding-right: 8px;
+    padding-left: 8px;
+  }
+  .sidenav-scroll-wrapper {
+    height: calc(100dvh - 64px);
+  }
+  .sidenav-content {
+    overflow-y: visible;
+    padding: 8px;
+  }
+}
+
+// Material components dark theme overrides
+.mat-mdc-progress-bar {
+  @media (prefers-color-scheme: dark) {
+    --mdc-linear-progress-track-color: #374151;
+  }
+}
+
+.mat-mdc-progress-spinner {
+  @media (prefers-color-scheme: dark) {
+    --mdc-circular-progress-color: #60a5fa;
+  }
+}
+
+// Version info styling
+.mat-mdc-card-content {
+  @media (prefers-color-scheme: dark) {
+    background-color: #374151;
+    color: #d1d5db;
+  }
+}
+
+// Public Layout (Landing Page) - Clean, minimal styling
+.public-layout {
+  width: 100%;
+  height: 100vh;
+  overflow-x: hidden;
+  overflow-y: auto;
+  background: #ffffff;
+  
+  @media (prefers-color-scheme: dark) {
+    background: #111827;
+  }
+
+  .progress-bar-container {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 1000;
+  }
+}
+
+// Auth Layout (Login, Register) - Simple centered layout  
+.auth-layout {
+  width: 100%;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  
+  .progress-bar-container {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 1000;
+  }
+}
+
+// Ensure the router-outlet content fills the container
+router-outlet + * {
+  width: 100%;
+  min-height: 100%;
+}

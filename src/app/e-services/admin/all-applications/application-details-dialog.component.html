@@ -1,0 +1,747 @@
+<div class="application-details-dialog" [class.with-side-panel]="showSidePanel">
+    <div class="dialog-header">
+        <div class="dialog-title">
+            <h3>Application Details - {{ selectedApplication?.applicantName }}</h3>
+            <span class="application-counter">{{ currentApplicationIndex + 1 }}
+                of {{ filteredApplications.length }}</span>
+        </div>
+        <div class="dialog-nav-controls">
+            <button class="nav-btn" (click)="navigateApplication('prev')" [disabled]="!canNavigatePrev()"
+                    title="Previous">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                     stroke-width="2">
+                    <polyline points="15,18 9,12 15,6"></polyline>
+                </svg>
+            </button>
+            <button class="nav-btn" (click)="navigateApplication('next')" [disabled]="!canNavigateNext()"
+                    title="Next">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                     stroke-width="2">
+                    <polyline points="9,18 15,12 9,6"></polyline>
+                </svg>
+            </button>
+            <button class="close-btn" (click)="closeDialog()">×</button>
+        </div>
+    </div>
+
+    <div class="dialog-body">
+        <div class="main-content">
+            <mat-tab-group dynamicHeight *ngIf="selectedApplication">
+                <mat-tab label="Basic Information">
+                    <div class="details-grid">
+                        <div class="detail-section">
+                            <h4>Applicant Information</h4>
+                            <div class="detail-row">
+                                <span class="label">Name:</span>
+                                <span class="value">{{ selectedApplication.applicantName }}</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="label">Email:</span>
+                                <span class="value">{{ selectedApplication.applicantEmail }}</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="label">Phone:</span>
+                                <span class="value">{{ selectedApplication.applicantPhone || 'N/A' }}</span>
+                            </div>
+                        </div>
+
+                        <div class="detail-section">
+                            <h4>Application Details</h4>
+                            <div class="detail-row">
+                                <span class="label">Application ID:</span>
+                                <span class="value">{{ selectedApplication.id }}</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="label">License Type:</span>
+                                <span class="value">{{ selectedApplication.licenseType }}</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="label">Status:</span>
+                                <span class="value">
+                                    <span class="status-badge"
+                                          [style.background-color]="getStatusColor(selectedApplication.status)">
+                                        {{ selectedApplication.status }}
+                                    </span>
+                                </span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="label">Submitted:</span>
+                                <span class="value">{{ formatDate(selectedApplication.applicationDate) }}</span>
+                            </div>
+                        </div>
+
+                        <div *ngIf="selectedApplication.metadata.applicationType.toLowerCase()!=='variation' && selectedApplication.metadata.applicationType.toLowerCase()!=='transfer'"
+                             class="detail-section">
+                            <h4>Payment Information</h4>
+                            <div class="grid sm:grid-cols-2 gap-2">
+                                <div *ngFor="let payment of selectedApplication.payments"
+                                     class="block p-2 bg-white border border-gray-200 rounded-lg shadow-sm hover:bg-gray-100 dark:bg-gray-800 dark:border-gray-700 dark:hover:bg-gray-700">
+
+                                    <h6>{{ payment.coreFeesType.name }}</h6>
+
+                                    <div class="detail-row">
+                                        <span class="label">Amount:</span>
+                                        <span class="value">
+              MWK {{ payment.amountPaid }}
+            </span>
+                                    </div>
+
+                                    <div class="detail-row">
+                                        <span class="label">Payment Status:</span>
+                                        <span class="value">
+              <span class="payment-badge"
+                    [style.color]="getPaymentStatusColor(payment.paymentStatus)">
+                {{ payment.paymentStatus }}
+              </span>
+            </span>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </mat-tab>
+
+                <mat-tab label="Client Information">
+                    <div class="details-grid" *ngIf="hasClientInfo()">
+                        <div class="detail-section">
+                            <h4>Client Details</h4>
+                            <div class="detail-row" *ngFor="let item of getClientInfoEntries()">
+                                <span class="label">{{ formatFieldName(item.key) }}:</span>
+                                <span class="value">{{ item.value.displayable }}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="empty-state" *ngIf="!hasClientInfo()">
+                        <p>No client information available</p>
+                    </div>
+                </mat-tab>
+
+                <mat-tab label="Location Information">
+                    <div class="details-grid" *ngIf="hasLocationInfo()">
+                        <div class="detail-section">
+                            <h4>Location Details</h4>
+                            <div class="detail-row" *ngFor="let item of getLocationInfoEntries()">
+                                <span class="label">{{ formatFieldName(item.key) }}:</span>
+                                <span class="value">{{ item.value.displayable }}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="empty-state" *ngIf="!hasLocationInfo()">
+                        <p>No location information available</p>
+                    </div>
+                </mat-tab>
+
+                <mat-tab [label]="getFormSpecificTabLabel()">
+                    <div class="details-grid" *ngIf="hasFormSpecificData()">
+                        <div class="detail-section">
+                            <h4>{{ getFormSpecificTabLabel() }}</h4>
+                            <div class="detail-row" *ngFor="let item of getFormSpecificDataEntries()">
+                                <span class="label">{{ item.key }}:</span>
+                                <span class="value">
+                                  <span class="flex items-end flex-col gap-2">
+                                        {{ item.value.displayable }}
+                                      <img
+                                              *ngIf="item.value.displayable.toLowerCase().includes('signature') && isValidImageDataUrl(item.value.data)"
+                                              [src]="item.value.data"
+                                              alt="Signature Image"
+                                              style="width: 120px; height: auto; border: 1px solid #ccc; border-radius: 4px;"/>
+                                      <div class="" *ngIf="Array.isArray(item.value.data)">
+                                      <div *ngFor="let thumb of item.value.data" class="file-item-container">
+                                          <!-- Display string values as text (not files) -->
+                                          <div *ngIf="isString(thumb)" class="text-value">
+                                              <span>{{thumb}}</span>
+                                          </div>
+                                          
+                                          <!-- Display clickable image thumbnail for image files -->
+                                          <div *ngIf="!isString(thumb) && isImageFileBased(thumb)" class="image-thumbnail-container">
+                                              <img
+                                                  [src]="thumb.content"
+                                                  alt="{{item.key}} Image"
+                                                  class="image-thumbnail"
+                                                  (click)="openImageDialog(thumb.content, item.key)"
+                                                  style="width: 120px; height: auto; border: 1px solid #ccc; border-radius: 4px; cursor: pointer;"/>
+                                              <div class="image-overlay">
+                                                  <mat-icon>zoom_in</mat-icon>
+                                              </div>
+                                          </div>
+                                          
+                                          <!-- Display filename for non-image files -->
+                                          <div *ngIf="!isString(thumb) && !isImageFileBased(thumb) && thumb.content" class="file-name-container" (click)="downloadOrViewFile(thumb.content, item.key)">
+                                              <mat-icon class="file-icon">description</mat-icon>
+                                              <span class="file-name">{{thumb.name || 'File'}}</span>
+                                              <mat-icon class="download-icon">download</mat-icon>
+                                          </div>
+                                      </div>
+                                      </div>
+</span>
+
+                                </span>
+                                <button *ngIf="hasFiles(item)"
+                                        mat-button
+                                        color="primary"
+                                        class="mat-sm"
+                                >
+                                    <mat-icon>visibility</mat-icon>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="empty-state" *ngIf="!hasFormSpecificData()">
+                        <p>No form-specific information available</p>
+                    </div>
+                </mat-tab>
+
+                <mat-tab label="Workflow & Activities">
+                    <div class="details-grid">
+                        <!-- Current Workflow Step -->
+                        <div class="detail-section">
+                            <h4>
+                                <mat-icon>assignment</mat-icon>
+                                Current Workflow Step
+                            </h4>
+                            <div class="detail-row">
+                                <span class="label">Step Number:</span>
+                                <span class="value">{{ step?.sequenceNumber || 'N/A' }}</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="label">Step Name:</span>
+                                <span class="value">{{ step?.name || 'Not Started' }}</span>
+                            </div>
+                            <div class="detail-row" *ngIf="step?.description">
+                                <span class="label">Description:</span>
+                                <span class="value">{{ step.description }}</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="label">Current Handler:</span>
+                                <span class="value">{{ getRoleDisplayName() }}</span>
+                            </div>
+                        </div>
+
+                        <!-- Referral Status -->
+                        <div class="detail-section" *ngIf="referralInfo?.hasActiveReferral">
+                            <h4>
+                                <mat-icon>swap_horiz</mat-icon>
+                                Referral Status
+                            </h4>
+                            <div class="detail-row">
+                                <span class="label">Status:</span>
+                                <span class="value" *ngIf="referralInfo?.isReferredToCurrentUser">Application Referred to You</span>
+                                <span class="value" *ngIf="!referralInfo?.isReferredToCurrentUser">Application Currently Referred</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="label">Reason:</span>
+                                <span class="value">{{ referralInfo?.referralReason || 'No reason provided' }}</span>
+                            </div>
+                            <div class="detail-row" *ngIf="referralInfo?.referredFromUserName">
+                                <span class="label">Referred By:</span>
+                                <span class="value">{{ referralInfo?.referredFromUserName }}</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="label">Referred On:</span>
+                                <span class="value">{{ referralInfo?.referralDate | date:'MMM d, y - h:mm a' }}</span>
+                            </div>
+                        </div>
+
+                        <!-- Activity History -->
+                        <div class="detail-section">
+                            <h4>
+                                <mat-icon>history</mat-icon>
+                                Activity History & Messages
+                            </h4>
+                            <div class="activity-timeline"
+                                 *ngIf="!loadingActivities && applicationActivities && applicationActivities.length > 0">
+                                <div *ngFor="let activity of applicationActivities; trackBy: trackByActivityId"
+                                     class="detail-row">
+                                    <span class="label">{{ formatDate(activity.dateCreated) }}</span>
+                                    <span class="value">
+                                        {{ activity.description }}
+                                        <div *ngIf="activity.comment" class="activity-comment">
+                                            <em>{{ activity.comment }}</em>
+                                        </div>
+                                        <div *ngIf="activity.userAccount" class="activity-user">
+                                            By: {{ activity.userAccount.firstName }} {{ activity.userAccount.lastName }}
+                                            ({{ activity.userAccount.sysUserGroup?.name }})
+                                        </div>
+                                    </span>
+                                </div>
+                            </div>
+                            <div *ngIf="loadingActivities" class="detail-row">
+                                <span class="label">Loading...</span>
+                                <span class="value">Loading activity history...</span>
+                            </div>
+                            <div *ngIf="!loadingActivities && (!applicationActivities || applicationActivities.length === 0)"
+                                 class="detail-row">
+                                <span class="label">Activities:</span>
+                                <span class="value">No activities recorded yet.</span>
+                            </div>
+                        </div>
+
+                        <!-- Application Documents -->
+                        <div class="info-section full-width"
+                             *ngIf="applicationDocuments && applicationDocuments.length > 0">
+                            <h4>📎 Application Documents</h4>
+                            <div class="required-documents">
+                                <div *ngFor="let doc of applicationDocuments" class="document-requirement">
+                                    <span class="doc-icon">📄</span>
+                                    <span class="doc-name">{{ doc.category || 'Document' }}</span>
+                                    <span class="doc-status" [ngClass]="getDocumentStatusClass(doc)">
+                                {{ getDocumentStatusText(doc) }}
+                            </span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Application Documents -->
+                        <div class="detail-section" *ngIf="applicationDocuments && applicationDocuments.length > 0">
+                            <h4>
+                                <mat-icon>attach_file</mat-icon>
+                                Application Documents
+                            </h4>
+                            <div class="required-documents">
+                                <div *ngFor="let doc of applicationDocuments" class="document-requirement">
+                                    <mat-icon class="doc-icon">description</mat-icon>
+                                    <span class="doc-name">{{ doc.category || 'Document' }}</span>
+                                    <span class="doc-status" [ngClass]="getDocumentStatusClass(doc)">
+                                        {{ getDocumentStatusText(doc) }}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Next Steps Preview -->
+                        <div class="detail-section" *ngIf="nextSteps && nextSteps.length > 0">
+                            <h4>
+                                <mat-icon>preview</mat-icon>
+                                Next Steps in Workflow
+                            </h4>
+                            <div class="next-steps-preview">
+                                <div *ngFor="let nextStep of nextSteps; let i = index" class="next-step-item">
+                                    <span class="step-number">{{ step?.sequenceNumber + i + 1 }}</span>
+                                    <span class="step-name">{{ nextStep.name }}</span>
+                                    <span class="step-handler">{{ getStepHandler(nextStep) }}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </mat-tab>
+            </mat-tab-group>
+        </div>
+        <!-- Workflow Actions Side Panel -->
+        <div class="side-panel bg-white" *ngIf="showSidePanel">
+            <div class="side-panel-header !bg-sky-200">
+                <h4>Workflow Actions</h4>
+                <button class="close-side-panel" (click)="closeSidePanel()">×</button>
+            </div>
+
+            <div class="side-panel-content">
+                <app-review
+
+                        *ngIf="selectedAction==='review'"
+                        [applicationData]="selectedApplication"
+                        (onReferBack)="handleProceed(true)"
+                        (onContinueAnyway)="handleProceed()"
+                >
+                </app-review>
+                <app-approve-assessment
+                        [applicationData]="selectedApplication"
+                        (onReferBack)="closeSidePanel()"
+                        *ngIf="selectedAction === 'approve_field_assessment'"
+                >
+                </app-approve-assessment>
+
+                <!-- Check Schedule Component -->
+                <div *ngIf="selectedAction === 'check_schedule'" class="action-form p-4">
+                    <div class="schedule-review-header">
+                        <h4 class="text-lg font-semibold mb-4">
+                            <mat-icon>schedule</mat-icon>
+                            Check Schedule for Recommended Applications
+                        </h4>
+                        <p class="text-gray-600 mb-4">Review the recommended schedule and assessment details before
+                            forwarding to DRS.</p>
+                    </div>
+
+                    <div class="assessment-summary bg-gray-50 p-3 rounded mb-4">
+                        <h5 class="font-medium mb-2">Assessment Summary:</h5>
+                        <div class="grid grid-cols-2 gap-2 text-sm">
+                            <div>Rental Quantity: <span
+                                    class="font-medium">{{ assessmentData?.quantity || 'N/A' }}</span></div>
+                            <div>Rental Rate: <span class="font-medium">{{ assessmentData?.rate || 'N/A' }}</span></div>
+                            <div>Annual Rental: <span
+                                    class="font-medium">{{ formatCurrency(assessmentData?.calculatedRental) || 'N/A' }}</span>
+                            </div>
+                            <div>Recommended Date: <span
+                                    class="font-medium">{{ formatDate(assessmentData?.recommendedDate) || 'N/A' }}</span>
+                            </div>
+                        </div>
+                        <div class="mt-2 text-sm text-gray-600" *ngIf="assessmentData?.notes">
+                            <strong>Notes:</strong> {{ assessmentData.notes }}
+                        </div>
+
+                        <!-- Assessment Files Section -->
+                        <div class="mt-3 text-sm" *ngIf="assessmentData?.files && assessmentData.files.length > 0">
+                            <h6 class="font-medium mb-2">📎 Assessment Files:</h6>
+                            <div class="assessment-files">
+                                <div *ngFor="let file of assessmentData.files"
+                                     class="file-item flex items-center gap-2 mb-1">
+                                    <span class="file-icon">📄</span>
+                                    <button type="button"
+                                            (click)="downloadFile(file)"
+                                            class="file-link text-blue-600 hover:text-blue-800 underline bg-transparent border-none cursor-pointer p-0">
+                                        {{ file.name }}
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group mb-4">
+                        <label class="block text-sm font-medium mb-2">Schedule Review Comments:</label>
+                        <textarea
+                                [(ngModel)]="licenseOfficerComment"
+                                placeholder="Enter your schedule review comments..."
+                                rows="3"
+                                class="w-full p-2 border rounded">
+                        </textarea>
+                    </div>
+
+                    <div class="action-buttons flex-col px-3 flex gap-2">
+                        <button
+                                (click)="handleProceed(true)"
+                                [disabled]="isProcessingAction"
+                                class="flex-1 bg-yellow-500 text-white px-4 py-2 rounded hover:bg-yellow-600 disabled:opacity-50">
+                            <mat-icon>arrow_back</mat-icon>
+                            <span *ngIf="!isProcessingAction">Refer Back</span>
+                            <span *ngIf="isProcessingAction">Processing...</span>
+                        </button>
+                        <button
+                                (click)="handleProceed()"
+                                [disabled]="isProcessingAction"
+                                class="flex-1 bg-green-500 text-white px-4 py-2 rounded hover:bg-green-600 disabled:opacity-50">
+                            <mat-icon>check</mat-icon>
+                            <span *ngIf="!isProcessingAction">Approve for DRS Authorisation</span>
+                            <span *ngIf="isProcessingAction">Processing...</span>
+                        </button>
+                    </div>
+                </div>
+
+
+                <!-- Authorize Schedule Component (DRS) -->
+                <div *ngIf="selectedAction === 'authorize_schedule'" class="action-form p-4">
+                    <div class="drs-authorize-header">
+                        <h4 class="text-lg font-semibold mb-4">
+                            <mat-icon>lock</mat-icon>
+                            Authorize Schedule for CEO Board Approval
+                        </h4>
+                        <p class="text-gray-600 mb-4">Review and authorize the schedule before forwarding to CEO for
+                            board approval.</p>
+                    </div>
+
+                    <div class="schedule-details bg-blue-50 p-3 rounded mb-4">
+                        <h5 class="font-medium mb-2">Schedule Details:</h5>
+                        <div class="grid grid-cols-2 gap-2 text-sm">
+                            <div>Rental Quantity: <span
+                                    class="font-medium">{{ assessmentData?.quantity || 'N/A' }}</span></div>
+                            <div>Rental Rate: <span class="font-medium">{{ assessmentData?.rate || 'N/A' }}</span></div>
+                            <div>Annual Rental: <span
+                                    class="font-medium">{{ formatCurrency(assessmentData?.calculatedRental) || 'N/A' }}</span>
+                            </div>
+                            <div>Recommended Date: <span
+                                    class="font-medium">{{ formatDate(assessmentData?.recommendedDate) || 'N/A' }}</span>
+                            </div>
+                        </div>
+                        <div class="mt-2 text-sm text-gray-700" *ngIf="assessmentData?.notes">
+                            <strong>Assessment Notes:</strong> {{ assessmentData.notes }}
+                        </div>
+                    </div>
+
+                    <div class="authorization-checklist bg-green-50 p-3 rounded mb-4">
+                        <h5 class="font-medium mb-2">Authorization Checklist:</h5>
+                        <div class="text-sm text-gray-700">
+                            <p>
+                                <mat-icon>check</mat-icon>
+                                License Manager has approved schedule
+                            </p>
+                            <p>
+                                <mat-icon>check</mat-icon>
+                                Assessment calculations verified
+                            </p>
+                            <p>
+                                <mat-icon>check</mat-icon>
+                                Rental amounts confirmed
+                            </p>
+                            <p>
+                                <mat-icon>check</mat-icon>
+                                Ready for CEO board approval
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="form-group mb-4">
+                        <label class="block text-sm font-medium mb-2">DRS Authorization Comments:</label>
+                        <textarea
+                                [(ngModel)]="licenseOfficerComment"
+                                placeholder="Enter authorization comments for CEO..."
+                                rows="3"
+                                class="w-full p-2 border rounded">
+                        </textarea>
+                    </div>
+
+                    <div class="action-buttons flex gap-2">
+                        <button
+                                (click)="handleProceed(true)"
+                                [disabled]="isProcessingAction"
+                                class="flex-1 bg-yellow-500 text-white px-4 py-2 rounded hover:bg-yellow-600 disabled:opacity-50">
+                            <mat-icon>arrow_back</mat-icon>
+                            <span *ngIf="!isProcessingAction">Refer Back</span>
+                            <span *ngIf="isProcessingAction">Processing...</span>
+                        </button>
+                        <button
+                                (click)="handleProceed()"
+                                [disabled]="isProcessingAction"
+                                class="flex-1 bg-green-500 text-white px-4 py-2 rounded hover:bg-green-600 disabled:opacity-50">
+                            <mat-icon>lock</mat-icon>
+                            <span *ngIf="!isProcessingAction">Authorize for CEO</span>
+                            <span *ngIf="isProcessingAction">Processing...</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- CEO Board Approval Component -->
+                <div *ngIf="selectedAction === 'board_approval'" class="action-form p-4">
+                    <div class="ceo-approval-header">
+                        <h4 class="text-lg font-semibold mb-4">
+                            <mat-icon>account_balance</mat-icon>
+                            CEO Board Approval Decision
+                        </h4>
+                        <p class="text-gray-600 mb-4">Review the authorized schedule and make board approval
+                            decision.</p>
+                    </div>
+
+                    <div class="schedule-summary bg-green-50 p-3 rounded mb-4">
+                        <h5 class="font-medium mb-2">Application Summary:</h5>
+                        <div class="grid grid-cols-2 gap-2 text-sm">
+                            <div>Rental Quantity: <span
+                                    class="font-medium">{{ assessmentData?.quantity || 'N/A' }}</span></div>
+                            <div>Rental Rate: <span class="font-medium">{{ assessmentData?.rate || 'N/A' }}</span></div>
+                            <div>Annual Rental: <span
+                                    class="font-medium">{{ formatCurrency(assessmentData?.calculatedRental) || 'N/A' }}</span>
+                            </div>
+                            <div>Recomended Date : <span
+                                    class="font-medium">{{ assessmentData?.recommendedDate || 'N/A' }}</span>
+                            </div>
+                            <div>Status: <span class="font-medium text-green-600">Ready for Board Approval</span></div>
+                        </div>
+                    </div>
+
+                    <div class="form-group mb-4">
+                        <label class="block text-sm font-medium mb-2">Board Minutes & Decision Notes:</label>
+                        <textarea
+                                [(ngModel)]="licenseOfficerComment"
+                                placeholder="Enter board minutes, decision reasoning, or summary..."
+                                rows="4"
+                                class="w-full p-2 border rounded">
+        </textarea>
+                        <p class="text-xs text-gray-500 mt-1">Record board decision details, reasoning, or meeting
+                            minutes</p>
+                    </div>
+                    <div class="form-group mb-4">
+
+                        <label class="block text-sm font-medium mb-2">Upload Board Minutes (Optional):</label>
+                        <div class="border-2 border-dashed border-gray-300 rounded-lg p-4">
+                            <input
+                                    type="file"
+                                    #fileInput
+                                    (change)="onBoardMinutesFileSelected($event)"
+                                    accept=".pdf,.doc,.docx,.txt"
+                                    class="hidden">
+
+                            <div class="text-center">
+                                <mat-icon class="text-gray-400 text-4xl mb-2">cloud_upload</mat-icon>
+                                <p class="text-sm text-gray-600 mb-2">
+                                    Click to upload or drag and drop board minutes
+                                </p>
+                                <p class="text-xs text-gray-500 mb-3">
+                                    Supported formats: PDF, DOC, DOCX, TXT (Max 5MB each)
+                                </p>
+                                <button
+                                        type="button"
+                                        (click)="fileInput.click(); $event.stopPropagation()"
+                                        class="bg-blue-500 text-white px-4 py-2 rounded text-sm hover:bg-blue-600">
+                                    <mat-icon class="text-sm mr-1">attach_file</mat-icon>
+                                    Choose Files
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Selected File Display -->
+                        <!--                        <div *ngIf="boardMinutesFile" class="mt-3">-->
+                        <!--                            <h6 class="text-sm font-medium mb-2">-->
+                        <!--                                {{ boardMinutesFile.isExisting ? 'Existing Board Minutes:' : 'Selected File:' }}-->
+                        <!--                            </h6>-->
+                        <!--                            <div class="flex items-center justify-between bg-gray-50 p-2 rounded">-->
+                        <!--                                <div class="flex items-center">-->
+                        <!--                                    <mat-icon class="text-gray-500 mr-2">description</mat-icon>-->
+                        <!--                                    <span class="text-sm">{{ boardMinutesFile.name }}</span>-->
+                        <!--                                    <span class="text-xs text-gray-500 ml-2">({{ formatFileSize(boardMinutesFile.size) }})</span>-->
+                        <!--                                    <span *ngIf="boardMinutesFile.isExisting" class="text-xs text-green-600 ml-2 bg-green-100 px-2 py-1 rounded">Previously Uploaded</span>-->
+                        <!--                                </div>-->
+                        <!--                                <div class="flex items-center space-x-2">-->
+                        <!--                                    &lt;!&ndash; Download button for existing files &ndash;&gt;-->
+                        <!--                                    <button-->
+                        <!--                                            *ngIf="boardMinutesFile.isExisting"-->
+                        <!--                                            type="button"-->
+                        <!--                                            (click)="downloadBoardMinutes()"-->
+                        <!--                                            class="text-blue-500 hover:text-blue-700"-->
+                        <!--                                            title="Download file">-->
+                        <!--                                        <mat-icon class="text-sm">download</mat-icon>-->
+                        <!--                                    </button>-->
+                        <!--                                    &lt;!&ndash; Remove button &ndash;&gt;-->
+                        <!--                                    <button-->
+                        <!--                                            type="button"-->
+                        <!--                                            (click)="removeBoardMinutesFile()"-->
+                        <!--                                            class="text-red-500 hover:text-red-700"-->
+                        <!--                                            title="Remove file">-->
+                        <!--                                        <mat-icon class="text-sm">close</mat-icon>-->
+                        <!--                                    </button>-->
+                        <!--                                </div>-->
+                        <!--                            </div>-->
+                        <!--                        </div>-->
+
+                        <!-- Upload Progress -->
+                        <div *ngIf="uploadProgress > 0 && uploadProgress < 100" class="mt-3">
+                            <div class="flex items-center justify-between text-sm mb-1">
+                                <span>Uploading files...</span>
+                                <span>{{ uploadProgress }}%</span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-2">
+                                <div class="bg-blue-500 h-2 rounded-full transition-all duration-300"
+                                     [style.width.%]="uploadProgress"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="action-buttons flex gap-2">
+                        <button
+                                (click)="handleProceed(true)"
+                                [disabled]="isProcessingAction"
+                                class="flex-1 bg-yellow-500 text-white px-4 py-2 rounded hover:bg-yellow-600 disabled:opacity-50">
+                            <mat-icon>arrow_back</mat-icon>
+                            <span *ngIf="!isProcessingAction">Refer Back to DRS</span>
+                            <span *ngIf="isProcessingAction">Processing...</span>
+                        </button>
+                        <button
+                                (click)="handleProceed()"
+                                [disabled]="isProcessingAction"
+                                class="flex-1 bg-green-500 text-white px-4 py-2 rounded hover:bg-green-600 disabled:opacity-50">
+                            <mat-icon>account_balance</mat-icon>
+                            <span *ngIf="!isProcessingAction">Approve Application</span>
+                            <span *ngIf="isProcessingAction">Processing...</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div *ngIf="selectedAction==='finalise'" class="action-form p-2">
+                    <!-- Comments Section -->
+                    <div class="form-group" *ngIf="showWorkflowActions">
+                        <!--                        <label for="officer-comment">{{ getCommentLabel() }}</label>-->
+                        <!--                        <textarea-->
+                        <!--                                id="officer-comment"-->
+                        <!--                                [(ngModel)]="licenseOfficerComment"-->
+                        <!--                                (input)="updateCommentSuggestions()"-->
+                        <!--                                [placeholder]="getCommentPlaceholder()"-->
+                        <!--                                rows="4"-->
+                        <!--                                class="comment-textarea"-->
+                        <!--                                [class.required-field]=""></textarea>-->
+
+                        <!-- Comment Suggestions -->
+                        <!--                        <div class="comment-suggestions" *ngIf="commentSuggestions.length > 0">-->
+                        <!--                            <div class="suggestions-label">Suggestions:</div>-->
+                        <!--                            <div-->
+                        <!--                                    *ngFor="let suggestion of commentSuggestions"-->
+                        <!--                                    class="suggestion-item"-->
+                        <!--                                    (click)="selectSuggestion(suggestion)">-->
+                        <!--                                {{ suggestion }}-->
+                        <!--                            </div>-->
+                        <!--                        </div>-->
+                        <!--                    </div>-->
+
+                        <!--                    &lt;!&ndash; Document Attachment &ndash;&gt;-->
+                        <!--                    <div class="form-group">-->
+                        <!--                        <label for="officer-document">Attach Document (Optional):</label>-->
+                        <!--                        <input-->
+                        <!--                                type="file"-->
+                        <!--                                id="officer-document"-->
+                        <!--                                (change)="onFileSelected($event)"-->
+                        <!--                                accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"-->
+                        <!--                                class="file-input">-->
+                        <!--                        <div class="file-info" *ngIf="selectedFile">-->
+                        <!--                            <mat-icon>description</mat-icon> {{ selectedFile.name }}-->
+                        <!--                        </div>-->
+                        <!--                    </div>-->
+
+                        <!-- Action Buttons -->
+                        <div class="action-budttons gap-2 grid grid-cols-1">
+                            <button mat-stroked-button (click)="closeSidePanel()" class="secondary-btn">
+                                <mat-icon>cancel</mat-icon>
+                                Cancel
+                            </button>
+                            <button mat-raised-button
+                                    (click)="submitWorkflowAction()"
+                                    [class]="getActionButtonClass()"
+                                    class="primary-btn">
+                                <mat-icon>check</mat-icon>
+                                confirm
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+    </div>
+    <div class="dialog-footer">
+        <div class="flex w-full justify-between items-center">
+            <button
+                    class="licensing-officer-btn"
+                    (click)="openLicenseOfficerActions()"
+                    [disabled]="shouldDisableWorkflowActions() || isOpeningWorkflowActions">
+                <mat-icon>gavel</mat-icon>
+                <span *ngIf="!isOpeningWorkflowActions">{{ getRoleActionButtonText() }}</span>
+                <span *ngIf="isOpeningWorkflowActions">Loading...</span>
+            </button>
+            <button class="secondary-btn" (click)="closeDialog()">Close</button>
+        </div>
+    </div>
+
+    <!-- High Z-Index Error Overlay -->
+    <div class="error-overlay" *ngIf="workflowError" (click)="clearWorkflowError()">
+        <div class="error-dialog" (click)="$event.stopPropagation()">
+            <div class="error-header">
+                <h3>
+                    <mat-icon>warning</mat-icon>
+                    Workflow Configuration Error
+                </h3>
+                <button class="error-close-btn" (click)="clearWorkflowError()">×</button>
+            </div>
+            <div class="error-content">
+                <div class="error-message">
+                    {{ workflowError }}
+                </div>
+                <div class="error-details">
+                    <p><strong>What this means:</strong></p>
+                    <ul>
+                        <li>The workflow steps are not configured for this license type</li>
+                        <li>Contact your system administrator to set up the workflow</li>
+                        <li>This application cannot be processed until the workflow is configured</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="error-actions">
+                <button class="error-btn secondary" (click)="clearWorkflowError()">Close</button>
+                <button class="error-btn primary" (click)="contactAdmin()">Contact Admin</button>
+            </div>
+        </div>
+    </div>
+</div>

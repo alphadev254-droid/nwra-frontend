@@ -1,0 +1,257 @@
+.modern-dashboard {
+  padding: 24px;
+  background: #f8fafc;
+  min-height: 100vh;
+}
+
+.dashboard-header {
+  margin-bottom: 32px;
+}
+
+.header-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+.dashboard-title {
+  font-size: 32px;
+  font-weight: 600;
+  color: #1e293b;
+  margin: 0;
+}
+
+.header-controls {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  grid-template-rows: auto auto;
+  gap: 24px;
+  grid-template-areas:
+        "revenue metrics"
+        "health actions";
+}
+
+.revenue-card {
+  grid-area: revenue;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  border-radius: 16px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+}
+
+.revenue-card mat-card-content {
+  padding: 32px;
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 24px;
+}
+
+.card-header h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 500;
+  opacity: 0.9;
+}
+
+.revenue-amount {
+  font-size: 48px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.metrics-row {
+  grid-area: metrics;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.metric-item {
+  background: white;
+  border-radius: 12px;
+  padding: 20px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+.metric-avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 16px;
+  color: white;
+}
+
+.metric-avatar.total-sales {
+  background: linear-gradient(135deg, #4f46e5, #7c3aed);
+}
+
+.metric-avatar.permits {
+  background: linear-gradient(135deg, #059669, #10b981);
+}
+
+.metric-avatar.users {
+  background: linear-gradient(135deg, #dc2626, #f97316);
+}
+
+.metric-content {
+  flex: 1;
+}
+
+.metric-label {
+  font-size: 14px;
+  color: #64748b;
+  margin-bottom: 4px;
+}
+
+.health-card {
+  grid-area: health;
+  border-radius: 16px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+}
+
+.health-card mat-card-content {
+  padding: 24px;
+}
+
+.health-card h3 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  color: #1e293b;
+}
+
+.status-chip {
+  background: #dcfce7;
+  color: #166534;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.health-metrics {
+  margin-top: 24px;
+}
+
+.health-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.health-label {
+  font-size: 14px;
+  color: #64748b;
+  min-width: 120px;
+}
+
+.health-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+  margin-left: 16px;
+}
+
+.health-value {
+  font-size: 16px;
+  font-weight: 600;
+  color: #1e293b;
+  min-width: 32px;
+}
+
+.actions-card {
+  grid-area: actions;
+  border-radius: 16px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+}
+
+.actions-card mat-card-content {
+  padding: 24px;
+}
+
+.actions-card h3 {
+  margin: 0 0 20px 0;
+  font-size: 18px;
+  font-weight: 600;
+  color: #1e293b;
+}
+
+.action-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.action-btn {
+  justify-content: flex-start;
+  padding: 12px 16px;
+  border-radius: 8px;
+  text-transform: none;
+  font-weight: 500;
+}
+
+.action-btn mat-icon {
+  margin-right: 8px;
+}
+
+.loading-container {
+  padding: 40px;
+}
+
+@media (max-width: 1024px) {
+  .dashboard-grid {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+          "revenue"
+          "metrics"
+          "health"
+          "actions";
+  }
+
+  .metrics-row {
+    flex-direction: row;
+    overflow-x: auto;
+  }
+
+  .metric-item {
+    min-width: 200px;
+  }
+}
+
+@media (max-width: 768px) {
+  .modern-dashboard {
+    padding: 16px;
+  }
+
+  .header-content {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+  }
+
+  .revenue-amount {
+    font-size: 36px;
+  }
+
+  .metrics-row {
+    flex-direction: column;
+  }
+}

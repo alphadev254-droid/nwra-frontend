@@ -1,0 +1,175 @@
+import { Component, OnInit, OnDestroy } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { MatCardModule } from '@angular/material/card';
+import { MatIconModule } from '@angular/material/icon';
+import { MatButtonModule } from '@angular/material/button';
+import { MatTableModule } from '@angular/material/table';
+import { MatChipsModule } from '@angular/material/chips';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { ApiService } from '../../../shared/services/api.service';
+import { PdfReportService } from '../../../shared/services/pdf-report.service';
+import { CacheStorageService } from '../../../shared/services/cache-storage.service';
+import { Chart, registerables } from 'chart.js';
+import { Subscription } from 'rxjs';
+import {DistributionGraphComponent} from './distribution-graph-component/distribution-graph-component';
+import {StatComponent} from './stat-component/stat-component';
+
+Chart.register(...registerables);
+
+@Component({
+  selector: 'app-water-permits-distribution',
+  standalone: true,
+  imports: [
+    CommonModule,
+    MatCardModule,
+    MatIconModule,
+    MatButtonModule,
+    MatTableModule,
+    MatChipsModule,
+    MatProgressSpinnerModule,
+    DistributionGraphComponent,
+    StatComponent
+  ],
+  templateUrl: './water-permits-distribution.component.html',
+  styleUrls: ['./water-permits-distribution.component.scss']
+})
+export class WaterPermitsDistributionComponent implements OnInit, OnDestroy {
+  loading = false;
+  reportData: any = null;
+  error: string = '';
+  chart: any;
+
+  protected hDLoading : boolean = true;
+  protected hDData:any = [];
+  private cacheKey = 'high-distribution-areas';
+  private cacheSubscription: Subscription;
+
+  displayedColumns: string[] = ['areaName', 'approvedLicenses', 'percentageOfTotal', 'unitsCount', 'distributionStatus'];
+
+  constructor(private apiService: ApiService, private pdfReportService: PdfReportService, private cacheService: CacheStorageService) {}
+
+  ngOnInit() {
+    // this.loadReport();
+    this.setupCacheSubscription();
+    this.loadHDistribution();
+  }
+
+  async loadReport() {
+    this.loading = true;
+    this.error = '';
+
+    try {
+      this.reportData = await this.apiService.get('/reports/water-allocation/permits-distribution');
+      console.log('Water Permits Distribution Report:', this.reportData);
+
+      setTimeout(() => {
+        this.createChart();
+      }, 100);
+    } catch (error) {
+      console.error('Error loading water permits distribution report:', error);
+      this.error = 'Failed to load water permits distribution report';
+    } finally {
+      this.loading = false;
+    }
+  }
+
+  createChart() {
+    const ctx = document.getElementById('permitsDistributionChart') as HTMLCanvasElement;
+    if (ctx && this.reportData?.waterResourceAreas) {
+      const areas = this.reportData.waterResourceAreas.slice(0, 10); // Top 10 areas
+
+      this.chart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: areas.map((area: any) => area.areaName),
+          datasets: [{
+            label: 'Approved Licenses',
+            data: areas.map((area: any) => area.approvedLicenses),
+            backgroundColor: 'rgba(76, 175, 80, 0.8)',
+            borderColor: 'rgba(76, 175, 80, 1)',
+            borderWidth: 1
+          }]
+        },
+        options: {
+          responsive: true,
+          scales: {
+            y: {
+              beginAtZero: true,
+              title: {
+                display: true,
+                text: 'Number of Approved Licenses'
+              }
+            },
+            x: {
+              title: {
+                display: true,
+                text: 'Water Resource Areas'
+              }
+            }
+          },
+          plugins: {
+            title: {
+              display: true,
+              text: 'Approved Licenses Distribution by Resource Area'
+            }
+          }
+        }
+      });
+    }
+  }
+
+
+
+  refreshReport() {
+    this.loadReport();
+  }
+
+  downloadReport() {
+    if (this.reportData) {
+      this.pdfReportService.generateWaterPermitsDistributionReport(this.reportData);
+    } else {
+      console.error('No report data available for PDF generation');
+    }
+  }
+
+  ngOnDestroy() {
+    if (this.chart) {
+      this.chart.destroy();
+    }
+    if (this.cacheSubscription) {
+      this.cacheSubscription.unsubscribe();
+    }
+  }
+
+  private setupCacheSubscription() {
+    this.cacheSubscription = this.cacheService.subscribeToKey<any[]>(this.cacheKey, 'water-permits-distribution').subscribe(event => {
+      if (event.action === 'SET' || event.action === 'UPDATE') {
+        this.hDData = event.data!;
+      }
+    });
+  }
+
+  private async loadHDistribution() {
+    const cachedData = this.cacheService.get<any[]>(this.cacheKey);
+
+    if (cachedData) {
+      this.hDData = cachedData;
+      this.hDLoading = false;
+    }
+
+    try {
+      const newData = await this.apiService.get<any[]>("/e-reports/high-distribution-areas");
+      this.cacheService.set(this.cacheKey, newData, 5);
+
+      if (!cachedData) {
+        this.hDData = newData;
+        this.hDLoading = false;
+      }
+    } catch (error) {
+      console.error('Error loading high distribution areas:', error);
+      if (!cachedData) {
+        this.hDLoading = false;
+      }
+    }
+  }
+}

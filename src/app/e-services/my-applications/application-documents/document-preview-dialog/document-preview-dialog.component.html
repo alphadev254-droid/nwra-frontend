@@ -1,0 +1,86 @@
+<div class="dialog-container">
+  <!-- Dialog Header -->
+  <div class="dialog-header">
+    <div class="document-info">
+      <h2 mat-dialog-title class="dialog-title">{{ data.document.documentUrl || 'Document Preview' }}</h2>
+      <p class="document-details">
+        Application #{{ data.document.coreLicenseApplication?.id }} • 
+        {{ data.document.coreDocumentCategory?.name || 'Document' }}
+      </p>
+    </div>
+    
+    <div class="dialog-actions">
+      <button mat-icon-button (click)="onOpenInNewTab()" matTooltip="Open in New Tab">
+        <mat-icon>open_in_new</mat-icon>
+      </button>
+      <button mat-icon-button (click)="onDownload()" matTooltip="Download">
+        <mat-icon>download</mat-icon>
+      </button>
+      <button mat-icon-button (click)="onClose()" matTooltip="Close">
+        <mat-icon>close</mat-icon>
+      </button>
+    </div>
+  </div>
+
+  <!-- Dialog Content -->
+  <div mat-dialog-content class="dialog-content">
+    <!-- PDF Preview -->
+    <div *ngIf="isPdf()" class="preview-container">
+      <iframe 
+        [src]="data.documentUrl | safeResourceUrl" 
+        class="pdf-iframe"
+        frameborder="0">
+      </iframe>
+    </div>
+
+    <!-- Image Preview -->
+    <div *ngIf="isImage()" class="preview-container image-container">
+      <img 
+        [src]="data.documentUrl" 
+        [alt]="data.document.documentUrl"
+        class="preview-image">
+    </div>
+
+    <!-- Video Preview -->
+    <div *ngIf="isVideo()" class="preview-container">
+      <video 
+        [src]="data.documentUrl" 
+        controls 
+        class="preview-video">
+        Your browser does not support the video tag.
+      </video>
+    </div>
+
+    <!-- Text Preview -->
+    <div *ngIf="isText()" class="preview-container">
+      <iframe 
+        [src]="data.documentUrl" 
+        class="text-iframe"
+        frameborder="0">
+      </iframe>
+    </div>
+
+    <!-- Unsupported File Type -->
+    <div *ngIf="!canPreview()" class="unsupported-container">
+      <div class="unsupported-content">
+        <mat-icon class="unsupported-icon">insert_drive_file</mat-icon>
+        <h3>Preview Not Available</h3>
+        <p>This file type ({{ getFileType().toUpperCase() }}) cannot be previewed.</p>
+        <p class="file-name">{{ getFileName() }}</p>
+        <button mat-raised-button color="primary" (click)="onDownload()">
+          <mat-icon>download</mat-icon>
+          Download File
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dialog Footer -->
+  <div mat-dialog-actions class="dialog-footer">
+    <button mat-button (click)="onClose()">Close</button>
+    <button mat-raised-button color="primary" (click)="onDownload()">
+      <mat-icon>download</mat-icon>
+      Download
+    </button>
+  </div>
+</div>

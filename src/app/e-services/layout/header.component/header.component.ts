@@ -1,4 +1,4 @@
-import {ChangeDetectorRef, Component, inject, Input, OnInit, ViewChild} from '@angular/core';
+import {ChangeDetectorRef, Component, EventEmitter, inject, Input, OnInit, Output, ViewChild} from '@angular/core';
 import {SysUserAccount} from '../../../shared/schema/sys-user-account';
 import {CustomBreadcrumbComponent} from '../../../shared/components/custom-breadcrumb/custom-breadcrumb.component';
 import {SearchDialog} from '../search-dialog/search-dialog';
@@ -65,7 +65,7 @@ const avatarColors = [
 })
 export class HeaderComponent implements OnInit {
   @Input() loggedInUser!: SysUserAccount;
-  @Input() toggleSidebar!: () => void;
+  @Output() toggleSidebar = new EventEmitter<void>();
   private dialog = inject(MatDialog);
   isMobileMenuOpen = false;
   @Input() currentPageTitle!: string;

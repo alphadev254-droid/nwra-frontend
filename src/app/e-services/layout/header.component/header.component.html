@@ -6,8 +6,9 @@
     <div class="flex items-center ps-2 space-x-2 sm:space-x-4 flex-1 min-w-0">
       <!-- Mobile Menu Toggle -->
       <button
+        mat-icon-button
         *ngIf="isMobile"
-        (click)="toggleSidebar()"
+        (click)="toggleSidebar.emit()"
         class="p-1.5 sm:p-2 text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-md transition-colors md:hidden flex-shrink-0"
       >
         <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">

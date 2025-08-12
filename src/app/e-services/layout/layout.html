@@ -1,12 +1,12 @@
 <!-- E-Services Layout with Responsive Sidebar and Header -->
 <div class="min-h-screen bg-gray-50 dark:bg-gray-900 flex relative">
 
-  <app-sidebar [isSidebarOpen]="isSidebarOpen" [isMobile]="isMobile" [closeSidebar]="closeSidebar"/>
+  <app-sidebar [isSidebarOpen]="isSidebarOpen" [isMobile]="isMobile" (closeSidebar)="closeSidebar()"/>
 
   <!-- Main Content Area -->
   <div [class]="'w-full flex flex-col '+(!isMobile?'pl-64':'')">
 
-    <app-header-component [isMobile]="isMobile" [currentPageTitle]="currentPageTitle" [toggleSidebar]="toggleSidebar" [loggedInUser]="loggedInUser"/>
+    <app-header-component [isMobile]="isMobile" [currentPageTitle]="currentPageTitle" (toggleSidebar)="toggleSidebar()" [loggedInUser]="loggedInUser"/>
     <!-- Page Content -->
     <main class="flex-1 overflow-auto bg-gray-50 dark:bg-gray-900">
 

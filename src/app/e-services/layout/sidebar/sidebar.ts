@@ -1,4 +1,4 @@
-import {Component, Input, OnInit, ViewChild} from '@angular/core';
+import {Component, EventEmitter, Input, OnInit, Output, ViewChild} from '@angular/core';
 import {trigger, state, style, transition, animate} from '@angular/animations';
 import {COMMON_MODULES} from '../../../custom-material/custom-material.module';
 import {MenuService} from '../../../shared/services/menu.service';
@@ -37,7 +37,7 @@ import {
   ]
 })
 export class Sidebar implements OnInit {
-  @Input() closeSidebar!: () => void;
+  @Output() closeSidebar = new EventEmitter<void>();
   @Input() isMobile!: boolean;
   @Input() isSidebarOpen!: boolean;
   menuList: MenuItem[] = [];

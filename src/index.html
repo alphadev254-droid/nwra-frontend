@@ -5,10 +5,72 @@
   <title>NwraFe</title>
   <base href="/">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <link rel="icon" type="image/x-icon" href="/favicon.ico">
   <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
   <link rel="preconnect" href="https://fonts.gstatic.com">
   <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
+  <script>
+    (function() {
+      'use strict';
+
+      function showWarning() {
+        console.log('%cSTOP!', 'color: red; font-size: 50px; font-weight: bold;');
+        console.log('%cThis is a browser feature intended for developers. If someone told you to copy and paste something here to enable a feature or "hack" someone\'s account, it is a scam and will give them access to your account.', 'color: red; font-size: 16px;');
+        console.log('%cSee https://en.wikipedia.org/wiki/Self-XSS for more information.', 'color: red; font-size: 12px;');
+      }
+
+      // Show initial warning
+      showWarning();
+
+      // Override console methods to detect suspicious activity
+      const originalLog = console.log;
+      const originalWarn = console.warn;
+      const originalError = console.error;
+
+      console.log = function(...args) {
+        // Check for suspicious patterns
+        const message = args.join(' ');
+        if (message.includes('document.cookie') || message.includes('localStorage') || message.includes('sessionStorage')) {
+          console.warn('%cSuspicious console activity detected!', 'color: orange; font-weight: bold;');
+        }
+        return originalLog.apply(console, args);
+      };
+
+      console.warn = function(...args) {
+        return originalWarn.apply(console, args);
+      };
+
+      console.error = function(...args) {
+        return originalError.apply(console, args);
+      };
+
+      // Block paste events in console (this works in some browsers)
+      let devtools = {
+        open: false,
+        orientation: null
+      };
+
+      setInterval(function() {
+        if (window.outerHeight - window.innerHeight > 100 || window.outerWidth - window.innerWidth > 100) {
+          if (!devtools.open) {
+            devtools.open = true;
+            console.log('%cDeveloper tools detected - Remember: Never paste untrusted code!', 'color: orange; font-size: 14px; font-weight: bold;');
+          }
+        } else {
+          devtools.open = false;
+        }
+      }, 500);
+
+      // Detect and warn about eval usage
+      const originalEval = window.eval;
+      window.eval = function(code) {
+        console.warn('%ceval() usage detected - potential security risk!', 'color: red; font-weight: bold;');
+        console.trace('eval() call stack');
+        return originalEval.apply(this, arguments);
+      };
+
+    })();
+  </script>
 </head>
 <body>
   <app-root></app-root>

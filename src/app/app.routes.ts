@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { AuthGuard } from './shared/guards/auth.guard';
 import { CanAccessGuard } from './shared/guards/can-access.guard';
+import {CustomMapComponent} from './components/ui/custom-map/custom-map.component';
 
 export const routes: Routes = [
   {
@@ -48,6 +49,11 @@ export const routes: Routes = [
         }
       },
       {
+        path: 'approvals/new-approvals',
+        loadComponent: () => import('./e-services/new-approvals/new-approvals.component').then(m => m.NewApprovalsComponent),
+        canActivate: [AuthGuard]
+      },
+      {
         path: 'account',
         loadChildren: () => import('./e-services/account/account.routes').then(m => m.ACCOUNT_ROUTES),
         canActivate: [AuthGuard, CanAccessGuard]
@@ -72,6 +78,19 @@ export const routes: Routes = [
   {
     path: 'auth',
     loadChildren: () => import('./auth/auth.routes').then(m => m.AUTH_ROUTES)
+  },
+  {
+    path: 'coordinates/map',
+    component: CustomMapComponent,
+    data: {
+      title: 'Water resources',
+      breadcrumb: [
+        {
+          label: 'Water sources',
+          url: ''
+        }
+      ]
+    },
   },
 
   // Legacy route for dashboard (redirect to e-services)

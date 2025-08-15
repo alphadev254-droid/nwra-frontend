@@ -11,6 +11,7 @@ import {ActivatedRoute, Router} from "@angular/router";
 import {NotificationService} from "../../../shared/services/notification.service";
 import {SysUserAccount} from "../../../shared/schema/sys-user-account";
 import {COMMON_MODULES} from "../../../custom-material/custom-material.module";
+import {MatMenuModule} from '@angular/material/menu';
 import {CacheStorageService, CacheEvent} from "../../../shared/services/cache-storage.service";
 import {Subscription} from "rxjs";
 import {UserDetailsDialogComponent} from './user-details-dialog.component';
@@ -20,6 +21,7 @@ import {UserDetailsDialogComponent} from './user-details-dialog.component';
   standalone: true,
   imports: [
     ...COMMON_MODULES,
+    MatMenuModule,
   ],
   templateUrl: './overview.component.html',
   styleUrl: './overview.component.scss'
@@ -264,38 +266,115 @@ export class OverviewComponent implements OnInit, AfterViewInit, OnDestroy {
     this.selection.select(...this.dataSource.data);
   }
 
-  exportData() {
+  exportToCsv() {
     const dataToExport = this.selection.selected.length > 0 
       ? this.selection.selected 
       : this.userAccounts;
     
-    const csvData = this.convertToCSV(dataToExport);
-    const blob = new Blob([csvData], { type: 'text/csv' });
-    const url = window.URL.createObjectURL(blob);
+    const headers = ['Name', 'Username', 'Email Address', 'User Group', 'Status'];
+    const csvData = dataToExport.map(user => [
+      `${user.firstName || ''} ${user.lastName || ''}`.trim() || 'N/A',
+      user.username || 'N/A',
+      user.emailAddress || 'N/A',
+      user.sysUserGroup?.description || 'N/A',
+      user.sysAccountStatus?.name || 'N/A'
+    ]);
+
+    const csvContent = [headers, ...csvData]
+      .map(row => row.map(field => `"${String(field).replace(/"/g, '""')}"`).join(','))
+      .join('\n');
+
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
     const link = document.createElement('a');
-    link.href = url;
-    link.download = `users_${new Date().toISOString().split('T')[0]}.csv`;
+    const url = URL.createObjectURL(blob);
+    link.setAttribute('href', url);
+    link.setAttribute('download', `users-${new Date().toISOString().split('T')[0]}.csv`);
+    link.style.visibility = 'hidden';
+    document.body.appendChild(link);
     link.click();
-    window.URL.revokeObjectURL(url);
+    document.body.removeChild(link);
+
+    this.notificationService.coreSuccess('Export', `${dataToExport.length} users exported to CSV successfully`);
   }
 
-  private convertToCSV(data: SysUserAccount[]): string {
-    const headers = ['Name', 'Username', 'Email', 'User Group', 'Status'];
-    const csvRows = [headers.join(',')];
-    
-    data.forEach(user => {
-      const row = [
-        `"${user.firstName} ${user.lastName}"`,
-        `"${user.username}"`,
-        `"${user.emailAddress || ''}"`,
-        `"${user.sysUserGroup?.description || ''}"`,
-        `"${user.sysAccountStatus?.name || ''}"`
-      ];
-      csvRows.push(row.join(','));
-    });
-    
-    return csvRows.join('\n');
+  exportToPdf() {
+    const dataToExport = this.selection.selected.length > 0 
+      ? this.selection.selected 
+      : this.userAccounts;
+
+    try {
+      // Create a new window with the content
+      const printWindow = window.open('', '_blank');
+      if (!printWindow) {
+        this.notificationService.coreError('Export', 'Please allow popups to export PDF');
+        return;
+      }
+
+      const htmlContent = `
+        <html>
+        <head>
+          <title>Users Report</title>
+          <style>
+            @media print {
+              body { margin: 0; }
+              .no-print { display: none; }
+            }
+            body { font-family: Arial, sans-serif; margin: 20px; font-size: 12px; }
+            h1 { text-align: center; color: #2c3e50; margin-bottom: 20px; }
+            .info { text-align: center; margin-bottom: 20px; color: #666; }
+            table { width: 100%; border-collapse: collapse; }
+            th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+            th { background-color: #f2f2f2; font-weight: bold; }
+            tr:nth-child(even) { background-color: #f9f9f9; }
+            .print-btn { margin: 20px 0; text-align: center; }
+          </style>
+        </head>
+        <body>
+          <div class="no-print print-btn">
+            <button onclick="window.print()" style="padding: 10px 20px; font-size: 14px; background: #2196F3; color: white; border: none; border-radius: 4px; cursor: pointer;">Print/Save as PDF</button>
+            <button onclick="window.close()" style="padding: 10px 20px; font-size: 14px; background: #f44336; color: white; border: none; border-radius: 4px; cursor: pointer; margin-left: 10px;">Close</button>
+          </div>
+          <h1>Users Report</h1>
+          <div class="info">
+            <p>Export Date: ${new Date().toLocaleDateString()} | Records: ${dataToExport.length}</p>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Username</th>
+                <th>Email Address</th>
+                <th>User Group</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${dataToExport.map(user => `
+                <tr>
+                  <td>${`${user.firstName || ''} ${user.lastName || ''}`.trim() || 'N/A'}</td>
+                  <td>${user.username || 'N/A'}</td>
+                  <td>${user.emailAddress || 'N/A'}</td>
+                  <td>${user.sysUserGroup?.description || 'N/A'}</td>
+                  <td>${user.sysAccountStatus?.name || 'N/A'}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </body>
+        </html>
+      `;
+
+      printWindow.document.write(htmlContent);
+      printWindow.document.close();
+      printWindow.focus();
+
+      this.notificationService.coreSuccess('Export', 'PDF preview opened. Use Print/Save as PDF button to download.');
+    } catch (error) {
+      console.error('PDF export error:', error);
+      this.notificationService.coreError('Export', 'Failed to generate PDF export');
+    }
   }
+
 
   getStatusClass(status: string): string {
     if (!status) return 'bg-gray-100 text-gray-800';

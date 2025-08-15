@@ -1,5 +1,38 @@
 <div class="p-5 flex flex-col gap-4">
-  <div class="flex flex-col lg:flex-row lg:justify-between items-center gap-4">
+  <div class="flex flex-col  items-center gap-4">
+    <div class="flex items-center justify-end w-full gap-3">
+      <!--        <button *ngIf="hasActiveFilters()"-->
+      <!--                mat-stroked-button-->
+      <!--                (click)="clearFilters()"-->
+      <!--                class="h-10">-->
+      <!--          Clear Filters-->
+      <!--        </button>-->
+
+      <button (click)="addUser()" mat-stroked-button matTooltip="Add user"
+              class="menu-button mat-elevation-z2">
+        <i class="material-icons">&#xE145;</i>
+        Add user
+      </button>
+      <button mat-stroked-button [matMenuTriggerFor]="exportMenu" matTooltip="Export data"
+              class="h-10" [disabled]="isLoading">
+         <span class="flex items-center">
+            <mat-icon>download</mat-icon>
+          Export
+          <mat-icon>arrow_drop_down</mat-icon>
+         </span>
+      </button>
+      <mat-menu #exportMenu="matMenu">
+        <button mat-menu-item (click)="exportToCsv()">
+          <mat-icon>table_view</mat-icon>
+          <span>Export CSV ({{userAccounts?.length || 0}} records)</span>
+        </button>
+        <button mat-menu-item (click)="exportToPdf()">
+          <mat-icon>picture_as_pdf</mat-icon>
+          <span>Export PDF ({{userAccounts?.length || 0}} records)</span>
+        </button>
+      </mat-menu>
+    </div>
+
     <div class="grid gap-3 w-full grid-cols-1 md:grid-cols-3">
       <!-- Search Input -->
       <div class="relative">
@@ -36,24 +69,7 @@
          </mat-form-field>
        </div>
       </div>
-      <div class="flex items-center justify-end w-full gap-3">
-<!--        <button *ngIf="hasActiveFilters()"-->
-<!--                mat-stroked-button-->
-<!--                (click)="clearFilters()"-->
-<!--                class="h-10">-->
-<!--          Clear Filters-->
-<!--        </button>-->
 
-        <button (click)="addUser()" mat-stroked-button matTooltip="Add user"
-                class="menu-button mat-elevation-z2">
-          <i class="material-icons">&#xE145;</i>
-          Add user
-        </button>
-        <button (click)="exportData()" matIconButton matTooltip="Export data"
-                class="" [disabled]="isLoading">
-          <mat-icon>download</mat-icon>
-        </button>
-      </div>
     </div>
 
 

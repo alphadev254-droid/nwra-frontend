@@ -51,8 +51,8 @@
           [matMenuTriggerFor]="notificationsMenu"
           class="relative p-1.5 sm:p-2 text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300 transition-colors">
          <mat-icon>notifications</mat-icon>
-          <span
-            class="absolute -top-0.5 -right-0.5 sm:-top-1 sm:-right-1 bg-red-500 dark:bg-red-600 text-white text-xs rounded-full h-3.5 w-3.5 sm:h-4 sm:w-4 lg:h-5 lg:w-5 flex items-center justify-center text-xs">3</span>
+          <span *ngIf="unreadNotificationCount > 0"
+            class="absolute -top-0.5 -right-0.5 sm:-top-1 sm:-right-1 bg-red-500 dark:bg-red-600 text-white text-xs rounded-full h-3.5 w-3.5 sm:h-4 sm:w-4 lg:h-5 lg:w-5 flex items-center justify-center text-xs">{{ unreadNotificationCount > 99 ? '99+' : unreadNotificationCount }}</span>
         </button>
 
         <mat-menu #notificationsMenu="matMenu" class="notifications-dropdown-menu !max-w-[80vw]  !min-w-[450px]">

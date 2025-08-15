@@ -1,4 +1,4 @@
-import {ChangeDetectorRef, Component, EventEmitter, inject, Input, OnInit, Output, ViewChild} from '@angular/core';
+import {ChangeDetectorRef, Component, EventEmitter, inject, Input, OnInit, Output, ViewChild, OnDestroy} from '@angular/core';
 import {SysUserAccount} from '../../../shared/schema/sys-user-account';
 import {CustomBreadcrumbComponent} from '../../../shared/components/custom-breadcrumb/custom-breadcrumb.component';
 import {SearchDialog} from '../search-dialog/search-dialog';
@@ -15,6 +15,8 @@ import {HeaderNotifications} from './header-notifications/header-notifications';
 import {NotificationService} from '../../../shared/services/notification.service';
 import {DataService} from '../../../shared/services/data.service';
 import {AboutDialogComponent} from '../../../shared/components/about-dialog/about-dialog.component';
+import {UserNotificationService} from '../../../shared/services/user-notification.service';
+import {Subscription} from 'rxjs';
 
 const avatarColors = [
   'bg-red-500 text-white dark:bg-red-600 dark:text-white',        // A
@@ -63,7 +65,7 @@ const avatarColors = [
     class: "top-0 sticky z-10",
   }
 })
-export class HeaderComponent implements OnInit {
+export class HeaderComponent implements OnInit, OnDestroy {
   @Input() loggedInUser!: SysUserAccount;
   @Output() toggleSidebar = new EventEmitter<void>();
   private dialog = inject(MatDialog);
@@ -74,12 +76,17 @@ export class HeaderComponent implements OnInit {
   protected userName: string | undefined;
   private email: string | undefined;
   protected userGroup: string | undefined;
+  
+  // Notification properties
+  unreadNotificationCount = 0;
+  private notificationSubscription: Subscription | undefined;
 
   constructor(private changeDetectorRef: ChangeDetectorRef,
               private media: MediaMatcher,
               private dataService: DataService,
               private authService: AuthService,
               private notificationService: NotificationService,
+              private userNotificationService: UserNotificationService,
               private router: Router
   ) {
   }
@@ -88,6 +95,22 @@ export class HeaderComponent implements OnInit {
     this.userName = this.loggedInUser?.username;
     this.email = this.loggedInUser?.username;
     this.userGroup = this.loggedInUser?.sysUserGroup?.name;
+    
+    // Subscribe to notification count updates
+    this.subscribeToNotificationCount();
+  }
+
+  ngOnDestroy(): void {
+    if (this.notificationSubscription) {
+      this.notificationSubscription.unsubscribe();
+    }
+  }
+
+  private subscribeToNotificationCount(): void {
+    this.notificationSubscription = this.userNotificationService.unreadCount$
+      .subscribe(count => {
+        this.unreadNotificationCount = count;
+      });
   }
 
   openSearch(): void {

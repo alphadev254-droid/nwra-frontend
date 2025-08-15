@@ -2,8 +2,19 @@
 <div class="px-4 py-3 bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-gray-700 dark:to-gray-600 border-b border-gray-200 dark:border-gray-600">
   <div class="flex items-center justify-between">
     <h3 class="text-sm font-semibold text-gray-900 dark:text-gray-100">Notifications</h3>
-    <span *ngIf="!isLoading" class="bg-red-500 text-white text-xs px-2 py-1 rounded-full">{{ unreadCount }}</span>
-    <div *ngIf="isLoading" class="w-6 h-4 bg-gray-300 dark:bg-gray-600 rounded-full animate-pulse"></div>
+    <div class="flex items-center space-x-2">
+      <button 
+        (click)="refreshNotifications()" 
+        [disabled]="isLoading"
+        class="p-1 text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 disabled:opacity-50"
+        title="Refresh notifications">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+        </svg>
+      </button>
+      <span *ngIf="!isLoading && unreadCount > 0" class="bg-red-500 text-white text-xs px-2 py-1 rounded-full">{{ unreadCount }}</span>
+      <div *ngIf="isLoading" class="w-6 h-4 bg-gray-300 dark:bg-gray-600 rounded-full animate-pulse"></div>
+    </div>
   </div>
 </div>
 
@@ -27,7 +38,10 @@
 <!-- Notifications List -->
 <div *ngIf="!isLoading" class="max-h-80 overflow-y-auto">
   <div class="divide-y divide-gray-200 dark:divide-gray-600">
-    <div *ngFor="let notification of notifications" class="p-4 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors cursor-pointer">
+    <div *ngFor="let notification of notifications" 
+         class="p-4 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors cursor-pointer"
+         [class]="getPriorityClass(notification.priority)"
+         (click)="onNotificationClick(notification)">
       <div class="flex items-start space-x-3">
         <div [class]="getIconClass(notification.type)">
           <svg *ngIf="notification.type === 'success'" class="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 20 20">
@@ -39,15 +53,34 @@
           <svg *ngIf="notification.type === 'info'" class="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 20 20">
             <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/>
           </svg>
+          <svg *ngIf="notification.type === 'error'" class="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zM11 14a1 1 0 11-2 0 1 1 0 012 0zm-1-6a1 1 0 00-1 1v3a1 1 0 002 0V9a1 1 0 00-1-1z" clip-rule="evenodd"/>
+          </svg>
         </div>
         <div class="flex-1 min-w-0">
-          <p class="text-sm font-medium text-gray-900 dark:text-gray-100">{{ notification.title }}</p>
+          <div class="flex items-start justify-between">
+            <p [class]="getNotificationTextClass(notification)" class="text-sm">{{ notification.title }}</p>
+            <span *ngIf="!notification.isRead" class="w-2 h-2 bg-blue-500 rounded-full flex-shrink-0 mt-1"></span>
+          </div>
           <p class="text-xs text-gray-600 dark:text-gray-400 mt-1">{{ notification.message }}</p>
-          <p class="text-xs text-gray-500 dark:text-gray-500 mt-1">{{ notification.timestamp }}</p>
+          <div class="flex items-center justify-between mt-2">
+            <p class="text-xs text-gray-500 dark:text-gray-500">{{ getRelativeTime(notification.createdAt) }}</p>
+            <span *ngIf="notification.actionLabel" 
+                  class="text-xs text-blue-600 dark:text-blue-400 font-medium">{{ notification.actionLabel }}</span>
+          </div>
         </div>
       </div>
     </div>
   </div>
+</div>
+
+<!-- Empty State -->
+<div *ngIf="!isLoading && notifications.length === 0" class="p-8 text-center">
+  <svg class="w-12 h-12 text-gray-400 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-5 5v-5zM7 7h.01M7 3h5l5 5v11a2 2 0 01-2 2H7a2 2 0 01-2-2V5a2 2 0 012-2z"></path>
+  </svg>
+  <p class="text-sm text-gray-500 dark:text-gray-400">No notifications yet</p>
+  <p class="text-xs text-gray-400 dark:text-gray-500 mt-1">You'll see updates about your applications here</p>
 </div>
 
 <!-- Notifications Footer -->
@@ -56,7 +89,7 @@
     <button (click)="markAllAsRead()" class="text-sm text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 font-medium">
       Mark all as read
     </button>
-    <button class="text-sm text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-300">
+    <button (click)="viewAllNotifications()" class="text-sm text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-300">
       View all notifications
     </button>
   </div>

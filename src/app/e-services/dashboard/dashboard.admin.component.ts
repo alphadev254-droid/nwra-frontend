@@ -109,14 +109,14 @@ export class DashboardAdminComponent implements OnInit {
   }
 
   navigateToSystem() {
-    this.router.navigate(['/system']);
+    this.router.navigate(['/e-services/system/configurations']);
   }
 
   navigateToApplications() {
-    this.router.navigate(['/admin/all-applications']);
+    this.router.navigate(['/e-services/applications']);
   }
 
   navigateToReports() {
-    this.router.navigate(['/reports']);
+    this.router.navigate(['/e-services/reports']);
   }
 }

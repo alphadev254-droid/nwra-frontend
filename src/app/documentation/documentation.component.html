@@ -1,0 +1,528 @@
+<div class="documentation-layout">
+  <!-- Header Navigation -->
+  <mat-toolbar class="documentation-header bg-blue-900 text-white">
+    <button mat-icon-button (click)="goBack()" class="mr-4">
+      <mat-icon>arrow_back</mat-icon>
+    </button>
+    <span class="text-xl font-bold">E-Water Permitting System Documentation</span>
+    <span class="flex-1"></span>
+    <span class="text-sm opacity-75">National Water Resources Authority</span>
+  </mat-toolbar>
+
+  <div class="documentation-container">
+    <!-- Sidebar Navigation -->
+    <mat-sidenav-container class="sidenav-container">
+      <mat-sidenav mode="side" opened class="documentation-nav">
+        <nav>
+          <mat-list>
+            <mat-list-item (click)="scrollToSection('overview')" [class.active]="activeSection === 'overview'">
+              <mat-icon matListItemIcon>home</mat-icon>
+              <span matListItemTitle>Overview</span>
+            </mat-list-item>
+            
+            <mat-list-item (click)="scrollToSection('getting-started')" [class.active]="activeSection === 'getting-started'">
+              <mat-icon matListItemIcon>play_arrow</mat-icon>
+              <span matListItemTitle>Getting Started</span>
+            </mat-list-item>
+            
+            <mat-list-item (click)="scrollToSection('permit-types')" [class.active]="activeSection === 'permit-types'">
+              <mat-icon matListItemIcon>assignment</mat-icon>
+              <span matListItemTitle>Permit Types</span>
+            </mat-list-item>
+            
+            <mat-list-item (click)="scrollToSection('application-process')" [class.active]="activeSection === 'application-process'">
+              <mat-icon matListItemIcon>timeline</mat-icon>
+              <span matListItemTitle>Application Process</span>
+            </mat-list-item>
+            
+            <mat-list-item (click)="scrollToSection('required-documents')" [class.active]="activeSection === 'required-documents'">
+              <mat-icon matListItemIcon>folder</mat-icon>
+              <span matListItemTitle>Required Documents</span>
+            </mat-list-item>
+            
+            <mat-list-item (click)="scrollToSection('fee-structure')" [class.active]="activeSection === 'fee-structure'">
+              <mat-icon matListItemIcon>payment</mat-icon>
+              <span matListItemTitle>Fee Structure</span>
+            </mat-list-item>
+            
+            <mat-list-item (click)="scrollToSection('troubleshooting')" [class.active]="activeSection === 'troubleshooting'">
+              <mat-icon matListItemIcon>build</mat-icon>
+              <span matListItemTitle>Troubleshooting</span>
+            </mat-list-item>
+            
+            <mat-list-item (click)="scrollToSection('faqs')" [class.active]="activeSection === 'faqs'">
+              <mat-icon matListItemIcon>help</mat-icon>
+              <span matListItemTitle>FAQs</span>
+            </mat-list-item>
+            
+            <mat-list-item (click)="scrollToSection('contact')" [class.active]="activeSection === 'contact'">
+              <mat-icon matListItemIcon>contact_phone</mat-icon>
+              <span matListItemTitle>Contact & Support</span>
+            </mat-list-item>
+          </mat-list>
+        </nav>
+      </mat-sidenav>
+
+      <!-- Main Content -->
+      <mat-sidenav-content class="documentation-content">
+        <!-- Overview Section -->
+        <section id="overview" class="doc-section">
+          <div class="hero-section bg-gradient-to-r from-blue-50 to-cyan-50 p-8 rounded-lg mb-8">
+            <h1 class="text-4xl font-bold text-blue-900 mb-4">Welcome to the E-Water Permitting System</h1>
+            <p class="text-lg text-gray-700 mb-6">
+              The official online portal for water permit applications, renewals, and licensing services 
+              in accordance with Malawi's water resource regulations.
+            </p>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <div class="bg-white p-6 rounded-lg shadow-md">
+                <mat-icon class="text-blue-600 text-3xl mb-2">speed</mat-icon>
+                <h3 class="font-bold text-lg mb-2">Fast Processing</h3>
+                <p class="text-gray-600">Streamlined online application process with real-time status tracking.</p>
+              </div>
+              <div class="bg-white p-6 rounded-lg shadow-md">
+                <mat-icon class="text-green-600 text-3xl mb-2">verified</mat-icon>
+                <h3 class="font-bold text-lg mb-2">Secure & Reliable</h3>
+                <p class="text-gray-600">Government-certified platform ensuring data security and compliance.</p>
+              </div>
+              <div class="bg-white p-6 rounded-lg shadow-md">
+                <mat-icon class="text-purple-600 text-3xl mb-2">support</mat-icon>
+                <h3 class="font-bold text-lg mb-2">24/7 Support</h3>
+                <p class="text-gray-600">Comprehensive help documentation and dedicated support team.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Getting Started Section -->
+        <section id="getting-started" class="doc-section">
+          <h2 class="section-title">Getting Started</h2>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <mat-card class="instruction-card">
+              <mat-card-header>
+                <mat-card-title class="flex items-center">
+                  <mat-icon class="mr-2 text-blue-600">person_add</mat-icon>
+                  New Users
+                </mat-card-title>
+              </mat-card-header>
+              <mat-card-content>
+                <ol class="step-list">
+                  <li>Visit the e-services portal</li>
+                  <li>Click "Register" to create an account</li>
+                  <li>Fill in your personal and contact details</li>
+                  <li>Verify your email address</li>
+                  <li>Wait for account approval (1-2 business days)</li>
+                  <li>Login and start your first application</li>
+                </ol>
+                <button mat-raised-button color="primary" class="mt-4">
+                  <mat-icon class="mr-1">launch</mat-icon>
+                  Register Now
+                </button>
+              </mat-card-content>
+            </mat-card>
+
+            <mat-card class="instruction-card">
+              <mat-card-header>
+                <mat-card-title class="flex items-center">
+                  <mat-icon class="mr-2 text-green-600">login</mat-icon>
+                  Existing Users
+                </mat-card-title>
+              </mat-card-header>
+              <mat-card-content>
+                <ol class="step-list">
+                  <li>Go to the e-services portal</li>
+                  <li>Click "Login" and enter your credentials</li>
+                  <li>Access your dashboard</li>
+                  <li>View existing applications and licenses</li>
+                  <li>Submit new applications as needed</li>
+                  <li>Download reports and certificates</li>
+                </ol>
+                <button mat-raised-button color="primary" class="mt-4">
+                  <mat-icon class="mr-1">login</mat-icon>
+                  Login Portal
+                </button>
+              </mat-card-content>
+            </mat-card>
+          </div>
+        </section>
+
+        <!-- Permit Types Section -->
+        <section id="permit-types" class="doc-section">
+          <h2 class="section-title">Water Permit Types</h2>
+          <p class="section-description">
+            The National Water Resources Authority regulates various types of water resource utilization. 
+            Choose the appropriate permit type for your needs:
+          </p>
+          
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <mat-card *ngFor="let permit of permitTypes" class="permit-card">
+              <mat-card-header>
+                <mat-card-title>{{ permit.name }}</mat-card-title>
+                <mat-card-subtitle>{{ permit.description }}</mat-card-subtitle>
+              </mat-card-header>
+              <mat-card-content>
+                <div class="mb-4">
+                  <h4 class="font-semibold mb-2">Required Documents:</h4>
+                  <ul class="document-list">
+                    <li *ngFor="let req of permit.requirements">{{ req }}</li>
+                  </ul>
+                </div>
+                <div class="permit-details">
+                  <div class="detail-item">
+                    <mat-icon>schedule</mat-icon>
+                    <span>Processing: {{ permit.processing }}</span>
+                  </div>
+                  <div class="detail-item">
+                    <mat-icon>payment</mat-icon>
+                    <span>Fee: {{ permit.fee }}</span>
+                  </div>
+                </div>
+              </mat-card-content>
+            </mat-card>
+          </div>
+        </section>
+
+        <!-- Application Process Section -->
+        <section id="application-process" class="doc-section">
+          <h2 class="section-title">Application Process</h2>
+          <p class="section-description">
+            Follow these step-by-step instructions to complete your water permit application:
+          </p>
+          
+          <div class="process-timeline">
+            <div *ngFor="let step of applicationSteps" class="timeline-step">
+              <div class="step-marker">
+                <span class="step-number">{{ step.step }}</span>
+              </div>
+              <div class="step-content">
+                <h3 class="step-title">{{ step.title }}</h3>
+                <p class="step-description">{{ step.description }}</p>
+                <mat-expansion-panel class="step-details">
+                  <mat-expansion-panel-header>
+                    <mat-panel-title>View Details</mat-panel-title>
+                  </mat-expansion-panel-header>
+                  <ul class="detail-list">
+                    <li *ngFor="let detail of step.details">{{ detail }}</li>
+                  </ul>
+                </mat-expansion-panel>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Required Documents Section -->
+        <section id="required-documents" class="doc-section">
+          <h2 class="section-title">Required Documents Checklist</h2>
+          
+          <mat-tab-group class="documents-tabs">
+            <mat-tab label="General Requirements">
+              <div class="tab-content">
+                <h3 class="mb-4">Documents Required for All Applications</h3>
+                <div class="checklist">
+                  <div class="checklist-item">
+                    <mat-icon class="text-green-600">check_circle</mat-icon>
+                    <div>
+                      <strong>Valid Identification</strong>
+                      <p>National ID, passport, or other government-issued identification</p>
+                    </div>
+                  </div>
+                  <div class="checklist-item">
+                    <mat-icon class="text-green-600">check_circle</mat-icon>
+                    <div>
+                      <strong>Proof of Land Ownership/Access</strong>
+                      <p>Title deed, lease agreement, or permission letter from landowner</p>
+                    </div>
+                  </div>
+                  <div class="checklist-item">
+                    <mat-icon class="text-green-600">check_circle</mat-icon>
+                    <div>
+                      <strong>Application Form</strong>
+                      <p>Completed online application form with accurate information</p>
+                    </div>
+                  </div>
+                  <div class="checklist-item">
+                    <mat-icon class="text-green-600">check_circle</mat-icon>
+                    <div>
+                      <strong>Payment Receipt</strong>
+                      <p>Proof of payment for application and license fees</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </mat-tab>
+            
+            <mat-tab label="Technical Documents">
+              <div class="tab-content">
+                <h3 class="mb-4">Technical Requirements (Project-Specific)</h3>
+                <div class="checklist">
+                  <div class="checklist-item">
+                    <mat-icon class="text-blue-600">engineering</mat-icon>
+                    <div>
+                      <strong>Site Plan/Layout</strong>
+                      <p>Detailed drawings showing water source, infrastructure, and boundaries</p>
+                    </div>
+                  </div>
+                  <div class="checklist-item">
+                    <mat-icon class="text-blue-600">water_drop</mat-icon>
+                    <div>
+                      <strong>Water Demand Calculations</strong>
+                      <p>Estimated daily, monthly, and annual water requirements</p>
+                    </div>
+                  </div>
+                  <div class="checklist-item">
+                    <mat-icon class="text-blue-600">science</mat-icon>
+                    <div>
+                      <strong>Water Quality Analysis</strong>
+                      <p>Laboratory test results for groundwater sources</p>
+                    </div>
+                  </div>
+                  <div class="checklist-item">
+                    <mat-icon class="text-blue-600">map</mat-icon>
+                    <div>
+                      <strong>GPS Coordinates</strong>
+                      <p>Precise location coordinates of water source and facilities</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </mat-tab>
+            
+            <mat-tab label="Environmental">
+              <div class="tab-content">
+                <h3 class="mb-4">Environmental Assessment Requirements</h3>
+                <div class="checklist">
+                  <div class="checklist-item">
+                    <mat-icon class="text-orange-600">eco</mat-icon>
+                    <div>
+                      <strong>Environmental Impact Assessment (EIA)</strong>
+                      <p>Required for large-scale projects or sensitive areas</p>
+                    </div>
+                  </div>
+                  <div class="checklist-item">
+                    <mat-icon class="text-orange-600">nature</mat-icon>
+                    <div>
+                      <strong>Environmental Compliance Certificate</strong>
+                      <p>From the Ministry of Natural Resources and Environmental Affairs</p>
+                    </div>
+                  </div>
+                  <div class="checklist-item">
+                    <mat-icon class="text-orange-600">monitoring</mat-icon>
+                    <div>
+                      <strong>Monitoring Plan</strong>
+                      <p>Environmental monitoring and mitigation measures</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </mat-tab>
+          </mat-tab-group>
+        </section>
+
+        <!-- Fee Structure Section -->
+        <section id="fee-structure" class="doc-section">
+          <h2 class="section-title">Fee Structure</h2>
+          <div class="fee-info bg-blue-50 p-6 rounded-lg mb-6">
+            <mat-icon class="text-blue-600 text-2xl mb-2">info</mat-icon>
+            <p class="text-gray-700">
+              <strong>Important:</strong> All fees are as prescribed in the 23rd Schedule of the Water Resources Regulations (2018). 
+              Fees are non-refundable once paid. Current rates are subject to change by government notice.
+            </p>
+          </div>
+          
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <mat-card>
+              <mat-card-header>
+                <mat-card-title>Application Fees</mat-card-title>
+              </mat-card-header>
+              <mat-card-content>
+                <div class="fee-table">
+                  <div class="fee-row">
+                    <span>Surface Water License</span>
+                    <span>MWK 50,000</span>
+                  </div>
+                  <div class="fee-row">
+                    <span>Groundwater License</span>
+                    <span>MWK 30,000</span>
+                  </div>
+                  <div class="fee-row">
+                    <span>Effluent Discharge Permit</span>
+                    <span>MWK 75,000</span>
+                  </div>
+                  <div class="fee-row">
+                    <span>Borehole Drilling Permit</span>
+                    <span>MWK 25,000</span>
+                  </div>
+                </div>
+              </mat-card-content>
+            </mat-card>
+            
+            <mat-card>
+              <mat-card-header>
+                <mat-card-title>Annual License Fees</mat-card-title>
+              </mat-card-header>
+              <mat-card-content>
+                <div class="fee-table">
+                  <div class="fee-row">
+                    <span>Domestic Use (≤20m³/day)</span>
+                    <span>MWK 15,000</span>
+                  </div>
+                  <div class="fee-row">
+                    <span>Commercial Use</span>
+                    <span>Variable*</span>
+                  </div>
+                  <div class="fee-row">
+                    <span>Industrial Use</span>
+                    <span>Variable*</span>
+                  </div>
+                  <div class="fee-row">
+                    <span>Agricultural Use</span>
+                    <span>Variable*</span>
+                  </div>
+                </div>
+                <p class="text-sm text-gray-600 mt-4">
+                  *Based on volume abstracted and use category
+                </p>
+              </mat-card-content>
+            </mat-card>
+          </div>
+          
+          <mat-card class="mt-6">
+            <mat-card-header>
+              <mat-card-title>Payment Methods</mat-card-title>
+            </mat-card-header>
+            <mat-card-content>
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="payment-method">
+                  <mat-icon class="text-green-600">phone_android</mat-icon>
+                  <h4>Mobile Money</h4>
+                  <p>Airtel Money, TNM Mpamba</p>
+                </div>
+                <div class="payment-method">
+                  <mat-icon class="text-blue-600">account_balance</mat-icon>
+                  <h4>Bank Transfer</h4>
+                  <p>Direct bank deposit or transfer</p>
+                </div>
+                <div class="payment-method">
+                  <mat-icon class="text-purple-600">store</mat-icon>
+                  <h4>Office Payment</h4>
+                  <p>Cash payment at NRWA offices</p>
+                </div>
+              </div>
+            </mat-card-content>
+          </mat-card>
+        </section>
+
+        <!-- Troubleshooting Section -->
+        <section id="troubleshooting" class="doc-section">
+          <h2 class="section-title">Troubleshooting Common Issues</h2>
+          <div class="troubleshooting-list">
+            <mat-expansion-panel *ngFor="let item of troubleshooting" class="trouble-panel">
+              <mat-expansion-panel-header>
+                <mat-panel-title class="flex items-center">
+                  <mat-icon class="mr-2 text-orange-600">error</mat-icon>
+                  {{ item.issue }}
+                </mat-panel-title>
+              </mat-expansion-panel-header>
+              <div class="solutions">
+                <h4 class="mb-3">Possible Solutions:</h4>
+                <ul class="solution-list">
+                  <li *ngFor="let solution of item.solutions">{{ solution }}</li>
+                </ul>
+              </div>
+            </mat-expansion-panel>
+          </div>
+        </section>
+
+        <!-- FAQs Section -->
+        <section id="faqs" class="doc-section">
+          <h2 class="section-title">Frequently Asked Questions</h2>
+          <mat-expansion-panel *ngFor="let faq of faqs" class="faq-panel">
+            <mat-expansion-panel-header>
+              <mat-panel-title>{{ faq.question }}</mat-panel-title>
+            </mat-expansion-panel-header>
+            <p>{{ faq.answer }}</p>
+          </mat-expansion-panel>
+        </section>
+
+        <!-- Contact Section -->
+        <section id="contact" class="doc-section">
+          <h2 class="section-title">Contact & Support</h2>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <mat-card>
+              <mat-card-header>
+                <mat-card-title class="flex items-center">
+                  <mat-icon class="mr-2">contact_phone</mat-icon>
+                  Contact Information
+                </mat-card-title>
+              </mat-card-header>
+              <mat-card-content>
+                <div class="contact-info">
+                  <div class="contact-item">
+                    <mat-icon>location_on</mat-icon>
+                    <div>
+                      <strong>Physical Address</strong>
+                      <p>{{ contactInfo.physical }}</p>
+                    </div>
+                  </div>
+                  <div class="contact-item">
+                    <mat-icon>phone</mat-icon>
+                    <div>
+                      <strong>Phone Numbers</strong>
+                      <p *ngFor="let phone of contactInfo.phones">{{ phone }}</p>
+                    </div>
+                  </div>
+                  <div class="contact-item">
+                    <mat-icon>email</mat-icon>
+                    <div>
+                      <strong>Email</strong>
+                      <p>{{ contactInfo.email }}</p>
+                    </div>
+                  </div>
+                  <div class="contact-item">
+                    <mat-icon>web</mat-icon>
+                    <div>
+                      <strong>Website</strong>
+                      <p>{{ contactInfo.website }}</p>
+                    </div>
+                  </div>
+                </div>
+              </mat-card-content>
+            </mat-card>
+            
+            <mat-card>
+              <mat-card-header>
+                <mat-card-title class="flex items-center">
+                  <mat-icon class="mr-2">schedule</mat-icon>
+                  Office Hours
+                </mat-card-title>
+              </mat-card-header>
+              <mat-card-content>
+                <div class="hours-info">
+                  <div class="hours-item">
+                    <strong>Monday - Friday:</strong>
+                    <span>{{ contactInfo.hours.weekdays }}</span>
+                  </div>
+                  <div class="hours-item">
+                    <strong>Saturday:</strong>
+                    <span>{{ contactInfo.hours.saturday }}</span>
+                  </div>
+                  <div class="hours-item">
+                    <strong>Sunday:</strong>
+                    <span>{{ contactInfo.hours.sunday }}</span>
+                  </div>
+                  <div class="hours-item">
+                    <strong>Public Holidays:</strong>
+                    <span>{{ contactInfo.hours.holidays }}</span>
+                  </div>
+                </div>
+                <div class="online-notice mt-4 p-4 bg-blue-50 rounded">
+                  <mat-icon class="text-blue-600">info</mat-icon>
+                  <span class="ml-2">Online system accessible 24/7</span>
+                </div>
+              </mat-card-content>
+            </mat-card>
+          </div>
+        </section>
+      </mat-sidenav-content>
+    </mat-sidenav-container>
+  </div>
+</div>

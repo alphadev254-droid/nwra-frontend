@@ -94,35 +94,77 @@
           </div>
           
           <div class="space-y-3">
-            <a href="#" class="block p-3 border border-gray-200 rounded-lg hover:border-gray-300 hover:bg-gray-50 transition-colors">
+            <div 
+              (click)="navigateToDocumentation('getting-started')" 
+              class="block p-3 border border-gray-200 rounded-lg hover:border-blue-300 hover:bg-blue-50 transition-colors cursor-pointer">
+              <div class="flex items-center justify-between">
+                <div>
+                  <h4 class="font-medium text-gray-900">Getting Started Guide</h4>
+                  <p class="text-sm text-gray-600">New user registration and first steps</p>
+                </div>
+                <mat-icon class="text-blue-400">arrow_forward_ios</mat-icon>
+              </div>
+            </div>
+
+            <div 
+              (click)="navigateToDocumentation('permit-types')" 
+              class="block p-3 border border-gray-200 rounded-lg hover:border-cyan-300 hover:bg-cyan-50 transition-colors cursor-pointer">
+              <div class="flex items-center justify-between">
+                <div>
+                  <h4 class="font-medium text-gray-900">Water Permit Types</h4>
+                  <p class="text-sm text-gray-600">Different types of permits available</p>
+                </div>
+                <mat-icon class="text-cyan-400">arrow_forward_ios</mat-icon>
+              </div>
+            </div>
+            
+            <div 
+              (click)="navigateToDocumentation('application-process')" 
+              class="block p-3 border border-gray-200 rounded-lg hover:border-green-300 hover:bg-green-50 transition-colors cursor-pointer">
               <div class="flex items-center justify-between">
                 <div>
                   <h4 class="font-medium text-gray-900">Application Process Guide</h4>
                   <p class="text-sm text-gray-600">Step-by-step application instructions</p>
                 </div>
-                <mat-icon class="text-gray-400">arrow_forward_ios</mat-icon>
+                <mat-icon class="text-green-400">arrow_forward_ios</mat-icon>
               </div>
-            </a>
+            </div>
             
-            <a href="#" class="block p-3 border border-gray-200 rounded-lg hover:border-gray-300 hover:bg-gray-50 transition-colors">
+            <div 
+              (click)="navigateToDocumentation('required-documents')" 
+              class="block p-3 border border-gray-200 rounded-lg hover:border-orange-300 hover:bg-orange-50 transition-colors cursor-pointer">
               <div class="flex items-center justify-between">
                 <div>
                   <h4 class="font-medium text-gray-900">Required Documents</h4>
                   <p class="text-sm text-gray-600">Complete checklist of needed documents</p>
                 </div>
-                <mat-icon class="text-gray-400">arrow_forward_ios</mat-icon>
+                <mat-icon class="text-orange-400">arrow_forward_ios</mat-icon>
               </div>
-            </a>
+            </div>
             
-            <a href="#" class="block p-3 border border-gray-200 rounded-lg hover:border-gray-300 hover:bg-gray-50 transition-colors">
+            <div 
+              (click)="navigateToDocumentation('fee-structure')" 
+              class="block p-3 border border-gray-200 rounded-lg hover:border-purple-300 hover:bg-purple-50 transition-colors cursor-pointer">
               <div class="flex items-center justify-between">
                 <div>
                   <h4 class="font-medium text-gray-900">Fee Structure</h4>
                   <p class="text-sm text-gray-600">Current licensing and application fees</p>
                 </div>
-                <mat-icon class="text-gray-400">arrow_forward_ios</mat-icon>
+                <mat-icon class="text-purple-400">arrow_forward_ios</mat-icon>
               </div>
-            </a>
+            </div>
+
+            <div 
+              (click)="navigateToDocumentation('troubleshooting')" 
+              class="block p-3 border border-gray-200 rounded-lg hover:border-red-300 hover:bg-red-50 transition-colors cursor-pointer">
+              <div class="flex items-center justify-between">
+                <div>
+                  <h4 class="font-medium text-gray-900">Troubleshooting</h4>
+                  <p class="text-sm text-gray-600">Common issues and solutions</p>
+                </div>
+                <mat-icon class="text-red-400">arrow_forward_ios</mat-icon>
+              </div>
+            </div>
           </div>
         </div>
       </div>

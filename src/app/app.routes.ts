@@ -68,6 +68,12 @@ export const routes: Routes = [
     ]
   },
 
+  // Documentation Routes (Standalone with its own layout)
+  {
+    path: 'documentation',
+    loadComponent: () => import('./documentation/documentation.component').then(m => m.DocumentationComponent)
+  },
+
   // Authentication Routes
   {
     path: 'auth',

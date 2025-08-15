@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
 import { MatExpansionModule } from '@angular/material/expansion';
+import { Router } from '@angular/router';
 import { COMMON_MODULES } from '../../custom-material/custom-material.module';
 
 @Component({
@@ -13,6 +14,14 @@ import { COMMON_MODULES } from '../../custom-material/custom-material.module';
   styleUrl: './help.component.scss'
 })
 export class HelpComponent {
+
+  constructor(private router: Router) {}
+
+  // Navigate to documentation sections
+  navigateToDocumentation(section: string) {
+    this.router.navigate(['/documentation'], { fragment: section });
+  }
+
   faqs = [
     {
       question: 'How do I apply for a water license?',

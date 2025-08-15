@@ -116,32 +116,33 @@ export class HeaderComponent implements OnInit {
 
   viewProfile(): void {
     this.closeMenu();
-    this.router.navigate(['/profile']);
+    this.router.navigate(['/e-services/account/profile']);
   }
 
   openSupport(): void {
     this.closeMenu();
-    this.router.navigate(['/support']);
+    this.router.navigate(['/help']);
   }
 
   openAccountSettings(): void {
     this.closeMenu();
-    this.router.navigate(['/settings/account']);
+    this.router.navigate(['/e-services/account/profile']);
   }
 
   openPrivacyCenter(): void {
     this.closeMenu();
-    this.router.navigate(['/settings/privacy']);
+    this.router.navigate(['/privacy']);
   }
 
   openFeedback(): void {
     this.closeMenu();
-    this.router.navigate(['/feedback']);
+    this.router.navigate(['/contact-us']);
   }
 
   openHistory(): void {
     this.closeMenu();
-    this.router.navigate(['/history']);
+    // Navigate to my applications page to show user's activity history
+    this.router.navigate(['/e-services/my-applications']);
   }
 
   private closeMenu(): void {

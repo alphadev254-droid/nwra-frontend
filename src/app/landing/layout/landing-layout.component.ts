@@ -1,8 +1,9 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterModule, RouterOutlet } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { COMMON_MODULES } from '../../custom-material/custom-material.module';
+import { AuthService } from '../../shared/services/auth.service';
 
 @Component({
   selector: 'app-landing-layout',
@@ -17,10 +18,24 @@ import { COMMON_MODULES } from '../../custom-material/custom-material.module';
   templateUrl: './landing-layout.component.html',
   styleUrl: './landing-layout.component.scss'
 })
-export class LandingLayoutComponent {
+export class LandingLayoutComponent implements OnInit {
   mobileMenuOpen = false;
+  isLoggedIn = false;
+  userName = '';
 
-  constructor(private router: Router) {}
+  constructor(private router: Router, private authService: AuthService) {}
+
+  ngOnInit() {
+    this.checkAuthStatus();
+  }
+
+  private checkAuthStatus() {
+    this.isLoggedIn = this.authService.isLogged();
+    if (this.isLoggedIn) {
+      const currentUser = this.authService.getCurrentUser();
+      this.userName = currentUser?.firstName || currentUser?.username || 'User';
+    }
+  }
 
   navigateToLogin(): void {
     this.router.navigate(['/auth/login']);
@@ -28,6 +43,15 @@ export class LandingLayoutComponent {
   }
 
   navigateToPortal(): void {
+    if (this.isLoggedIn) {
+      this.router.navigate(['/e-services']);
+    } else {
+      this.router.navigate(['/auth/signup']);
+    }
+    this.mobileMenuOpen = false;
+  }
+
+  navigateToDashboard(): void {
     this.router.navigate(['/e-services']);
     this.mobileMenuOpen = false;
   }

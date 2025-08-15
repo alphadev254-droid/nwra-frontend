@@ -113,13 +113,13 @@
                 <div class="py-4 space-y-2">
                   <button
                     class="w-full flex items-center px-3 py-2.5 text-sm text-gray-700 dark:text-gray-300 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded-sm transition-colors"
-                    (click)="viewProfile()">
+                    (click)="viewProfile(); $event.stopPropagation()">
                     <mat-icon class="mr-3 text-blue-700 dark:text-blue-400">person</mat-icon>
                     <span>View Profile</span>
                   </button>
                   <button
                     class="w-full flex items-center px-3 py-2.5 text-sm text-gray-700 dark:text-gray-300 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded-sm transition-colors"
-                    (click)="openHistory()">
+                    (click)="openHistory(); $event.stopPropagation()">
                     <mat-icon class="mr-3 text-blue-600 dark:text-blue-400">history</mat-icon>
                     <span>Activity History</span>
                   </button>
@@ -139,25 +139,25 @@
                 <div class="py-4 space-y-2">
                   <button
                     class="w-full flex items-center px-3 py-2.5 text-sm text-gray-700 dark:text-gray-300 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded-sm transition-colors"
-                    (click)="openAccountSettings()">
+                    (click)="openAccountSettings(); $event.stopPropagation()">
                     <mat-icon class="mr-3 text-blue-700 dark:text-blue-400">settings</mat-icon>
                     <span>Account Settings</span>
                   </button>
                   <button
                     class="w-full flex items-center px-3 py-2.5 text-sm text-gray-700 dark:text-gray-300 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded-sm transition-colors"
-                    (click)="openPrivacyCenter()">
+                    (click)="openPrivacyCenter(); $event.stopPropagation()">
                     <mat-icon class="mr-3 text-blue-600 dark:text-blue-400">privacy_tip</mat-icon>
                     <span>Privacy Center</span>
                   </button>
                   <button
                     class="w-full flex items-center px-3 py-2.5 text-sm text-gray-700 dark:text-gray-300 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded-sm transition-colors"
-                    (click)="openSupport()">
+                    (click)="openSupport(); $event.stopPropagation()">
                     <mat-icon class="mr-3 text-blue-600 dark:text-blue-400">help_outline</mat-icon>
                     <span>Help & Support</span>
                   </button>
                   <button
                     class="w-full flex items-center px-3 py-2.5 text-sm text-gray-700 dark:text-gray-300 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded-sm transition-colors"
-                    (click)="openFeedback()">
+                    (click)="openFeedback(); $event.stopPropagation()">
                     <mat-icon class="mr-3 text-blue-600 dark:text-blue-400">feedback</mat-icon>
                     <span>Send Feedback</span>
                   </button>
@@ -168,7 +168,7 @@
               <button
                 mat-button
                 class="w-full flex !items-center !justify-center !px-3 !py-2.5 !text-sm !font-medium !text-red-600 dark:!text-red-400 hover:!bg-red-50 dark:!hover:bg-red-900/20 !rounded-sm !transition-colors"
-                (click)="logout()">
+                (click)="logout(); $event.stopPropagation()">
                 <mat-icon class="mr-2">logout</mat-icon>
                 <span>Sign Out</span>
               </button>

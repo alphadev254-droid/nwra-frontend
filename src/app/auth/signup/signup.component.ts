@@ -15,10 +15,7 @@ import {COMMON_MODULES} from '../../custom-material/custom-material.module';
   selector: 'app-signup',
   standalone: true,
   imports: [
-    ...COMMON_MODULES,
-    ErrorComponent,
     FormsModule,
-    RouterLink,
     SurveyModule
   ],
   templateUrl: './signup.component.html',

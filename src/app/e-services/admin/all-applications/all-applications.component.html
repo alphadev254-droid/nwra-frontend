@@ -137,23 +137,44 @@
     </div>
 
     <!-- Bulk Actions -->
-    <div *ngIf="selection.selected.length > 0" class="bulk-actions-bar">
-        <div class="bulk-actions-info">
-            <mat-icon>info</mat-icon>
-            <span>{{ selection.selected.length }} application(s) selected</span>
-        </div>
-        <div class="bulk-actions-buttons">
-            <button mat-stroked-button (click)="bulkEmailApplicants()" class="bulk-action-btn">
-                <mat-icon>email</mat-icon>
-                Send Email
+<!--    <div  class="bulk-actions-bar">-->
+<!--        <div class="bulk-actions-info">-->
+<!--            <mat-icon>info</mat-icon>-->
+<!--            <span>{{ selection.selected.length }} application(s) selected</span>-->
+<!--        </div>-->
+<!--        <div class="bulk-actions-buttons">-->
+<!--            <button mat-stroked-button (click)="bulkEmailApplicants()" class="bulk-action-btn">-->
+<!--                <mat-icon>email</mat-icon>-->
+<!--                Send Email-->
+<!--            </button>-->
+<!--            <button mat-stroked-button (click)="exportSelected()" class="bulk-action-btn">-->
+<!--                <mat-icon>download</mat-icon>-->
+<!--                Export-->
+<!--            </button>-->
+<!--            <button mat-button (click)="selection.clear()" class="clear-selection-btn">-->
+<!--                <mat-icon>clear</mat-icon>-->
+<!--                Clear Selection-->
+<!--            </button>-->
+<!--        </div>-->
+<!--    </div>-->
+
+    <!-- Export Section -->
+    <div *ngIf="!loading && filteredApplications.length > 0" class="export-section" style="padding: 16px 0; border-bottom: 1px solid #e0e0e0;">
+        <div class="export-buttons" style="display: flex; gap: 12px; align-items: center;">
+            <span style="font-weight: 500; color: #333; margin-right: 8px;">Export Data:</span>
+            <button mat-raised-button
+                    color="primary"
+                    (click)="exportToCsv()"
+                    class="export-btn">
+                <mat-icon>table_view</mat-icon>
+                Export to CSV ({{ filteredApplications.length }} records)
             </button>
-            <button mat-stroked-button (click)="exportSelected()" class="bulk-action-btn">
-                <mat-icon>download</mat-icon>
-                Export
-            </button>
-            <button mat-button (click)="selection.clear()" class="clear-selection-btn">
-                <mat-icon>clear</mat-icon>
-                Clear Selection
+            <button mat-raised-button
+                    color="accent"
+                    (click)="exportToPdf()"
+                    class="export-btn">
+                <mat-icon>picture_as_pdf</mat-icon>
+                Export to PDF ({{ filteredApplications.length }} records)
             </button>
         </div>
     </div>
@@ -205,7 +226,7 @@
             <ng-container matColumnDef="status">
                 <th mat-header-cell *matHeaderCellDef class="status-column">Status</th>
                 <td mat-cell *matCellDef="let app" class="status-column">
-                    <div class="status-chip" 
+                    <div class="status-chip"
                          [style.background-color]="getStatusColor(app.status)"
                          (click)="showStatusDetails(app)">
                         <mat-icon class="status-icon">info</mat-icon>
@@ -259,8 +280,8 @@
             <ng-container matColumnDef="actions">
                 <th mat-header-cell *matHeaderCellDef class="actions-column">Actions</th>
                 <td mat-cell *matCellDef="let app" class="actions-column">
-                    <button mat-icon-button [matMenuTriggerFor]="actionsMenu" 
-                            [matMenuTriggerData]="{app: app}" 
+                    <button mat-icon-button [matMenuTriggerFor]="actionsMenu"
+                            [matMenuTriggerData]="{app: app}"
                             (click)="setSelectedApp(app)">
                         <mat-icon>more_vert</mat-icon>
                     </button>
@@ -270,6 +291,55 @@
             <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
             <tr mat-row *matRowDef="let app; columns: displayedColumns;"></tr>
         </table>
+    </div>
+
+    <!-- Pagination Controls -->
+    <div *ngIf="!loading && totalElements > 0" class="pagination-section">
+        <div class="pagination-info">
+            <span>{{ getPaginationInfo() }}</span>
+        </div>
+
+        <div class="pagination-controls">
+            <!-- Page Size Selector -->
+            <div class="page-size-selector">
+                <mat-form-field appearance="outline">
+                    <mat-label>Items per page</mat-label>
+                    <mat-select [(ngModel)]="pageSize" (selectionChange)="changePageSize(pageSize)">
+                        <mat-option *ngFor="let size of pageSizeOptions" [value]="size">
+                            {{ size }}
+                        </mat-option>
+                    </mat-select>
+                </mat-form-field>
+            </div>
+
+            <!-- Navigation Buttons -->
+            <div class="pagination-nav">
+                <button mat-icon-button
+                        [disabled]="!hasPreviousPage || loading"
+                        (click)="previousPage()"
+                        matTooltip="Previous page">
+                    <mat-icon>chevron_left</mat-icon>
+                </button>
+
+                <!-- Page Numbers -->
+                <div class="page-numbers">
+                    <button *ngFor="let page of getPageNumbers()"
+                            mat-button
+                            [class.current-page]="page === currentPage"
+                            [disabled]="loading"
+                            (click)="changePage(page)">
+                        {{ page + 1 }}
+                    </button>
+                </div>
+
+                <button mat-icon-button
+                        [disabled]="!hasNextPage || loading"
+                        (click)="nextPage()"
+                        matTooltip="Next page">
+                    <mat-icon>chevron_right</mat-icon>
+                </button>
+            </div>
+        </div>
     </div>
 
     <!-- Empty State -->

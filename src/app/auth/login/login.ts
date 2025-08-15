@@ -12,7 +12,7 @@ import { COMMON_MODULES } from '../../custom-material/custom-material.module';
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [COMMON_MODULES, FormsModule, RouterLink],
+  imports: [COMMON_MODULES, FormsModule],
   templateUrl: './login.html',
   styleUrl: './login.scss'
 })

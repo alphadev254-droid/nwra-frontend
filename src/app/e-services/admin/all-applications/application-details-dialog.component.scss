@@ -11,6 +11,16 @@
 // Tab-based layout styles (matching my-applications component)
 ::ng-deep .mat-mdc-tab-body-wrapper {
   padding: 16px 0;
+  min-height: 300px;
+  max-height: calc(90vh - 200px);
+  overflow: hidden;
+}
+
+// Ensure only individual tab content is scrollable
+::ng-deep .mat-mdc-tab-body-content {
+  overflow-y: auto !important;
+  max-height: calc(90vh - 250px);
+  padding-right: 8px;
 }
 
 .empty-state {
@@ -225,7 +235,7 @@ h4 mat-icon {
 .main-content {
   flex: 1;
   padding: 20px;
-  overflow-y: auto;
+  overflow: hidden;
   transition: all 0.3s ease;
 }
 

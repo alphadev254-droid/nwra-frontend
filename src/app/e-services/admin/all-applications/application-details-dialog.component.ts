@@ -79,6 +79,7 @@ export class ApplicationDetailsDialogComponent implements OnInit {
     maxFileSize: number = 5 * 1024 * 1024; // 5MB in bytes
     allowedFileTypes: string[] = ['application/pdf', 'application/msword',
         'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'text/plain'];
+  loadingFormSpecificData: boolean;
 
 
     constructor(
@@ -94,6 +95,15 @@ export class ApplicationDetailsDialogComponent implements OnInit {
         this.selectedApplication = data.selectedApplication;
         this.currentApplicationIndex = data.currentApplicationIndex;
         this.filteredApplications = data.filteredApplications;
+
+        // Parse JSON fields immediately with the initial data
+        console.log('🚀 Constructor: Parsing JSON fields immediately with initial data');
+        this.parseJsonFields();
+
+        // Force change detection to update the UI immediately
+        setTimeout(() => {
+            this.cdr.detectChanges();
+        }, 0);
     }
 
     async ngOnInit() {
@@ -156,11 +166,19 @@ export class ApplicationDetailsDialogComponent implements OnInit {
 
     parseJsonFields() {
         try {
+            console.log('🔍 parseJsonFields called with selectedApplication:', this.selectedApplication);
+            console.log('📍 Raw locationInfo from selectedApplication:', this.selectedApplication?.locationInfo);
+            console.log('👤 Raw clientInfo from selectedApplication:', this.selectedApplication?.clientInfo);
+
             // Parse clientInfo JSON
             if (this.selectedApplication?.clientInfo) {
                 this.clientInfo = typeof this.selectedApplication.clientInfo === 'string'
                     ? JSON.parse(this.selectedApplication.clientInfo)
                     : this.selectedApplication.clientInfo;
+                console.log('✅ Parsed clientInfo:', this.clientInfo);
+            } else {
+                console.log('❌ No clientInfo found in selectedApplication');
+                this.clientInfo = null;
             }
 
             // Parse locationInfo JSON
@@ -168,6 +186,10 @@ export class ApplicationDetailsDialogComponent implements OnInit {
                 this.locationInfo = typeof this.selectedApplication.locationInfo === 'string'
                     ? JSON.parse(this.selectedApplication.locationInfo)
                     : this.selectedApplication.locationInfo;
+                console.log('✅ Parsed locationInfo:', this.locationInfo);
+            } else {
+                console.log('❌ No locationInfo found in selectedApplication');
+                this.locationInfo = null;
             }
 
             // Parse applicationMetadata JSON
@@ -1018,6 +1040,18 @@ export class ApplicationDetailsDialogComponent implements OnInit {
             default:
                 return 'System';
         }
+    }
+
+    getStepDisplayName(step?: any): string {
+        const currentStep = step || this.step;
+        if (!currentStep) return 'Not Started';
+
+        // If step sequence is 5, show "Payment Approval" instead of "Board Approval"
+        if (currentStep.sequenceNumber === 5) {
+            return 'Payment Approval';
+        }
+
+        return currentStep.name;
     }
 
     // Document Status Methods

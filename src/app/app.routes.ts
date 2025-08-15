@@ -32,12 +32,12 @@ export const routes: Routes = [
       },
       {
         path: 'licenses',
-        loadComponent: () => import('./e-services/licenses/licenses').then(m => m.Licenses),
+        loadComponent: () => import('./e-services/licenses/my-licenses.component').then(m => m.MyLicensesComponent),
         canActivate: [AuthGuard]
       },
       {
         path: 'applications',
-        loadComponent: () => import('./e-services/applications/all-applications.component').then(m => m.AllApplicationsComponent),
+        loadComponent: () => import('./e-services/admin/all-applications/all-applications.component').then(m => m.AllApplicationsComponent),
         data: {
           title: 'Applications',
           breadcrumb: [
@@ -59,12 +59,6 @@ export const routes: Routes = [
         canActivate: [AuthGuard, CanAccessGuard]
       },
       { path: 'reports', loadChildren: () => import('./e-services/reports/reports.routes').then(m => m.REPORTS_ROUTES), canActivate: [AuthGuard] },
-
-      {
-        path: 'applications',
-        loadComponent: () => import('./e-services/applications/applications').then(m => m.Applications),
-        canActivate: [AuthGuard]
-      },
       { path: 'system',
         loadChildren: () => import('./e-services/system/system-routes').then(m => m.SYSTEM_ROUTES)
         , canActivate: [AuthGuard, CanAccessGuard]

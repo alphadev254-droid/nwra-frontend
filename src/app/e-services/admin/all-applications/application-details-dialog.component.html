@@ -73,16 +73,16 @@
                         <div *ngIf="selectedApplication.metadata.applicationType.toLowerCase()!=='variation' && selectedApplication.metadata.applicationType.toLowerCase()!=='transfer'"
                              class="detail-section">
                             <h4>Payment Information</h4>
-                            <div class="grid sm:grid-cols-2 gap-2">
+                            <div class="grid sm:grid-cols-2 gap-2" *ngIf="selectedApplication.payments && selectedApplication.payments.length > 0; else noPayments">
                                 <div *ngFor="let payment of selectedApplication.payments"
                                      class="block p-2 bg-white border border-gray-200 rounded-lg shadow-sm hover:bg-gray-100 dark:bg-gray-800 dark:border-gray-700 dark:hover:bg-gray-700">
 
-                                    <h6>{{ payment.coreFeesType.name }}</h6>
+                                    <h6>{{ payment.coreFeesType?.name || 'Payment' }}</h6>
 
                                     <div class="detail-row">
                                         <span class="label">Amount:</span>
                                         <span class="value">
-              MWK {{ payment.amountPaid }}
+              MWK {{ payment.amountPaid || 'N/A' }}
             </span>
                                     </div>
 
@@ -91,13 +91,17 @@
                                         <span class="value">
               <span class="payment-badge"
                     [style.color]="getPaymentStatusColor(payment.paymentStatus)">
-                {{ payment.paymentStatus }}
+                {{ payment.paymentStatus || 'Unknown' }}
               </span>
             </span>
                                     </div>
                                 </div>
                             </div>
-
+                            <ng-template #noPayments>
+                                <div class="empty-state">
+                                    <p>No payment information available</p>
+                                </div>
+                            </ng-template>
                         </div>
                     </div>
                 </mat-tab>
@@ -133,7 +137,17 @@
                 </mat-tab>
 
                 <mat-tab [label]="getFormSpecificTabLabel()">
-                    <div class="details-grid" *ngIf="hasFormSpecificData()">
+                    <!-- Loading State for Form Specific Data -->
+                    <div class="loading-state" *ngIf="loadingFormSpecificData" style="display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 40px; text-align: center;">
+                        <div style="margin-bottom: 16px;">
+                            <mat-icon style="font-size: 48px; width: 48px; height: 48px; color: #1976d2; animation: spin 1s linear infinite;">autorenew</mat-icon>
+                        </div>
+                        <h4 style="margin: 0 0 8px 0; color: #666;">Loading {{ getFormSpecificTabLabel() }}...</h4>
+                        <p style="margin: 0; color: #999; font-size: 14px;">Fetching form-specific data from the database</p>
+                    </div>
+
+                    <!-- Form Specific Data Content -->
+                    <div class="details-grid" *ngIf="!loadingFormSpecificData && hasFormSpecificData()">
                         <div class="detail-section">
                             <h4>{{ getFormSpecificTabLabel() }}</h4>
                             <div class="detail-row" *ngFor="let item of getFormSpecificDataEntries()">
@@ -152,7 +166,7 @@
                                           <div *ngIf="isString(thumb)" class="text-value">
                                               <span>{{thumb}}</span>
                                           </div>
-                                          
+
                                           <!-- Display clickable image thumbnail for image files -->
                                           <div *ngIf="!isString(thumb) && isImageFileBased(thumb)" class="image-thumbnail-container">
                                               <img
@@ -165,7 +179,7 @@
                                                   <mat-icon>zoom_in</mat-icon>
                                               </div>
                                           </div>
-                                          
+
                                           <!-- Display filename for non-image files -->
                                           <div *ngIf="!isString(thumb) && !isImageFileBased(thumb) && thumb.content" class="file-name-container" (click)="downloadOrViewFile(thumb.content, item.key)">
                                               <mat-icon class="file-icon">description</mat-icon>
@@ -187,7 +201,9 @@
                             </div>
                         </div>
                     </div>
-                    <div class="empty-state" *ngIf="!hasFormSpecificData()">
+
+                    <!-- Empty State -->
+                    <div class="empty-state" *ngIf="!loadingFormSpecificData && !hasFormSpecificData()">
                         <p>No form-specific information available</p>
                     </div>
                 </mat-tab>
@@ -206,7 +222,7 @@
                             </div>
                             <div class="detail-row">
                                 <span class="label">Step Name:</span>
-                                <span class="value">{{ step?.name || 'Not Started' }}</span>
+                                <span class="value">{{ getStepDisplayName() }}</span>
                             </div>
                             <div class="detail-row" *ngIf="step?.description">
                                 <span class="label">Description:</span>
@@ -277,20 +293,6 @@
                             </div>
                         </div>
 
-                        <!-- Application Documents -->
-                        <div class="info-section full-width"
-                             *ngIf="applicationDocuments && applicationDocuments.length > 0">
-                            <h4>📎 Application Documents</h4>
-                            <div class="required-documents">
-                                <div *ngFor="let doc of applicationDocuments" class="document-requirement">
-                                    <span class="doc-icon">📄</span>
-                                    <span class="doc-name">{{ doc.category || 'Document' }}</span>
-                                    <span class="doc-status" [ngClass]="getDocumentStatusClass(doc)">
-                                {{ getDocumentStatusText(doc) }}
-                            </span>
-                                </div>
-                            </div>
-                        </div>
 
                         <!-- Application Documents -->
                         <div class="detail-section" *ngIf="applicationDocuments && applicationDocuments.length > 0">
@@ -318,7 +320,7 @@
                             <div class="next-steps-preview">
                                 <div *ngFor="let nextStep of nextSteps; let i = index" class="next-step-item">
                                     <span class="step-number">{{ step?.sequenceNumber + i + 1 }}</span>
-                                    <span class="step-name">{{ nextStep.name }}</span>
+                                    <span class="step-name">{{ getStepDisplayName(nextStep) }}</span>
                                     <span class="step-handler">{{ getStepHandler(nextStep) }}</span>
                                 </div>
                             </div>
@@ -481,7 +483,7 @@
                         <label class="block text-sm font-medium mb-2">DRS Authorization Comments:</label>
                         <textarea
                                 [(ngModel)]="licenseOfficerComment"
-                                placeholder="Enter authorization comments for CEO..."
+                                placeholder="Enter recommendation comments for CEO..."
                                 rows="3"
                                 class="w-full p-2 border rounded">
                         </textarea>
@@ -501,7 +503,7 @@
                                 [disabled]="isProcessingAction"
                                 class="flex-1 bg-green-500 text-white px-4 py-2 rounded hover:bg-green-600 disabled:opacity-50">
                             <mat-icon>lock</mat-icon>
-                            <span *ngIf="!isProcessingAction">Authorize for CEO</span>
+                            <span *ngIf="!isProcessingAction">Recommend for CEO</span>
                             <span *ngIf="isProcessingAction">Processing...</span>
                         </button>
                     </div>

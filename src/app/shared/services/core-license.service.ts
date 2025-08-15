@@ -12,20 +12,20 @@ export class CoreLicenseService extends CrudService<CoreLicense> {
     super(apiService, '/licenses', 'id');
   }
 
-  // async getMyLicenses<
-  //   T extends (keyof CoreLicense & string)[] | undefined
-  // >(params?: QueryParams<CoreLicense>):  Promise<
-  //   T extends undefined
-  //     ? CoreLicense[] // No columns param → full model
-  //     : Pick<CoreLicense, T[number]>[] // Only the picked columns
-  // >  {
-  //   try {
-  //     return await this.apiService.get<any>(`${this.path}/my-licenses`, params);
-  //   } catch (error) {
-  //     console.warn('my-licenses endpoint not available, falling back to all licenses');
-  //     return await this.getLicenses();
-  //   }
-  // }
+  async getMyLicenses<
+    T extends (keyof CoreLicense & string)[] | undefined
+  >(params?: QueryParams<CoreLicense>):  Promise<
+    T extends undefined
+      ? CoreLicense[] // No columns param → full model
+      : Pick<CoreLicense, T[number]>[] // Only the picked columns
+  >  {
+    try {
+      return await this.apiService.get<any>(`${this.path}/my-licenses`, params);
+    } catch (error) {
+      console.warn('my-licenses endpoint not available, falling back to all licenses');
+      return await this.getLicenses();
+    }
+  }
 
   // getLicenses<
   //   T extends (keyof CoreLicense & string)[] | undefined
@@ -51,5 +51,8 @@ export class CoreLicenseService extends CrudService<CoreLicense> {
       console.warn('my-licenses endpoint not available, falling back to all licenses');
       return [] as any
     }
+  }
+  async getLicenseData(licenseId: number): Promise<any> {
+    return await this.apiService.get<any>(`/workflow/license-data/${licenseId}`);
   }
 }

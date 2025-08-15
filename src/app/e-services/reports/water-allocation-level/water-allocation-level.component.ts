@@ -6,8 +6,10 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatTableModule } from '@angular/material/table';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatMenuModule } from '@angular/material/menu';
 import { ApiService } from '../../../shared/services/api.service';
 import { PdfReportService } from '../../../shared/services/pdf-report.service';
+import { CsvExportService } from '../../../shared/services/csv-export.service';
 import { CacheStorageService } from '../../../shared/services/cache-storage.service';
 import { Chart, registerables } from 'chart.js';
 import { Subscription } from 'rxjs';
@@ -24,7 +26,8 @@ Chart.register(...registerables);
     MatButtonModule,
     MatTableModule,
     MatChipsModule,
-    MatProgressSpinnerModule
+    MatProgressSpinnerModule,
+    MatMenuModule
   ],
   templateUrl: './water-allocation-level.component.html',
   styleUrls: ['./water-allocation-level.component.scss']
@@ -39,7 +42,7 @@ export class WaterAllocationLevelComponent implements OnInit, OnDestroy {
 
   displayedColumns: string[] = ['areaName', 'abstraction', 'runoff', 'level', 'permits', 'status'];
 
-  constructor(private apiService: ApiService, private pdfReportService: PdfReportService, private cacheService: CacheStorageService) {}
+  constructor(private apiService: ApiService, private pdfReportService: PdfReportService, private csvExportService: CsvExportService, private cacheService: CacheStorageService) {}
 
   ngOnInit() {
     this.setupCacheSubscription();
@@ -156,11 +159,19 @@ export class WaterAllocationLevelComponent implements OnInit, OnDestroy {
     this.loadReport();
   }
 
-  downloadReport() {
+  downloadPDF() {
     if (this.reportData) {
       this.pdfReportService.generateWaterAllocationLevelReport(this.reportData);
     } else {
       console.error('No report data available for PDF generation');
+    }
+  }
+
+  downloadCSV() {
+    if (this.reportData) {
+      this.csvExportService.generateWaterAllocationLevelCSV(this.reportData);
+    } else {
+      console.error('No report data available for CSV generation');
     }
   }
 

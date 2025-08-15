@@ -12,10 +12,21 @@
         <mat-icon>refresh</mat-icon>
         Refresh Report
       </button>
-      <button mat-raised-button color="accent" (click)="downloadReport()" [disabled]="loading">
+      <button mat-raised-button color="accent" [matMenuTriggerFor]="downloadMenu" [disabled]="loading">
         <mat-icon>download</mat-icon>
-        Download Report
+        Download
+        <mat-icon>arrow_drop_down</mat-icon>
       </button>
+      <mat-menu #downloadMenu="matMenu">
+        <button mat-menu-item (click)="downloadPDF()">
+          <mat-icon>picture_as_pdf</mat-icon>
+          <span>Download PDF</span>
+        </button>
+        <button mat-menu-item (click)="downloadCSV()">
+          <mat-icon>table_view</mat-icon>
+          <span>Download CSV</span>
+        </button>
+      </mat-menu>
     </div>
   </div>
 

@@ -8,9 +8,11 @@ import { MatChipsModule } from '@angular/material/chips';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
+import { MatMenuModule } from '@angular/material/menu';
 import { FormsModule } from '@angular/forms';
 import { ApiService } from '../../../shared/services/api.service';
 import { PdfReportService } from '../../../shared/services/pdf-report.service';
+import { CsvExportService } from '../../../shared/services/csv-export.service';
 import { CacheStorageService } from '../../../shared/services/cache-storage.service';
 import { Chart, registerables } from 'chart.js';
 import { Subscription } from 'rxjs';
@@ -30,7 +32,8 @@ Chart.register(...registerables);
     MatProgressSpinnerModule,
     MatFormFieldModule,
     MatInputModule,
-    FormsModule
+    FormsModule,
+    MatMenuModule
   ],
   templateUrl: './largest-revenue-licences.component.html',
   styleUrls: ['./largest-revenue-licences.component.scss']
@@ -45,7 +48,7 @@ export class LargestRevenueLicencesComponent implements OnInit, OnDestroy {
 
   displayedColumns: string[] = ['rank', 'applicantName', 'organization', 'revenueAmount', 'percentageOfTotal', 'revenueCategory'];
 
-  constructor(private apiService: ApiService, private pdfReportService: PdfReportService, private cacheService: CacheStorageService) {}
+  constructor(private apiService: ApiService, private pdfReportService: PdfReportService, private cacheService: CacheStorageService, private csvExportService: CsvExportService) {}
 
   ngOnInit() {
     this.setupCacheSubscription();
@@ -156,11 +159,19 @@ export class LargestRevenueLicencesComponent implements OnInit, OnDestroy {
     }
   }
 
-  downloadReport() {
+  downloadPDF() {
     if (this.reportData) {
       this.pdfReportService.generateLargestRevenueLicencesReport(this.reportData);
     } else {
       console.error('No report data available for PDF generation');
+    }
+  }
+
+  downloadCSV() {
+    if (this.reportData) {
+      this.csvExportService.generateLargestRevenueLicencesCSV(this.reportData);
+    } else {
+      console.error('No report data available for CSV export');
     }
   }
 

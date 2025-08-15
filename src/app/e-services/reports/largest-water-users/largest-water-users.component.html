@@ -12,14 +12,27 @@
         <mat-label>Number of Users</mat-label>
         <input matInput type="number" [(ngModel)]="limit" (change)="onLimitChange()" min="1" max="100">
       </mat-form-field>
-      <button mat-raised-button color="primary" (click)="refreshReport()" [disabled]="loading">
+      <button mat-stroked-button color="primary" (click)="refreshReport()" [disabled]="loading">
         <mat-icon>refresh</mat-icon>
         Refresh Report
       </button>
-      <button mat-raised-button color="accent" (click)="downloadReport()" [disabled]="loading">
-        <mat-icon>download</mat-icon>
-        Download Report
+      <button mat-stroked-button color="accent" [matMenuTriggerFor]="downloadMenu" [disabled]="loading">
+       <span class="flex items-center gap-2">
+          <mat-icon>download</mat-icon>
+        Download
+        <mat-icon>arrow_drop_down</mat-icon>
+        </span>
       </button>
+      <mat-menu #downloadMenu="matMenu">
+        <button mat-menu-item (click)="downloadPDF()">
+          <mat-icon>picture_as_pdf</mat-icon>
+          <span>Download PDF</span>
+        </button>
+        <button mat-menu-item (click)="downloadCSV()">
+          <mat-icon>table_view</mat-icon>
+          <span>Download CSV</span>
+        </button>
+      </mat-menu>
     </div>
   </div>
 

@@ -6,8 +6,10 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatTableModule } from '@angular/material/table';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatMenuModule } from '@angular/material/menu';
 import { ApiService } from '../../../shared/services/api.service';
 import { PdfReportService } from '../../../shared/services/pdf-report.service';
+import { CsvExportService } from '../../../shared/services/csv-export.service';
 import { CacheStorageService } from '../../../shared/services/cache-storage.service';
 import { Chart, registerables } from 'chart.js';
 import { Subscription } from 'rxjs';
@@ -27,6 +29,7 @@ Chart.register(...registerables);
     MatTableModule,
     MatChipsModule,
     MatProgressSpinnerModule,
+    MatMenuModule,
     DistributionGraphComponent,
     StatComponent
   ],
@@ -46,28 +49,28 @@ export class WaterPermitsDistributionComponent implements OnInit, OnDestroy {
 
   displayedColumns: string[] = ['areaName', 'approvedLicenses', 'percentageOfTotal', 'unitsCount', 'distributionStatus'];
 
-  constructor(private apiService: ApiService, private pdfReportService: PdfReportService, private cacheService: CacheStorageService) {}
+  constructor(private apiService: ApiService, private pdfReportService: PdfReportService, private csvExportService: CsvExportService, private cacheService: CacheStorageService) {}
 
   ngOnInit() {
-    // this.loadReport();
+    this.loadReport();
     this.setupCacheSubscription();
     this.loadHDistribution();
   }
 
   async loadReport() {
-    this.loading = true;
-    this.error = '';
+    // this.loading = true;
+    // this.error = '';
 
     try {
       this.reportData = await this.apiService.get('/reports/water-allocation/permits-distribution');
-      console.log('Water Permits Distribution Report:', this.reportData);
-
-      setTimeout(() => {
-        this.createChart();
-      }, 100);
+      // console.log('Water Permits Distribution Report:', this.reportData);
+      //
+      // setTimeout(() => {
+      //   this.createChart();
+      // }, 100);
     } catch (error) {
       console.error('Error loading water permits distribution report:', error);
-      this.error = 'Failed to load water permits distribution report';
+      // this.error = 'Failed to load water permits distribution report';
     } finally {
       this.loading = false;
     }
@@ -124,11 +127,19 @@ export class WaterPermitsDistributionComponent implements OnInit, OnDestroy {
     this.loadReport();
   }
 
-  downloadReport() {
+  downloadPDF() {
     if (this.reportData) {
       this.pdfReportService.generateWaterPermitsDistributionReport(this.reportData);
     } else {
       console.error('No report data available for PDF generation');
+    }
+  }
+
+  downloadCSV() {
+    if (this.reportData) {
+      this.csvExportService.generateWaterPermitsDistributionCSV(this.reportData);
+    } else {
+      console.error('No report data available for CSV generation');
     }
   }
 

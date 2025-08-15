@@ -120,9 +120,9 @@ export class PdfReportService {
       yPos = this.addPermitsDistributionStats(doc, reportData, yPos);
     }
     
-    // High permit areas
-    if (reportData.highPermitAreas && reportData.highPermitAreas.length > 0) {
-      yPos = this.addHighPermitAreas(doc, reportData.highPermitAreas, yPos);
+    // High distribution areas
+    if (reportData.highDistributionAreas && reportData.highDistributionAreas.length > 0) {
+      yPos = this.addHighPermitAreas(doc, reportData.highDistributionAreas, yPos);
     }
     
     // Detailed areas table
@@ -267,29 +267,22 @@ export class PdfReportService {
     
     let yPos = 40;
     
+    // National summary
+    yPos = this.addLargestDebtHoldersNationalSummary(doc, reportData, yPos);
+    
+    // Summary statistics
+    if (reportData.summary) {
+      yPos = this.addLargestDebtHoldersStats(doc, reportData, yPos);
+    }
+    
+    // Top 3 debt holders highlight
     if (reportData.largestDebtHolders && reportData.largestDebtHolders.length > 0) {
-      const tableData = reportData.largestDebtHolders.map((holder: any, index: number) => [
-        (index + 1).toString(),
-        holder.licenseHolder || 'Unknown',
-        holder.licenseType || 'Unknown',
-        this.formatCurrency(holder.outstandingDebt),
-        holder.areaName || 'Unknown'
-      ]);
-      
-      autoTable(doc, {
-        startY: yPos,
-        head: [['Rank', 'License Holder', 'License Type', 'Outstanding Debt', 'Area']],
-        body: tableData,
-        margin: { left: this.margin, right: this.margin },
-        styles: { fontSize: 9 },
-        columnStyles: {
-          0: { cellWidth: 15, halign: 'center' },
-          1: { cellWidth: 50 },
-          2: { cellWidth: 35 },
-          3: { cellWidth: 40, halign: 'right' },
-          4: { cellWidth: 40 }
-        }
-      });
+      yPos = this.addTopDebtHoldersHighlight(doc, reportData.largestDebtHolders.slice(0, 3), yPos);
+    }
+    
+    // Complete ranking table
+    if (reportData.largestDebtHolders && reportData.largestDebtHolders.length > 0) {
+      this.addLargestDebtHoldersTable(doc, reportData.largestDebtHolders, yPos);
     }
     
     this.addFooter(doc, title);
@@ -1049,13 +1042,265 @@ export class PdfReportService {
     return (doc.lastAutoTable?.finalY || yPos + 35) + 15;
   }
 
+  private addLargestDebtHoldersNationalSummary(doc: jsPDF, reportData: any, yPos: number): number {
+    const summaryData = [
+      ['Total Outstanding Debt', this.formatCurrency(reportData.summary?.totalDebt || 0)],
+      ['Debt Holders Listed', reportData.actualCount || reportData.largestDebtHolders?.length || 0],
+      ['Highest Individual Debt', this.formatCurrency(reportData.summary?.maxDebt || 0)],
+      ['Average Debt per Holder', this.formatCurrency(reportData.summary?.averageDebt || 0)]
+    ];
+    
+    this.addGenericSummary(doc, 'National Summary', summaryData, yPos);
+    return (doc.lastAutoTable?.finalY || yPos + 35) + 15;
+  }
+
+  private addLargestDebtHoldersStats(doc: jsPDF, reportData: any, yPos: number): number { 
+    const statsData = [
+      ['Very High Debt (>10%)', reportData.summary?.veryHighDebt || 0],
+      ['High Debt (5-10%)', reportData.summary?.highDebt || 0],
+      ['Medium Debt (1-5%)', reportData.summary?.mediumDebt || 0],
+      ['Low Debt (<1%)', reportData.summary?.lowDebt || 0]
+    ];
+    this.addGenericSummary(doc, 'Debt Distribution Statistics', statsData, yPos);
+    return (doc.lastAutoTable?.finalY || yPos + 35) + 15;
+  }
+
+  private addTopDebtHoldersHighlight(doc: jsPDF, holders: any[], yPos: number): number { 
+    doc.setFontSize(12);
+    doc.setFont('helvetica', 'bold');
+    doc.text('Top 3 Largest Debt Holders', this.margin, yPos);
+    yPos += 10;
+    
+    const tableData = holders.map(holder => [
+      holder.rank?.toString() || 'N/A',
+      holder.applicantName || 'Unknown',
+      this.formatCurrency(holder.debtAmount || 0),
+      `${this.formatNumber(holder.percentageOfTotal || 0)}%`
+    ]);
+    
+    autoTable(doc, {
+      startY: yPos,
+      head: [['Rank', 'Applicant Name', 'Debt Amount', '% of Total']],
+      body: tableData,
+      margin: { left: this.margin, right: this.margin },
+      styles: { fontSize: 10 }
+    });
+    
+    return (doc.lastAutoTable?.finalY || yPos + 35) + 15;
+  }
+
+  private addLargestDebtHoldersTable(doc: jsPDF, holders: any[], yPos: number): void {
+    doc.setFontSize(12);
+    doc.setFont('helvetica', 'bold');
+    doc.text('Complete Ranking - All Largest Debt Holders', this.margin, yPos);
+    yPos += 10;
+    
+    const tableData = holders.map(holder => [
+      holder.rank?.toString() || 'N/A',
+      holder.applicantName || 'Unknown',
+      holder.organization || 'Unknown',
+      this.formatCurrency(holder.debtAmount || 0),
+      `${this.formatNumber(holder.percentageOfTotal || 0)}%`,
+      holder.debtCategory || 'Unknown'
+    ]);
+    
+    autoTable(doc, {
+      startY: yPos,
+      head: [['Rank', 'Applicant Name', 'Organization', 'Debt Amount', '% of Total', 'Category']],
+      body: tableData,
+      margin: { left: this.margin, right: this.margin },
+      styles: { fontSize: 8 },
+      columnStyles: {
+        0: { cellWidth: 15, halign: 'center' },
+        1: { cellWidth: 35 },
+        2: { cellWidth: 30 },
+        3: { cellWidth: 30, halign: 'right' },
+        4: { cellWidth: 20, halign: 'right' },
+        5: { cellWidth: 20, halign: 'center' }
+      }
+    });
+  }
+
   // Placeholder methods to avoid compilation errors - implement as needed
-  private addHighPermitAreas(doc: jsPDF, areas: any[], yPos: number): number { return yPos + 50; }
-  private addPermitsAreasTable(doc: jsPDF, areas: any[], yPos: number): void { }
-  private addDebtDistributionStats(doc: jsPDF, reportData: any, yPos: number): number { return yPos + 50; }
-  private addHighDebtAreas(doc: jsPDF, areas: any[], yPos: number): number { return yPos + 50; }
-  private addDebtAreasTable(doc: jsPDF, areas: any[], yPos: number): void { }
-  private addRevenueDistributionStats(doc: jsPDF, reportData: any, yPos: number): number { return yPos + 50; }
-  private addHighRevenueAreas(doc: jsPDF, areas: any[], yPos: number): number { return yPos + 50; }
-  private addRevenueAreasTable(doc: jsPDF, areas: any[], yPos: number): void { }
+  private addHighPermitAreas(doc: jsPDF, areas: any[], yPos: number): number {
+    doc.setFontSize(12);
+    doc.setFont('helvetica', 'bold');
+    doc.text('High Distribution Areas (>10% of Total Licenses)', this.margin, yPos);
+    yPos += 10;
+    
+    const tableData = areas.map(area => [
+      area.areaName || 'Unknown',
+      area.approvedLicenses || 0,
+      `${this.formatNumber(area.percentageOfTotal)}%`,
+      area.unitsCount || 0
+    ]);
+    
+    autoTable(doc, {
+      startY: yPos,
+      head: [['Area Name', 'Approved Licenses', '% of Total', 'Units Count']],
+      body: tableData,
+      margin: { left: this.margin, right: this.margin },
+      styles: { fontSize: 9 }
+    });
+    
+    return (doc.lastAutoTable?.finalY || yPos + 35) + 15;
+  }
+  
+  private addPermitsAreasTable(doc: jsPDF, areas: any[], yPos: number): void {
+    doc.setFontSize(12);
+    doc.setFont('helvetica', 'bold');
+    doc.text('Water Resource Areas - Detailed View', this.margin, yPos);
+    yPos += 10;
+    
+    const tableData = areas.map(area => [
+      area.areaName || 'Unknown',
+      area.approvedLicenses || 0,
+      `${this.formatNumber(area.percentageOfTotal)}%`,
+      area.unitsCount || 0,
+      area.distributionStatus || 'Unknown'
+    ]);
+    
+    autoTable(doc, {
+      startY: yPos,
+      head: [['Area Name', 'Approved Licenses', '% of Total', 'Units Count', 'Status']],
+      body: tableData,
+      margin: { left: this.margin, right: this.margin },
+      styles: { fontSize: 8 },
+      columnStyles: {
+        0: { cellWidth: 50 },
+        1: { cellWidth: 30, halign: 'center' },
+        2: { cellWidth: 25, halign: 'right' },
+        3: { cellWidth: 25, halign: 'center' },
+        4: { cellWidth: 30, halign: 'center' }
+      }
+    });
+  }
+  private addDebtDistributionStats(doc: jsPDF, reportData: any, yPos: number): number {
+    const statsData = [
+      ['Very High Debt Areas (>25%)', reportData.summary?.veryHighDebtAreas || 0],
+      ['High Debt Areas (15-25%)', reportData.summary?.highDebtAreas || 0],
+      ['Medium Debt Areas (5-15%)', reportData.summary?.mediumDebtAreas || 0],
+      ['Low Debt Areas (<5%)', reportData.summary?.lowDebtAreas || 0]
+    ];
+    this.addGenericSummary(doc, 'Debt Distribution Statistics', statsData, yPos);
+    return (doc.lastAutoTable?.finalY || yPos + 35) + 15;
+  }
+  
+  private addHighDebtAreas(doc: jsPDF, areas: any[], yPos: number): number {
+    doc.setFontSize(12);
+    doc.setFont('helvetica', 'bold');
+    doc.text('High Debt Areas (>15% of Total Debt)', this.margin, yPos);
+    yPos += 10;
+    
+    const tableData = areas.map(area => [
+      area.areaName || 'Unknown',
+      this.formatCurrency(area.unpaidDebt || 0),
+      `${this.formatNumber(area.percentageOfTotalDebt || 0)}%`,
+      area.unpaidPaymentsCount || 0
+    ]);
+    
+    autoTable(doc, {
+      startY: yPos,
+      head: [['Area Name', 'Unpaid Debt', '% of Total', 'Unpaid Payments']],
+      body: tableData,
+      margin: { left: this.margin, right: this.margin },
+      styles: { fontSize: 9 }
+    });
+    
+    return (doc.lastAutoTable?.finalY || yPos + 35) + 15;
+  }
+  
+  private addDebtAreasTable(doc: jsPDF, areas: any[], yPos: number): void {
+    doc.setFontSize(12);
+    doc.setFont('helvetica', 'bold');
+    doc.text('Water Resource Areas - Debt Details', this.margin, yPos);
+    yPos += 10;
+    
+    const tableData = areas.map(area => [
+      area.areaName || 'Unknown',
+      this.formatCurrency(area.unpaidDebt || 0),
+      `${this.formatNumber(area.percentageOfTotalDebt || 0)}%`,
+      area.unpaidPaymentsCount || 0,
+      area.debtStatus || 'Unknown'
+    ]);
+    
+    autoTable(doc, {
+      startY: yPos,
+      head: [['Area Name', 'Unpaid Debt', '% of Total', 'Unpaid Payments', 'Status']],
+      body: tableData,
+      margin: { left: this.margin, right: this.margin },
+      styles: { fontSize: 8 },
+      columnStyles: {
+        0: { cellWidth: 40 },
+        1: { cellWidth: 35, halign: 'right' },
+        2: { cellWidth: 25, halign: 'right' },
+        3: { cellWidth: 25, halign: 'center' },
+        4: { cellWidth: 25, halign: 'center' }
+      }
+    });
+  }
+  private addRevenueDistributionStats(doc: jsPDF, reportData: any, yPos: number): number {
+    const statsData = [
+      ['Very High Revenue Areas (>25%)', reportData.summary?.veryHighRevenueAreas || 0],
+      ['High Revenue Areas (15-25%)', reportData.summary?.highRevenueAreas || 0],
+      ['Medium Revenue Areas (5-15%)', reportData.summary?.mediumRevenueAreas || 0],
+      ['Low Revenue Areas (<5%)', reportData.summary?.lowRevenueAreas || 0]
+    ];
+    this.addGenericSummary(doc, 'Revenue Distribution Statistics', statsData, yPos);
+    return (doc.lastAutoTable?.finalY || yPos + 35) + 15;
+  }
+  
+  private addHighRevenueAreas(doc: jsPDF, areas: any[], yPos: number): number {
+    doc.setFontSize(12);
+    doc.setFont('helvetica', 'bold');
+    doc.text('High Revenue Areas (>15% of Total Revenue)', this.margin, yPos);
+    yPos += 10;
+    
+    const tableData = areas.map(area => [
+      area.areaName || 'Unknown',
+      this.formatCurrency(area.licenseRevenue || 0),
+      `${this.formatNumber(area.percentageOfTotalRevenue || 0)}%`,
+      area.paidLicensesCount || 0
+    ]);
+    
+    autoTable(doc, {
+      startY: yPos,
+      head: [['Area Name', 'License Revenue', '% of Total', 'Paid Licenses']],
+      body: tableData,
+      margin: { left: this.margin, right: this.margin },
+      styles: { fontSize: 9 }
+    });
+    
+    return (doc.lastAutoTable?.finalY || yPos + 35) + 15;
+  }
+  
+  private addRevenueAreasTable(doc: jsPDF, areas: any[], yPos: number): void {
+    doc.setFontSize(12);
+    doc.setFont('helvetica', 'bold');
+    doc.text('Water Resource Areas - Revenue Details', this.margin, yPos);
+    yPos += 10;
+    
+    const tableData = areas.map(area => [
+      area.areaName || 'Unknown',
+      this.formatCurrency(area.licenseRevenue || 0),
+      `${this.formatNumber(area.percentageOfTotalRevenue || 0)}%`,
+      area.paidLicensesCount || 0,
+      area.revenueStatus || 'Unknown'
+    ]);
+    
+    autoTable(doc, {
+      startY: yPos,
+      head: [['Area Name', 'License Revenue', '% of Total', 'Paid Licenses', 'Status']],
+      body: tableData,
+      margin: { left: this.margin, right: this.margin },
+      styles: { fontSize: 8 },
+      columnStyles: {
+        0: { cellWidth: 40 },
+        1: { cellWidth: 35, halign: 'right' },
+        2: { cellWidth: 25, halign: 'right' },
+        3: { cellWidth: 25, halign: 'center' },
+        4: { cellWidth: 25, halign: 'center' }
+      }
+    });
+  }
 }

@@ -33,9 +33,9 @@ export class MenuService {
 
     // Find and update the dashboard menu item
     const dashboardMenu = menusCopy.find(menu => menu.id === 'dashboard');
-    if (dashboardMenu && userRole === 'ACCOUNTANT') {
-      dashboardMenu.link = '/accountant/dashboard';
-    }
+    // if (dashboardMenu && userRole === 'ACCOUNTANT') {
+    //   dashboardMenu.link = '/dashboard';
+    // }
 
     this.menus = menusCopy
       .filter((elm) => {

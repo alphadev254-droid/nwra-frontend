@@ -7,11 +7,12 @@ import {DashboardAdminComponent} from './dashboard.admin.component';
 import {DashboardDrsComponent} from './dashboard.drs.component';
 import {DashboardLicensingManagerComponent} from './dashboard.licensing-manager.component';
 import {DashboardLicensingOfficerComponent} from './dashboard.licensing-officer.component';
+import {DashboardAccountantComponent} from './dashboard.accountant.component';
 
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [CommonModule, DashboardApplicantComponent, DashboardAdminComponent, DashboardDrsComponent, DashboardLicensingManagerComponent, DashboardLicensingOfficerComponent],
+  imports: [CommonModule, DashboardApplicantComponent, DashboardAdminComponent, DashboardDrsComponent, DashboardLicensingManagerComponent, DashboardLicensingOfficerComponent, DashboardAccountantComponent],
   template: `
     @if (userRole == 'applicant') {
       <app-dashboard-applicant/>
@@ -26,6 +27,8 @@ import {DashboardLicensingOfficerComponent} from './dashboard.licensing-officer.
       <app-dashboard-licensing-manager/>
     }@else if (userRole == 'licensing_officer') {
       <app-dashboard-licensing-officer/>
+    }@else if (userRole == 'accountant') {
+      <app-dashboard-accountant/>
     }
 
   `

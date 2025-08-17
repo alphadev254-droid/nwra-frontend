@@ -272,7 +272,12 @@ export class NotificationPollingService implements OnDestroy {
    * Handle successful poll response
    */
   private handlePollingSuccess(response: NotificationPollResponse | null): void {
-    if (!response) return;
+    if (!response) {
+      console.log('Polling response was null or undefined');
+      return;
+    }
+
+    console.log('Polling success - full response:', response);
 
     // Reset retry count on success
     this.retryCount = 0;
@@ -288,21 +293,24 @@ export class NotificationPollingService implements OnDestroy {
 
     // Emit new notifications if any
     if (response.hasNewNotifications && response.newNotifications.length > 0) {
+      console.log('Emitting new notifications to subscribers:', response.newNotifications);
       this.newNotificationsSubject.next(response.newNotifications);
-      console.log(`Received ${response.newNotifications.length} new notifications`);
+    } else {
+      console.log('No new notifications in polling response');
     }
 
-    // Update counts
+    // Always update counts (even if no new notifications)
+    console.log('Updating counts:', response.counts);
     this.countsSubject.next(response.counts);
 
-    // Log polling activity (only for new notifications to reduce noise)
-    if (response.hasNewNotifications) {
-      console.log('Polling successful:', {
-        newCount: response.newNotifications.length,
-        unreadCount: response.counts.unread,
-        totalCount: response.counts.total
-      });
-    }
+    // Log polling activity
+    console.log('Polling completed:', {
+      hasNew: response.hasNewNotifications,
+      newCount: response.newNotifications.length,
+      unreadCount: response.counts.unread,
+      totalCount: response.counts.total,
+      timestamp: response.latestTimestamp
+    });
   }
 
   /**

@@ -64,6 +64,19 @@ export const routes: Routes = [
         , canActivate: [AuthGuard, CanAccessGuard]
       },
       { path: 'my-applications', loadChildren: () => import('./e-services/my-applications/my-applications.routes').then(m => m.MY_APPLICATIONS_ROUTES) },
+      { 
+        path: 'payment-return', 
+        loadComponent: () => import('./e-services/payment-return/payment-return.component').then(m => m.PaymentReturnComponent),
+        data: {
+          title: 'Payment Result',
+          breadcrumb: [
+            {
+              label: 'Payment Result',
+              url: ''
+            }
+          ]
+        }
+      },
 
     ]
   },

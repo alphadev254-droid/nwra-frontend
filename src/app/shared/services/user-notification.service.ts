@@ -9,13 +9,13 @@ export interface UserNotification {
   userId: string;
   title: string;
   message: string;
-  type: 'success' | 'warning' | 'info' | 'error';
-  category: 'license' | 'payment' | 'system' | 'reminder' | 'approval';
+  type: 'SUCCESS' | 'WARNING' | 'INFO' | 'ERROR';
+  category: 'LICENSE' | 'PAYMENT' | 'SYSTEM' | 'REMINDER' | 'APPROVAL';
   referenceId?: string; // Application ID, License ID, etc.
   referenceType?: string; // 'application', 'license', 'payment', etc.
   isRead: boolean;
   isDeleted: boolean;
-  priority: 'low' | 'medium' | 'high' | 'urgent';
+  priority: 'LOW' | 'MEDIUM' | 'HIGH' | 'URGENT';
   actionUrl?: string; // URL to navigate when notification is clicked
   actionLabel?: string; // Button text like "View Application", "Make Payment"
   expiresAt?: string; // ISO date string for time-sensitive notifications
@@ -102,17 +102,31 @@ export class UserNotificationService implements OnDestroy {
 
     const endpoint = `/notifications/user${params.toString() ? '?' + params.toString() : ''}`;
 
-    return from(this.apiService.api<UserNotification[]>('GET', endpoint)
+    return from(this.apiService.api<any>('GET', endpoint)
       .then(response => {
+        console.log('🔔 Raw API response:', response);
+        
+        // Handle paginated response format
+        let notifications: UserNotification[] = [];
         if (response) {
-          this.notificationsSubject.next(response);
-          this.updateUnreadCount(response);
-          return response;
+          if (Array.isArray(response)) {
+            // Direct array response
+            notifications = response;
+          } else if (response.content && Array.isArray(response.content)) {
+            // Paginated response with content array
+            notifications = response.content;
+          } else {
+            console.warn('🔔 Unexpected response format:', response);
+          }
         }
-        return [];
+        
+        console.log('🔔 Processed notifications:', notifications);
+        this.notificationsSubject.next(notifications);
+        this.updateUnreadCount(notifications);
+        return notifications;
       })
       .catch(error => {
-        console.error('Error fetching notifications:', error);
+        console.error('🔔 Error fetching notifications:', error);
         return [];
       }));
   }
@@ -320,6 +334,8 @@ export class UserNotificationService implements OnDestroy {
    * Handle new notifications received from polling
    */
   private handleNewPolledNotifications(newNotifications: UserNotification[]): void {
+    console.log('Processing new polled notifications:', newNotifications);
+    
     // Add new notifications to the current list
     const currentNotifications = this.notificationsSubject.value;
     const updatedNotifications = [...newNotifications, ...currentNotifications];
@@ -332,6 +348,7 @@ export class UserNotificationService implements OnDestroy {
     // Limit to a reasonable number for performance (e.g., last 50)
     const limitedNotifications = uniqueNotifications.slice(0, 50);
 
+    console.log('Updated notifications list:', limitedNotifications);
     this.notificationsSubject.next(limitedNotifications);
 
     // Update all notifications list for comprehensive views
@@ -344,7 +361,7 @@ export class UserNotificationService implements OnDestroy {
     this.allNotificationsSubject.next(uniqueAllNotifications);
 
     // Log new notifications for debugging
-    console.log(`Received ${newNotifications.length} new notifications via polling:`, 
+    console.log(`Successfully processed ${newNotifications.length} new notifications via polling:`, 
       newNotifications.map(n => ({ id: n.id, title: n.title, type: n.type }))
     );
   }

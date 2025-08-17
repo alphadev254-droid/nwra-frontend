@@ -14,6 +14,9 @@ export class HeaderNotifications implements OnInit, OnDestroy {
   notifications: UserNotification[] = [];
   isLoading = true;
   unreadCount = 0;
+  isRefreshing = false;
+  lastRefreshTime = 0;
+  refreshCooldown = 5000; // 5 seconds cooldown between manual refreshes
 
   private subscriptions: Subscription[] = [];
 
@@ -23,16 +26,19 @@ export class HeaderNotifications implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
-    this.loadNotifications();
+    // Subscribe to reactive updates
     this.subscribeToNotifications();
-    
+
+    // Load initial notifications
+    this.loadInitialNotifications();
+
     // Start real-time updates via polling
     this.startRealTimeUpdates();
   }
 
   ngOnDestroy(): void {
     this.subscriptions.forEach(sub => sub.unsubscribe());
-    
+
     // Stop real-time updates when component is destroyed
     this.notificationService.stopRealTimeUpdates();
   }
@@ -41,7 +47,10 @@ export class HeaderNotifications implements OnInit, OnDestroy {
     // Subscribe to notifications updates
     const notificationsSubscription = this.notificationService.notifications$
       .subscribe(notifications => {
-        this.notifications = notifications;
+        console.log('🔔 Header component received notifications:', notifications);
+        console.log('🔔 Notifications array length:', notifications?.length || 0);
+        console.log('🔔 First notification:', notifications?.[0]);
+        this.notifications = notifications || [];
         this.isLoading = false;
       });
     this.subscriptions.push(notificationsSubscription);
@@ -49,31 +58,46 @@ export class HeaderNotifications implements OnInit, OnDestroy {
     // Subscribe to unread count updates
     const unreadCountSubscription = this.notificationService.unreadCount$
       .subscribe(count => {
+        console.log('🔔 Header component received unread count:', count);
         this.unreadCount = count;
       });
     this.subscriptions.push(unreadCountSubscription);
   }
 
-  private loadNotifications(): void {
+  /**
+   * Load initial notifications on component startup
+   */
+  private loadInitialNotifications(): void {
     this.isLoading = true;
-    
+    console.log('🔔 Loading initial notifications...');
+
     // Load recent notifications (last 10 unread)
     const subscription = this.notificationService.getRecentNotifications()
       .subscribe({
         next: (notifications) => {
-          this.notifications = notifications;
-          this.unreadCount = notifications.filter(n => !n.isRead).length;
+          console.log('🔔 Initial notifications loaded:', notifications);
+          console.log('🔔 Notifications type:', typeof notifications);
+          console.log('🔔 Is array:', Array.isArray(notifications));
+          console.log('🔔 Length:', notifications?.length);
+          
+          this.notifications = notifications || [];
+          this.unreadCount = notifications?.filter(n => !n.isRead).length || 0;
           this.isLoading = false;
+          
+          console.log('🔔 Component state after loading:');
+          console.log('🔔 - this.notifications:', this.notifications);
+          console.log('🔔 - this.unreadCount:', this.unreadCount);
+          console.log('🔔 - this.isLoading:', this.isLoading);
         },
         error: (error) => {
-          console.error('Error loading notifications:', error);
+          console.error('🔔 Error loading initial notifications:', error);
           this.isLoading = false;
           // Fallback to empty state
           this.notifications = [];
           this.unreadCount = 0;
         }
       });
-    
+
     this.subscriptions.push(subscription);
   }
 
@@ -90,7 +114,7 @@ export class HeaderNotifications implements OnInit, OnDestroy {
           console.error('Error marking all notifications as read:', error);
         }
       });
-    
+
     this.subscriptions.push(subscription);
   }
 
@@ -108,7 +132,7 @@ export class HeaderNotifications implements OnInit, OnDestroy {
             console.error('Error marking notification as read:', error);
           }
         });
-      
+
       this.subscriptions.push(subscription);
     }
   }
@@ -165,21 +189,21 @@ export class HeaderNotifications implements OnInit, OnDestroy {
   }
 
   getIconClass(type: string): string {
-    switch (type) {
-      case 'success': return 'w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center flex-shrink-0';
-      case 'warning': return 'w-8 h-8 bg-yellow-500 rounded-full flex items-center justify-center flex-shrink-0';
-      case 'info': return 'w-8 h-8 bg-green-600 rounded-full flex items-center justify-center flex-shrink-0';
-      case 'error': return 'w-8 h-8 bg-red-600 rounded-full flex items-center justify-center flex-shrink-0';
+    switch (type.toUpperCase()) {
+      case 'SUCCESS': return 'w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center flex-shrink-0';
+      case 'WARNING': return 'w-8 h-8 bg-yellow-500 rounded-full flex items-center justify-center flex-shrink-0';
+      case 'INFO': return 'w-8 h-8 bg-green-600 rounded-full flex items-center justify-center flex-shrink-0';
+      case 'ERROR': return 'w-8 h-8 bg-red-600 rounded-full flex items-center justify-center flex-shrink-0';
       default: return 'w-8 h-8 bg-gray-500 rounded-full flex items-center justify-center flex-shrink-0';
     }
   }
 
   getPriorityClass(priority: string): string {
-    switch (priority) {
-      case 'urgent': return 'border-l-4 border-red-500';
-      case 'high': return 'border-l-4 border-orange-500';
-      case 'medium': return 'border-l-4 border-yellow-500';
-      case 'low': return 'border-l-4 border-blue-500';
+    switch (priority.toUpperCase()) {
+      case 'URGENT': return 'border-l-4 border-red-500';
+      case 'HIGH': return 'border-l-4 border-orange-500';
+      case 'MEDIUM': return 'border-l-4 border-yellow-500';
+      case 'LOW': return 'border-l-4 border-blue-500';
       default: return '';
     }
   }
@@ -194,7 +218,7 @@ export class HeaderNotifications implements OnInit, OnDestroy {
   private startRealTimeUpdates(): void {
     // Configure polling with optimized settings for header notifications
     const pollingConfig = {
-      interval: 5000, // 5 seconds - respects rate limit of 12/min
+      interval: 10000,
       maxRetries: 3,
       backoffMultiplier: 2,
       maxBackoffInterval: 30000, // 30 seconds max backoff
@@ -215,21 +239,61 @@ export class HeaderNotifications implements OnInit, OnDestroy {
   }
 
   /**
-   * Manually refresh notifications
+   * Manually refresh notifications with rate limiting
    */
   refreshNotifications(): void {
-    const refreshSubscription = this.notificationService.refreshNotifications()
+    const now = Date.now();
+
+    // Check if we're within the cooldown period
+    if (now - this.lastRefreshTime < this.refreshCooldown) {
+      const remainingTime = Math.ceil((this.refreshCooldown - (now - this.lastRefreshTime)) / 1000);
+      console.warn(`Please wait ${remainingTime} seconds before refreshing again`);
+      return;
+    }
+
+    if (this.isRefreshing) {
+      console.warn('Refresh already in progress');
+      return;
+    }
+
+    this.isRefreshing = true;
+    this.lastRefreshTime = now;
+
+    // Instead of manual polling, just load recent notifications directly
+    const refreshSubscription = this.notificationService.getRecentNotifications()
       .subscribe({
-        next: (response) => {
-          if (response?.hasNewNotifications) {
-            console.log('Manual refresh found new notifications');
-          }
+        next: (notifications) => {
+          console.log('Manual refresh completed', { count: notifications.length });
+          this.isRefreshing = false;
         },
         error: (error) => {
           console.error('Manual refresh failed:', error);
+          this.isRefreshing = false;
+
+          // Show user-friendly error message
+          if (error.status === 429) {
+            console.warn('Too many requests. Please wait before refreshing again.');
+          }
         }
       });
 
     this.subscriptions.push(refreshSubscription);
+  }
+
+  /**
+   * Check if refresh button should be disabled
+   */
+  isRefreshDisabled(): boolean {
+    const now = Date.now();
+    return this.isRefreshing || this.isLoading || (now - this.lastRefreshTime < this.refreshCooldown);
+  }
+
+  /**
+   * Get remaining cooldown time in seconds
+   */
+  getRemainingCooldown(): number {
+    const now = Date.now();
+    const remaining = this.refreshCooldown - (now - this.lastRefreshTime);
+    return Math.max(0, Math.ceil(remaining / 1000));
   }
 }

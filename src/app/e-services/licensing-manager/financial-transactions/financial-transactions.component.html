@@ -1,0 +1,56 @@
+<div class="financial-transactions-container">
+  <div class="header">
+    <h2>Financial Transactions</h2>
+  </div>
+
+  <div class="filter-section">
+    <div class="form-group">
+      <label for="financialYear">Financial Year:</label>
+      <select 
+        id="financialYear" 
+        [(ngModel)]="selectedFinancialYearId" 
+        (change)="onFinancialYearChange()"
+        class="form-control">
+        <option value="">Select Financial Year</option>
+        <option *ngFor="let year of financialYears" [value]="year.id">
+          {{year.name}} ({{year.status}})
+        </option>
+      </select>
+    </div>
+  </div>
+
+  <div class="transactions-table" *ngIf="selectedFinancialYearId">
+    <div *ngIf="loading" class="loading">Loading payments...</div>
+    
+    <table *ngIf="!loading && payments.length > 0" class="table">
+      <thead>
+        <tr>
+          <th>Application ID</th>
+          <th>Amount</th>
+          <th>Payment Method</th>
+          <th>Status</th>
+          <th>Fee Type</th>
+          <th>Date Created</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let payment of payments">
+          <td>{{payment.coreLicenseApplication?.id || 'N/A'}}</td>
+          <td>MWK {{payment.amountPaid | number:'1.2-2'}}</td>
+          <td>{{payment.paymentMethod || 'N/A'}}</td>
+          <td>
+            <span class="status-badge" [class]="'status-' + payment.paymentStatus?.toLowerCase()">
+              {{payment.paymentStatus}}
+            </span>
+          </td>
+          <td>{{payment.coreFeesType?.name || 'N/A'}}</td>
+          <td>{{payment.dateCreated | date}}</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div *ngIf="!loading && payments.length === 0" class="no-data">
+      No payments found for the selected financial year.
+    </div>
+  </div>
+</div>

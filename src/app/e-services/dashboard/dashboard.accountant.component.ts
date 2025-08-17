@@ -211,7 +211,7 @@ Chart.register(...registerables);
 export class DashboardAccountantComponent implements OnInit {
   currentUser: any;
   loading = true;
-  
+
   monthlyRevenue: number = 0;
   pendingPayments: number = 0;
   pendingPaymentsCount: number = 0;
@@ -239,7 +239,7 @@ export class DashboardAccountantComponent implements OnInit {
   async loadFinancialData() {
     try {
       this.loading = true;
-      
+
       this.dashboardService.getRoleDashboardData().subscribe({
         next: (response) => {
           console.log('Dashboard API response:', response);
@@ -248,7 +248,7 @@ export class DashboardAccountantComponent implements OnInit {
           }
           this.processAccountantData(response.data);
           this.loading = false;
-          
+
           setTimeout(() => {
             this.createCharts();
           }, 100);
@@ -258,7 +258,7 @@ export class DashboardAccountantComponent implements OnInit {
           this.loading = false;
         }
       });
-      
+
     } catch (error) {
       console.error('Error loading financial data:', error);
       this.loading = false;
@@ -267,7 +267,7 @@ export class DashboardAccountantComponent implements OnInit {
 
   processAccountantData(data: any) {
     console.log('Processing accountant data:', data);
-    
+
     if (data) {
       this.monthlyRevenue = data.monthlyRevenue || 0;
       this.pendingPayments = data.pendingPayments || 0;
@@ -328,15 +328,15 @@ export class DashboardAccountantComponent implements OnInit {
   createPaymentMethodChart() {
     const ctx = document.getElementById('paymentMethodChart') as HTMLCanvasElement;
     if (!ctx) return;
-    
+
     const labels = Object.keys(this.paymentMethodDistribution);
     const data = Object.values(this.paymentMethodDistribution);
-    
+
     if (labels.length === 0 || data.length === 0) {
       console.log('No payment method distribution data available for chart');
       return;
     }
-    
+
     this.charts.method = new Chart(ctx, {
       type: 'doughnut',
       data: {
@@ -367,15 +367,15 @@ export class DashboardAccountantComponent implements OnInit {
   createPaymentAmountChart() {
     const ctx = document.getElementById('paymentAmountChart') as HTMLCanvasElement;
     if (!ctx) return;
-    
+
     const labels = Object.keys(this.paymentMethodAmounts);
     const data = Object.values(this.paymentMethodAmounts);
-    
+
     if (labels.length === 0 || data.length === 0) {
       console.log('No payment method amounts data available for chart');
       return;
     }
-    
+
     this.charts.amount = new Chart(ctx, {
       type: 'bar',
       data: {
@@ -415,11 +415,11 @@ export class DashboardAccountantComponent implements OnInit {
   }
 
   navigateToApplications() {
-    this.router.navigate(['/admin/all-applications']);
+    this.router.navigate(['/e-services/applications']);
   }
 
   navigateToFinancialReports() {
-    this.router.navigate(['/accountant/financial-reports']);
+    this.router.navigate(['/e-services/accountant/financial-reports']);
   }
 
   ngOnDestroy() {

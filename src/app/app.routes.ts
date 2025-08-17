@@ -63,9 +63,29 @@ export const routes: Routes = [
         loadChildren: () => import('./e-services/system/system-routes').then(m => m.SYSTEM_ROUTES)
         , canActivate: [AuthGuard, CanAccessGuard]
       },
+      {
+        path: 'licensing-officer',
+        loadComponent: () => import('./e-services/licensing-officer/licensing-officer-dashboard.component').then(m => m.LicensingOfficerDashboardComponent),
+        canActivate: [AuthGuard, CanAccessGuard]
+      },
+      {
+        path: 'accountant',
+        loadChildren: () => import('./e-services/accountant/accountant.routes').then(m => m.ACCOUNTANT_ROUTES),
+        canActivate: [AuthGuard, CanAccessGuard]
+      },
+      {
+        path: 'licensing-manager',
+        loadChildren: () => import('./e-services/licensing-manager/licensing-manager.routes').then(m => m.LICENSING_MANAGER_ROUTES),
+        canActivate: [AuthGuard, CanAccessGuard]
+      },
+      {
+        path: 'approvals/new-approvals',
+        loadComponent: () => import('./e-services/new-approvals/new-approvals.component').then(m => m.NewApprovalsComponent),
+        canActivate: [AuthGuard]
+      },
       { path: 'my-applications', loadChildren: () => import('./e-services/my-applications/my-applications.routes').then(m => m.MY_APPLICATIONS_ROUTES) },
-      { 
-        path: 'payment-return', 
+      {
+        path: 'payment-return',
         loadComponent: () => import('./e-services/payment-return/payment-return.component').then(m => m.PaymentReturnComponent),
         data: {
           title: 'Payment Result',

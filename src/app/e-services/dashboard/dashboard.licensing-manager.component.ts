@@ -337,7 +337,7 @@ export class DashboardLicensingManagerComponent implements OnInit {
   }
 
   navigateToApplications() {
-    this.router.navigate(['/admin/all-applications']);
+    this.router.navigate(['/e-services/applications']);
   }
 
   navigateToTeamPerformance() {

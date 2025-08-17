@@ -183,19 +183,48 @@
 }
 
 /* Watermark Style */
+.permit-content::before {
+  content: "";
+  background-image: url('/logo_docs.png');
+  background-size: 300px 300px;
+  background-repeat: no-repeat;
+  background-position: center center;
+  opacity: 0.05;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 400px;
+  height: 400px;
+  transform: translate(-50%, -50%);
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* Additional watermark for better coverage */
 .permit-content::after {
   content: "";
-  background-image: url('/assets/logo.png');
-  background-size: 400px;
-  background-repeat: no-repeat;
-  background-position: center;
-  opacity: 0.1;
+  background-image: url('/logo_docs.png');
+  background-size: 200px 200px;
+  background-repeat: repeat;
+  background-position: center center;
+  opacity: 0.02;
   position: absolute;
   top: 0;
   left: 0;
   bottom: 0;
   right: 0;
-  z-index: -1;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* Ensure all content appears above watermark */
+.header,
+.permit-details,
+.conditions,
+.signature-section,
+.footer {
+  position: relative;
+  z-index: 1;
 }
 
 /* Header Section */

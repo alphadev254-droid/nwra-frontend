@@ -8,7 +8,7 @@ import { jsPDF } from 'jspdf';
 @Component({
   selector: 'app-license',
   standalone: true,
-  imports: [CommonModule, QRCodeComponent],
+  imports: [CommonModule, QRCodeComponent, NgOptimizedImage],
   templateUrl: './license.component.html',
   styleUrls: ['./license.component.css']
 })
@@ -18,12 +18,12 @@ export class PermitComponent implements OnInit {
 
   // Permit data - no defaults
   permitData: any = {};
-
+  
   // QR Code data
   qrData = '';
-
+  
   conditions: string[] = [];
-
+  
   // Error handling
   hasError = false;
   errorMessage = '';
@@ -38,10 +38,10 @@ export class PermitComponent implements OnInit {
     if (this.hasError) {
       return 'LICENSE FORM - DATA ERROR';
     }
-
+    
     // Handle different data structure possibilities
     let licenseTypeName = '';
-
+    
     if (this.permitDataInput?.coreLicenseType?.name) {
       licenseTypeName = this.permitDataInput.coreLicenseType.name;
     } else if (this.permitDataInput?.coreLicenseApplication?.coreLicenseType?.name) {
@@ -49,7 +49,7 @@ export class PermitComponent implements OnInit {
     } else if (this.permitDataInput?.license?.coreLicenseApplication?.coreLicenseType?.name) {
       licenseTypeName = this.permitDataInput.license.coreLicenseApplication.coreLicenseType.name;
     }
-
+    
     if (!licenseTypeName) {
       throw new Error('License type information is missing');
     }
@@ -60,19 +60,19 @@ export class PermitComponent implements OnInit {
     if (licenseType.includes('ground water')) {
       return 'FORM A1 - GROUND WATER ABSTRACTION PERMIT';
     }
-
+    
     if (licenseType.includes('surface water')) {
       return 'FORM B1 - SURFACE WATER ABSTRACTION PERMIT';
     }
-
+    
     if (licenseType.includes('effluent discharge')) {
       return 'FORM D1 - EFFLUENT DISCHARGE PERMIT';
     }
-
+    
     if (licenseType.includes('drilling')) {
       return 'FORM C3 - BOREHOLE DRILLING PERMIT';
     }
-
+    
     if (licenseType.includes('borehole')) {
       return 'FORM C2 - BOREHOLE CONSTRUCTION PERMIT';
     }
@@ -85,11 +85,11 @@ export class PermitComponent implements OnInit {
     if (this.hasError) {
       return 'DURATION UNAVAILABLE';
     }
-
+    
     // Handle different data structure possibilities for dates
     let issueDate = null;
     let expiryDate = null;
-
+    
     // Try to get dates from different possible locations
     if (this.permitDataInput?.issueDate && this.permitDataInput?.expiryDate) {
       issueDate = this.permitDataInput.issueDate;
@@ -101,7 +101,7 @@ export class PermitComponent implements OnInit {
       issueDate = this.permitDataInput.dateIssued;
       expiryDate = this.permitDataInput.expirationDate;
     }
-
+    
     if (!issueDate || !expiryDate) {
       throw new Error('License issue date or expiration date is missing');
     }
@@ -109,18 +109,18 @@ export class PermitComponent implements OnInit {
     try {
       const issueDateObj = new Date(issueDate);
       const expiryDateObj = new Date(expiryDate);
-
+      
       if (isNaN(issueDateObj.getTime()) || isNaN(expiryDateObj.getTime())) {
         throw new Error('Invalid date format');
       }
-
+      
       const timeDifference = expiryDateObj.getTime() - issueDateObj.getTime();
       const totalDays = Math.ceil(timeDifference / (1000 * 3600 * 24));
-
+      
       if (totalDays <= 0) {
         throw new Error('Invalid date range - expiry date must be after issue date');
       }
-
+      
       return this.formatDurationText(totalDays);
     } catch (error) {
       throw error;
@@ -173,7 +173,7 @@ export class PermitComponent implements OnInit {
       this.hasError = false;
       this.errorMessage = '';
       this.missingFields = [];
-
+      
       if (!this.permitDataInput) {
         throw new Error('No permit data provided');
       }
@@ -186,7 +186,7 @@ export class PermitComponent implements OnInit {
       let companyName = '';
       let companyAddress = '';
 
-
+      
       // Try to parse clientInfo from different possible locations
       if (this.permitDataInput.license?.coreLicenseApplication?.clientInfo) {
         try {
@@ -196,14 +196,14 @@ export class PermitComponent implements OnInit {
         }
       } else if (this.permitDataInput.clientInfo) {
         try {
-          clientInfo = typeof this.permitDataInput.clientInfo === 'string'
-            ? JSON.parse(this.permitDataInput.clientInfo)
+          clientInfo = typeof this.permitDataInput.clientInfo === 'string' 
+            ? JSON.parse(this.permitDataInput.clientInfo) 
             : this.permitDataInput.clientInfo;
         } catch (e) {
           throw new Error('Failed to parse client information');
         }
       }
-
+      
       // Get permit number - required field
       if (this.permitDataInput.license?.licenseNumber) {
         permitNumber = this.permitDataInput.license.licenseNumber;
@@ -212,7 +212,7 @@ export class PermitComponent implements OnInit {
       } else {
         this.missingFields.push('License Number');
       }
-
+      
       // Get dates - required fields
       if (this.permitDataInput.license?.dateIssued && this.permitDataInput.license?.expirationDate) {
         issueDate = this.permitDataInput.license.dateIssued;
@@ -224,14 +224,14 @@ export class PermitComponent implements OnInit {
         if (!issueDate) this.missingFields.push('Issue Date');
         if (!expiryDate) this.missingFields.push('Expiration Date');
       }
-
+      
       // Get company information - required fields
       companyName = clientInfo?.companyName || clientInfo?.clientName || this.permitDataInput.applicantName || this.permitDataInput.sourceOwnerFullname;
       companyAddress = clientInfo?.companyAddress || clientInfo?.address || this.permitDataInput.companyAddress;
-
+      
       // if (!companyName) this.missingFields.push('Company Name');
       // if (!companyAddress) this.missingFields.push('Company Address');
-
+      
       // Check if we have required fields
       if (this.missingFields.length > 0) {
         throw new Error(`Missing required fields: ${this.missingFields.join(', ')}`);
@@ -254,14 +254,14 @@ export class PermitComponent implements OnInit {
 
       // Generate QR code data
       this.qrData = this.permitDataInput.qrCodeData || this.generateDefaultQRData();
-
+      
       // Set conditions
       if (this.permitDataInput.conditionsText) {
         this.conditions = this.permitDataInput.conditionsText.split('\n').filter((c: string) => c.trim());
       } else {
         this.conditions = this.getDefaultConditions();
       }
-
+      
     } catch (error: any) {
       this.hasError = true;
       this.errorMessage = error.message || 'Failed to initialize license data';
@@ -273,10 +273,10 @@ export class PermitComponent implements OnInit {
     if (!dateString) return '';
     try {
       const date = new Date(dateString);
-      return date.toLocaleDateString('en-GB', {
-        day: 'numeric',
-        month: 'long',
-        year: 'numeric'
+      return date.toLocaleDateString('en-GB', { 
+        day: 'numeric', 
+        month: 'long', 
+        year: 'numeric' 
       });
     } catch {
       return dateString;
@@ -341,19 +341,42 @@ Valid: ${this.permitData.issueDate} to ${this.permitData.expiryDate}`;
 
       // Create watermark image
       const img = new Image();
-      img.src = '/logo_docs.png'; // Your logo path
+      img.src = '/logo_docs.png'; // NWRA logo
       img.onload = () => {
-        ctx.globalAlpha = 0.1; // 10% opacity
-        ctx.drawImage(img, 100, 200, 400, 400); // Centered watermark
+        ctx.globalAlpha = 0.08; // 8% opacity for better subtlety
+        
+        // Draw multiple watermarks across the document
+        const logoSize = 200;
+        const spacing = 250;
+        
+        for (let x = -100; x < canvas.width + 100; x += spacing) {
+          for (let y = -100; y < canvas.height + 100; y += spacing) {
+            ctx.drawImage(img, x, y, logoSize, logoSize);
+          }
+        }
+        
+        // Add a larger centered watermark
+        ctx.globalAlpha = 0.05;
+        ctx.drawImage(img, 150, 250, 300, 300);
+        
         resolve(canvas.toDataURL('image/png'));
       };
 
       // Fallback if image fails to load
       img.onerror = () => {
-        ctx.globalAlpha = 0.1;
+        ctx.globalAlpha = 0.08;
         ctx.font = '48px Arial';
         ctx.fillStyle = '#000000';
-        ctx.fillText('NWRA', 200, 400);
+        ctx.textAlign = 'center';
+        
+        // Create text watermark pattern
+        for (let x = 150; x < canvas.width; x += 300) {
+          for (let y = 200; y < canvas.height; y += 200) {
+            ctx.fillText('NWRA', x, y);
+            ctx.fillText('OFFICIAL', x, y + 50);
+          }
+        }
+        
         resolve(canvas.toDataURL('image/png'));
       };
     });

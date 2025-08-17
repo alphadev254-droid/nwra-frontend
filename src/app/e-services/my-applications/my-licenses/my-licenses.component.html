@@ -153,7 +153,8 @@
             <ng-container matColumnDef="actions">
               <th mat-header-cell *matHeaderCellDef>Actions</th>
               <td mat-cell *matCellDef="let license">
-                <button mat-icon-button (click)="action({action: 'download', row: license})"
+                <button mat-icon-button 
+                        (click)="action({action: 'download', row: license})"
                         matTooltip="Download License">
                   <mat-icon>more_vertical</mat-icon>
                 </button>
@@ -310,7 +311,8 @@
         <ng-container matColumnDef="actions">
           <th mat-header-cell *matHeaderCellDef>Actions</th>
           <td mat-cell *matCellDef="let license">
-            <button mat-icon-button (click)="action({action: 'download', row: license})"
+            <button mat-icon-button 
+                    (click)="action({action: 'download', row: license})"
                     matTooltip="Download License">
               <mat-icon>more_vertical</mat-icon>
             </button>

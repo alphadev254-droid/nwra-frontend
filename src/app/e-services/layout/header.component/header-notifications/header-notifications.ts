@@ -33,7 +33,7 @@ export class HeaderNotifications implements OnInit, OnDestroy {
     this.loadInitialNotifications();
 
     // Start real-time updates via polling
-    this.startRealTimeUpdates();
+    // this.startRealTimeUpdates();
   }
 
   ngOnDestroy(): void {
@@ -69,28 +69,17 @@ export class HeaderNotifications implements OnInit, OnDestroy {
    */
   private loadInitialNotifications(): void {
     this.isLoading = true;
-    console.log('🔔 Loading initial notifications...');
 
     // Load recent notifications (last 10 unread)
     const subscription = this.notificationService.getRecentNotifications()
       .subscribe({
         next: (notifications) => {
-          console.log('🔔 Initial notifications loaded:', notifications);
-          console.log('🔔 Notifications type:', typeof notifications);
-          console.log('🔔 Is array:', Array.isArray(notifications));
-          console.log('🔔 Length:', notifications?.length);
-          
+
           this.notifications = notifications || [];
           this.unreadCount = notifications?.filter(n => !n.isRead).length || 0;
           this.isLoading = false;
-          
-          console.log('🔔 Component state after loading:');
-          console.log('🔔 - this.notifications:', this.notifications);
-          console.log('🔔 - this.unreadCount:', this.unreadCount);
-          console.log('🔔 - this.isLoading:', this.isLoading);
         },
         error: (error) => {
-          console.error('🔔 Error loading initial notifications:', error);
           this.isLoading = false;
           // Fallback to empty state
           this.notifications = [];

@@ -24,8 +24,8 @@ import {MatCardModule} from '@angular/material/card';
 import {MatMenuModule} from '@angular/material/menu';
 import {MatBadgeModule} from '@angular/material/badge';
 import {MatTabsModule} from '@angular/material/tabs';
-import {LicensePricingComponent} from '../../admin/license-pricing/license-pricing.component';
-import {FinancialTransactionsComponent} from '../../admin/financial-transactions/financial-transactions.component';
+import { LicensePricingComponent } from '../../admin/license-pricing/license-pricing.component';
+import { FinancialTransactionsComponent } from '../../admin/financial-transactions/financial-transactions.component';
 
 @Component({
   selector: 'app-my-licenses',
@@ -60,7 +60,8 @@ export class MyLicensesComponent implements OnInit {
   data: any[] = [];
   filteredData: any[] = [];
   loading: boolean = false;
-  displayedColumns: string[] = ['icon', 'licenseNumber', 'licenseType', 'dateIssued', 'expirationDate', 'status', 'actions'];
+  displayedColumns: string[] = ['icon', 'licenseNumber', 'licenseType', 'dateIssued', 'expirationDate', 'status'];
+  applicantDisplayedColumns: string[] = ['icon', 'licenseNumber', 'licenseType', 'dateIssued', 'expirationDate', 'status'];
   managerDisplayedColumns: string[] = ['icon', 'licenseNumber', 'licenseType', 'dateIssued', 'expirationDate', 'licenseStatus', 'dateRenewed', 'status', 'actions'];
   isLicenseManager: boolean = false;
 
@@ -77,32 +78,39 @@ export class MyLicensesComponent implements OnInit {
               private authService: AuthService,
               private dialog: MatDialog) {
   }
-
+  
   ngOnInit(): void {
     this.loadData();
   }
 
   loadData(): void {
     this.loading = true;
-
+    
     // Check if current user role is applicant
     const currentUser = this.authService.getCurrentUser();
     const isApplicant = currentUser && currentUser.sysUserGroup?.name?.toLowerCase() === 'applicant';
     this.isLicenseManager = currentUser && currentUser.sysUserGroup.name.toLowerCase() == "licensing_manager";
     // Use getMyLicenses for both applicant and manager (backend handles the logic)
-    const licensePromise =this.applicationService.getLicenses();
-
+    const licensePromise = isApplicant
+      ? this.applicationService.getMyLicenses()
+      : this.applicationService.getLicenses();
+    
     licensePromise.then((data: any[]) => {
       this.data = data || [];
       console.log("data",data)
       this.filteredData = [...this.data];
       this.extractLicenseTypes();
-
+      
       // Set appropriate columns based on user role
       if (this.isLicenseManager) {
         this.displayedColumns = this.managerDisplayedColumns;
+      } else if (isApplicant) {
+        this.displayedColumns = this.applicantDisplayedColumns;
+      } else {
+        // Default for other roles (e.g., licensing officers) - show actions
+        this.displayedColumns = [...this.applicantDisplayedColumns, 'actions'];
       }
-
+      
       this.loading = false;
     }).catch(error => {
       console.error('Error loading licenses:', error);
@@ -112,11 +120,11 @@ export class MyLicensesComponent implements OnInit {
       this.loading = false;
     });
   }
-
-  action(obj:{action: string, row: any}) {
+  
+  async action(obj:{action: string, row: any}) {
     const element: CoreLicense = obj.row as CoreLicense;
     if (obj.action === 'download') {
-      this.downloadLicense(element);
+      await this.checkLicensePaymentStatus(element);
     }
   }
 
@@ -154,7 +162,7 @@ export class MyLicensesComponent implements OnInit {
     // Search filter (license number or username)
     if (this.searchText.trim()) {
       const searchLower = this.searchText.toLowerCase();
-      filtered = filtered.filter(license =>
+      filtered = filtered.filter(license => 
         license.licenseNumber?.toLowerCase().includes(searchLower)
         // license.coreLicenseApplication?.ownerName?.toLowerCase().includes(searchLower)
       );
@@ -162,7 +170,7 @@ export class MyLicensesComponent implements OnInit {
 
     // License type filter
     if (this.selectedLicenseType) {
-      filtered = filtered.filter(license =>
+      filtered = filtered.filter(license => 
         license.coreLicenseApplication?.coreLicenseType?.name === this.selectedLicenseType
       );
     }
@@ -224,127 +232,127 @@ export class MyLicensesComponent implements OnInit {
 
   getActiveFiltersCount(): number {
     let count = 0;
-
+    
     if (this.selectedLicenseType) count++;
     if (this.showExpiredOnly) count++;
     if (this.dateIssuedFrom) count++;
     if (this.dateIssuedTo) count++;
-
+    
     return count;
   }
 
   getLicenseIcon(license: CoreLicense): string {
     const licenseType = license.coreLicenseApplication?.coreLicenseType?.name?.toLowerCase();
-
+    
     // Ground Water License types
     if (licenseType?.includes('ground water')) {
       return 'water_drop';
     }
-
-    // Surface Water License types
+    
+    // Surface Water License types  
     if (licenseType?.includes('surface water')) {
       return 'waves';
     }
-
+    
     // Effluent Discharge Permit types
     if (licenseType?.includes('effluent discharge')) {
       return 'science';
     }
-
+    
     // Drilling Permit types
     if (licenseType?.includes('drilling')) {
       return 'engineering';
     }
-
+    
     // Borehole Construction/related permits
     if (licenseType?.includes('borehole')) {
       return 'build';
     }
-
+    
     // Provisional license
     if (licenseType?.includes('provisional')) {
       return 'pending';
     }
-
+    
     // Transfer licenses (any type)
     if (licenseType?.includes('transfer')) {
       return 'swap_horiz';
     }
-
+    
     // Renewal licenses (any type)
     if (licenseType?.includes('renewal')) {
       return 'refresh';
     }
-
+    
     // Variation licenses (any type)
     if (licenseType?.includes('variation')) {
       return 'tune';
     }
-
+    
     // Relocation permits
     if (licenseType?.includes('relocation')) {
       return 'place';
     }
-
+    
     // Rehabilitation permits
     if (licenseType?.includes('rehabilitation')) {
       return 'build_circle';
     }
-
+    
     return 'description';
   }
 
   getLicenseColor(license: CoreLicense): string {
     const licenseType = license.coreLicenseApplication?.coreLicenseType?.name?.toLowerCase();
-
+    
     // Priority order: Action type first, then resource type
-
+    
     // Action-based colors (higher priority)
     if (licenseType?.includes('transfer')) {
       return '#9C27B0'; // Purple
     }
-
+    
     if (licenseType?.includes('renewal')) {
       return '#00BCD4'; // Cyan
     }
-
+    
     if (licenseType?.includes('variation')) {
       return '#E91E63'; // Pink
     }
-
+    
     if (licenseType?.includes('relocation')) {
       return '#FF5722'; // Deep Orange
     }
-
+    
     if (licenseType?.includes('rehabilitation')) {
       return '#8BC34A'; // Light Green
     }
-
+    
     if (licenseType?.includes('provisional')) {
       return '#FFC107'; // Amber
     }
-
+    
     // Resource-based colors (for "New" licenses and others)
     if (licenseType?.includes('ground water')) {
       return '#4CAF50'; // Green
     }
-
+    
     if (licenseType?.includes('surface water')) {
       return '#2196F3'; // Blue
     }
-
+    
     if (licenseType?.includes('effluent discharge')) {
       return '#FF9800'; // Orange
     }
-
+    
     if (licenseType?.includes('drilling')) {
       return '#795548'; // Brown
     }
-
+    
     if (licenseType?.includes('borehole')) {
       return '#607D8B'; // Blue Grey
     }
-
+    
     return '#9E9E9E'; // Grey (default)
   }
 
@@ -462,5 +470,50 @@ export class MyLicensesComponent implements OnInit {
     } else {
       return parts.slice(0, -1).join(' ') + ' ' + parts[parts.length - 1];
     }
+  }
+
+  async checkLicensePaymentStatus(license: CoreLicense): Promise<void> {
+    console.log('License object:', license);
+    console.log('License ID:', license.id);
+    
+    // Check if the license application has payment information
+    const application = license.coreLicenseApplication;
+    if (!application || !license.id) {
+      console.log('No application or license ID found');
+      this.showPaymentRequiredMessage();
+      return;
+    }
+
+    // Check if license fees have been paid for approved applications
+    const applicationStatus = application.coreApplicationStatus?.name?.toLowerCase();
+    console.log('Application status:', applicationStatus);
+    
+    if (applicationStatus === 'approved') {
+      try {
+        // Make backend API call to check actual payment status
+        console.log('Calling backend for license ID:', license.id);
+        const response = await this.applicationService.getLicenseData(Number(license.id));
+        console.log('Backend response:', response);
+        
+        // If license is available without payment/verification issues, proceed with download
+        if (response && !response.paymentRequired && !response.verificationPending) {
+          console.log('Payment verified, proceeding with download');
+          this.downloadLicense(license);
+        } else {
+          console.log('Payment required or verification pending');
+          this.showPaymentRequiredMessage();
+        }
+      } catch (error) {
+        console.error('Error checking license payment status:', error);
+        this.showPaymentRequiredMessage();
+      }
+    } else {
+      console.log('Application not approved');
+      this.showPaymentRequiredMessage();
+    }
+  }
+
+  showPaymentRequiredMessage(): void {
+    this.notificationService.coreError('Payment Required', 'License needs to be paid for, to be able to download.');
   }
 }

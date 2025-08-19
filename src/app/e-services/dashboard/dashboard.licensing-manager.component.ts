@@ -151,13 +151,13 @@ Chart.register(...registerables);
 
             <button mat-stroked-button
                     class="!h-auto !justify-start text-start !p-2 !border-gray-200 dark:!border-gray-700 !rounded-sm"
-                    (click)="navigateToTeamPerformance()">
+                    (click)="navigateToLicences()">
               <div class="flex items-center">
                 <div class="flex items-start gap-2">
                   <mat-icon>group</mat-icon>
                   <div>
-                    <h3>Team Performance</h3>
-                    <p class="text-xs text-gray-500">Monitor team productivity and performance</p>
+                    <h3>Licences</h3>
+                    <p class="text-xs text-gray-500">Approved Licenses</p>
                   </div>
                 </div>
               </div>
@@ -177,19 +177,19 @@ Chart.register(...registerables);
               </div>
             </button>
 
-            <button mat-stroked-button
-                    class="!h-auto !justify-start text-start !p-2 !border-gray-200 dark:!border-gray-700 !rounded-sm"
-                    (click)="navigateToFinancialReports()">
-              <div class="flex items-center">
-                <div class="flex items-start gap-2">
-                  <mat-icon>calendar_today</mat-icon>
-                  <div>
-                    <h3>Financial Reports</h3>
-                    <p class="text-xs text-gray-500">Review and approve pending financial years</p>
-                  </div>
-                </div>
-              </div>
-            </button>
+<!--            <button mat-stroked-button-->
+<!--                    class="!h-auto !justify-start text-start !p-2 !border-gray-200 dark:!border-gray-700 !rounded-sm"-->
+<!--                    (click)="navigateToFinancialReports()">-->
+<!--              <div class="flex items-center">-->
+<!--                <div class="flex items-start gap-2">-->
+<!--                  <mat-icon>calendar_today</mat-icon>-->
+<!--                  <div>-->
+<!--                    <h3>Financial Reports</h3>-->
+<!--                    <p class="text-xs text-gray-500">Review and approve pending financial years</p>-->
+<!--                  </div>-->
+<!--                </div>-->
+<!--              </div>-->
+<!--            </button>-->
 
 
           </div>
@@ -340,16 +340,16 @@ export class DashboardLicensingManagerComponent implements OnInit {
     this.router.navigate(['/e-services/applications']);
   }
 
-  navigateToTeamPerformance() {
-    this.router.navigate(['/licensing-manager/team-performance']);
+  navigateToLicences() {
+    this.router.navigate(['/e-services/licenses']);
   }
 
   navigateToFinancialReports() {
-    this.router.navigate(['/accountant/financial-reports']);
+    this.router.navigate(['/e-services/accountant/financial-reports']);
   }
 
   navigateToReports() {
-    this.router.navigate(['/licensing-manager/management-reports']);
+    this.router.navigate(['/e-services/licensing-manager/management-reports']);
   }
 
   ngOnDestroy() {

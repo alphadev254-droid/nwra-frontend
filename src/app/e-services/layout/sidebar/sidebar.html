@@ -7,7 +7,7 @@
 
 <!-- Sidebar -->
 <aside
-  class="bg-white rounded-r-lg  fixed inset-y-0 left-0 w-64 transform top-0 bottom-0 dark:bg-gray-800 flex-shrink-0 transition-all duration-300 ease-in-out z-50 flex flex-col overflow-hidden"
+  class="bg-white rounded-r-lg  fixed inset-y-0 left-0 w-64 transform top-0 bottom-0 dark:bg-gray-800 flex-shrink-0 transition-transform duration-200 ease-out z-50 flex flex-col overflow-hidden"
   [class]="isMobile ?
       '' + (isSidebarOpen ? 'translate-x-0' : '-translate-x-full') :
       'w-64'"
@@ -16,7 +16,7 @@
   <!-- Logo Section -->
   <div class="p-6 border-b border-gray-200 dark:border-gray-700">
     <div class="flex items-center space-x-3">
-      <img src="/images/logo_docs.png" alt="NRWA" class="h-10 w-10" />
+      <img src="/images/logo_docs.png" alt="NRWA" class="h-10 w-10"/>
       <div>
         <h1 class="text-lg font-bold text-gray-800 dark:text-gray-100">E-Water Portal</h1>
         <p class="text-xs text-gray-600 dark:text-gray-400">NRWA System</p>
@@ -25,7 +25,8 @@
   </div>
 
   <!-- Navigation Menu -->
-  <nav class="py-4 flex-1 overflow-hidden hover:overflow-y-auto scrollbar-thin scrollbar-thumb-gray-300 dark:scrollbar-thumb-gray-600 scrollbar-track-transparent">
+  <nav
+    class="py-4 flex-1 overflow-hidden hover:overflow-y-auto scrollbar-thin scrollbar-thumb-gray-300 dark:scrollbar-thumb-gray-600 scrollbar-track-transparent">
     <ul class="space-y-1">
       <li *ngFor="let menu of menuList; let i = index">
         <!-- Parent Menu Item -->
@@ -35,8 +36,10 @@
              routerLinkActive="!bg-blue-100  dark:!bg-blue-900/30 !text-blue-700 dark:!text-blue-300"
              [routerLinkActiveOptions]="{exact: true}"
              class="flex items-center !justify-start !py-6 !rounded-none w-full !rounded-r-full !text-gray-700 dark:!text-gray-300 hover:!bg-gray-100 dark:hover:!bg-gray-700 hover:!text-gray-900 dark:hover:!text-white transition-all duration-200 group">
-            <mat-icon class="!text-blue-600 dark:!text-blue-400 mr-3 group-hover:scale-110 transition-transform">{{menu.icon}}</mat-icon>
-            <span class="text-sm font-medium">{{menu.text}}</span>
+            <mat-icon
+              class="!text-blue-600 dark:!text-blue-400 mr-3 group-hover:scale-110 transition-transform">{{ menu.icon }}
+            </mat-icon>
+            <span class="text-sm font-medium">{{ menu.text }}</span>
           </a>
         </div>
 
@@ -45,11 +48,14 @@
           <button matButton (click)="toggleMenu(menu.id)"
                   class="!rounded-none w-full !rounded-r-full flex items-center !justify-between !px-4 !py-6 !text-gray-700 dark:!text-gray-300 hover:!bg-gray-100 dark:hover:!bg-gray-700 hover:!text-gray-900 dark:!hover:text-white transition-all duration-200 group">
             <div class="flex items-center">
-              <mat-icon class="!text-blue-600 dark:!text-blue-400 mr-3 group-hover:scale-110 transition-transform">{{menu.icon}}</mat-icon>
-              <span class="text-sm font-medium">{{menu.text}}</span>
+              <mat-icon
+                class="!text-blue-600 dark:!text-blue-400 mr-3 group-hover:scale-110 transition-transform">{{ menu.icon }}
+              </mat-icon>
+              <span class="text-sm font-medium">{{ menu.text }}</span>
             </div>
             <mat-icon class="!text-gray-400 order-2 transition-transform duration-200"
-                      [class.rotate-180]="isMenuExpanded(menu.id)">expand_more</mat-icon>
+                      [class.rotate-180]="isMenuExpanded(menu.id)">expand_more
+            </mat-icon>
           </button>
 
           <!-- Nested Items with Connecting Lines -->
@@ -63,8 +69,9 @@
                 <!-- Horizontal Line -->
                 <div class="absolute left-4 top-1/2 w-4 h-px bg-gray-300 dark:bg-gray-600"></div>
                 <!-- Dot -->
-                <div class="absolute left-.5 top-1/2 flex items-center justify-center aspect-square w-8 h-8 bg-blue-50 ring ring-blue-100 border border-white  dark:bg-blue-400 rounded-full transform -translate-y-1/2">
-                  <mat-icon class="!text-blue-500 dark:!text-blue-300 text-lg">{{submenu.icon}}</mat-icon>
+                <div
+                  class="absolute left-.5 top-1/2 flex items-center justify-center aspect-square w-8 h-8 bg-blue-50 ring ring-blue-100 border border-white  dark:bg-blue-400 rounded-full transform -translate-y-1/2">
+                  <mat-icon class="!text-blue-500 dark:!text-blue-300 text-lg">{{ submenu.icon }}</mat-icon>
                 </div>
 
                 <div class="pl-8">
@@ -74,7 +81,7 @@
                      [class.is-active]="isLinkActive2(submenu.link)"
                      class="flex items-center !justify-start  pr-4 py-2  !rounded-none w-full !rounded-r-full !text-gray-600 dark:!text-gray-400 hover:!bg-gray-50 dark:hover:!bg-gray-700 hover:!text-gray-900 dark:hover:!text-white transition-all duration-200">
 
-                    <span class="text-sm">{{submenu.text}}</span>
+                    <span class="text-sm">{{ submenu.text }}</span>
                   </a>
                 </div>
               </li>
@@ -84,18 +91,4 @@
       </li>
     </ul>
   </nav>
-
-  <!-- Quick Actions -->
-  <div class="p-4 border-t border-gray-200 dark:border-gray-700 flex-shrink-0">
-    <div class="bg-blue-50 dark:bg-blue-900/20 rounded-lg p-4">
-      <h3 class="text-sm font-medium text-blue-900 dark:text-blue-300 mb-2">Quick Actions</h3>
-      <button class="w-full text-left text-sm text-blue-700 dark:text-blue-400 hover:text-blue-900 dark:hover:text-blue-300 mb-2">
-        + New Application
-      </button>
-      <button class="w-full text-left text-sm text-blue-700 dark:text-blue-400 hover:text-blue-900 dark:hover:text-blue-300">
-        View Reports
-      </button>
-    </div>
-  </div>
-
 </aside>

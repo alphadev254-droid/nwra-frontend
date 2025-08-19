@@ -1,10 +1,10 @@
 import {Component, OnInit, HostListener, inject, ChangeDetectorRef} from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { Router, RouterModule, NavigationEnd } from '@angular/router';
-import { MatDialog } from '@angular/material/dialog';
-import { filter } from 'rxjs/operators';
+import {CommonModule} from '@angular/common';
+import {Router, RouterModule, NavigationEnd} from '@angular/router';
+import {MatDialog} from '@angular/material/dialog';
+import {filter} from 'rxjs/operators';
 import {Sidebar} from './sidebar/sidebar';
-import { SearchDialog } from './search-dialog/search-dialog';
+import {SearchDialog} from './search-dialog/search-dialog';
 import {CustomBreadcrumbComponent} from '../../shared/components/custom-breadcrumb/custom-breadcrumb.component';
 import {SysUserAccount} from '../../shared/schema/sys-user-account';
 import {AuthGuard} from '../../shared/guards/auth.guard';
@@ -81,8 +81,8 @@ export class Layout implements OnInit {
 
   private checkScreenSize(): void {
     this.isMobile = window.innerWidth < 768; // md breakpoint
-    if (!this.isMobile) {
-      this.isSidebarOpen = false; // Always show sidebar on desktop
+    if (this.isMobile) {
+      this.isSidebarOpen = false; // Close sidebar on mobile by default
     }
   }
 
@@ -93,6 +93,7 @@ export class Layout implements OnInit {
   }
 
   toggleSidebar(): void {
+    console.log("")
     this.isSidebarOpen = !this.isSidebarOpen;
   }
 

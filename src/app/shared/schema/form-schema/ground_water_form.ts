@@ -17,7 +17,7 @@ export const GROUND_WATER_APPLICATION_FORM = {
                 {
                     type: "panel",
                     name: "clientPanel",
-                    title: "1. Names and addresses of client",
+                    title: "Names and addresses of client",
                     elements: [
                         {
                             type: "text",
@@ -64,7 +64,7 @@ export const GROUND_WATER_APPLICATION_FORM = {
                 {
                     type: "panel",
                     name: "landPanel",
-                    title: "2. Land requiring water",
+                    title: "Land requiring water",
                     elements: [
 
                         {
@@ -77,7 +77,7 @@ export const GROUND_WATER_APPLICATION_FORM = {
                         {
                             type: "text",
                             name: "waterUseLandowner",
-                            title: "(ii) use of water exists",
+                            title: "use of water exists",
                             isRequired: true
                         },
                         {
@@ -157,7 +157,7 @@ export const GROUND_WATER_APPLICATION_FORM = {
                 {
                     type: "panel",
                     name: "sourcePanel",
-                    title: "3. Source of water",
+                    title: "Source of water",
                     elements: [
                         {
                             type: "radiogroup",
@@ -187,7 +187,7 @@ export const GROUND_WATER_APPLICATION_FORM = {
                 {
                     type: "panel",
                     name: "boreholePanel",
-                    title: "4. Details of the borehole",
+                    title: "Details of the borehole",
                     visibleIf: "{waterSource} = 'Borehole'",
                     elements: [
                         {
@@ -233,7 +233,7 @@ export const GROUND_WATER_APPLICATION_FORM = {
                 {
                     type: "panel",
                     name: "usePanel",
-                    title: "5. Quantity (m³/day) and Use of water",
+                    title: "Quantity (m³/day) and Use of water",
                     elements: [
                         {
                             type: "matrixdynamic",
@@ -369,7 +369,7 @@ export const GROUND_WATER_APPLICATION_FORM = {
                 {
                     type: "panel",
                     name: "otherInfoPanel",
-                    title: "7. Other information",
+                    title: "Other information",
                     elements: [
                         {
                             type: "checkbox",

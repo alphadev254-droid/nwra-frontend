@@ -33,7 +33,7 @@ export const EFFLUENT_DISCHARGE_PERMIT_FORM = {
                 {
                     type: "panel",
                     name: "clientPanel",
-                    title: "1. Name and addresses of the client",
+                    title: "Name and addresses of the client",
                     elements: [
                         {
                             type: "text",
@@ -80,7 +80,7 @@ export const EFFLUENT_DISCHARGE_PERMIT_FORM = {
                 {
                     type: "panel",
                     name: "landPanel",
-                    title: "2. Land related to this application",
+                    title: "Land related to this application",
                     elements: [
                         {
                             type: "text",
@@ -171,7 +171,7 @@ export const EFFLUENT_DISCHARGE_PERMIT_FORM = {
                 {
                     type: "panel",
                     name: "naturePanel",
-                    title: "3. Nature of discharge",
+                    title: "Nature of discharge",
                     elements: [
                         {
                             type: "checkbox",
@@ -200,19 +200,19 @@ export const EFFLUENT_DISCHARGE_PERMIT_FORM = {
                                 {
                                     type: "text",
                                     name: "maxDailyQuantity",
-                                    title: "(a) maximum quantity it is proposed to discharge in one day (m³/day)",
+                                    title: "maximum quantity it is proposed to discharge in one day (m³/day)",
                                     inputType: "number"
                                 },
                                 {
                                     type: "text",
                                     name: "highestDischargeRate",
-                                    title: "(b) highest rate at which it is proposed to operate the discharges (l/sec.)",
+                                    title: "highest rate at which it is proposed to operate the discharges (l/sec.)",
                                     inputType: "number"
                                 },
                                 {
                                     type: "text",
                                     name: "dischargePeriods",
-                                    title: "(c) periods during which discharge will take place"
+                                    title: "periods during which discharge will take place"
                                 }
                             ]
                         },
@@ -245,7 +245,7 @@ export const EFFLUENT_DISCHARGE_PERMIT_FORM = {
                 {
                     type: "panel",
                     name: "meansPanel",
-                    title: "4. Means of discharge",
+                    title: "Means of discharge",
                     elements: [
                         {
                             type: "radiogroup",
@@ -280,12 +280,12 @@ export const EFFLUENT_DISCHARGE_PERMIT_FORM = {
                 {
                     type: "panel",
                     name: "technicalPanel",
-                    title: "5. Technical details of the discharge",
+                    title: "Technical details of the discharge",
                     elements: [
                         {
                             type: "panel",
                             name: "pipeDetails",
-                            title: "(a) For pipes, channels, wells and boreholes",
+                            title: "For pipes, channels, wells and boreholes",
                             visibleIf: "{dischargeMeans} = 'Pipe' or {dischargeMeans} = 'Brook' or {dischargeMeans} = 'Borehole' or {dischargeMeans} = 'Well' or {dischargeMeans} = 'Culvert'",
                             elements: [
                                 {
@@ -304,7 +304,7 @@ export const EFFLUENT_DISCHARGE_PERMIT_FORM = {
                         {
                             type: "panel",
                             name: "subirrigationDetails",
-                            title: "(b) For subirrigation systems, soakaway pits, wells and boreholes",
+                            title: "For subirrigation systems, soakaway pits, wells and boreholes",
                             visibleIf: "{dischargeMeans} = 'Subirrigation system' or {dischargeMeans} = 'Soakaway' or {dischargeMeans} = 'Well' or {dischargeMeans} = 'Borehole' or {dischargeMeans} = 'Soakaway and subirrigation system'",
                             elements: [
                                 {
@@ -323,7 +323,7 @@ export const EFFLUENT_DISCHARGE_PERMIT_FORM = {
                         {
                             type: "panel",
                             name: "boreholeDetails",
-                            title: "(c) For boreholes",
+                            title: "For boreholes",
                             visibleIf: "{dischargeMeans} = 'Borehole'",
                             elements: [
                                 {
@@ -442,7 +442,7 @@ export const EFFLUENT_DISCHARGE_PERMIT_FORM = {
                 {
                     type: "panel",
                     name: "otherInfoPanel",
-                    title: "8. Other information",
+                    title: "Other information",
                     elements: [
                         {
                             type: "radiogroup",
@@ -625,7 +625,7 @@ export const EFFLUENT_DISCHARGE_PERMIT_FORM = {
                         {
                             type: "text",
                             name: "allYearPopulation",
-                            title: "(a) State the population served/population equivalent/estimated population - All year"
+                            title: "State the population served/population equivalent/estimated population - All year"
                         },
                         {
                             type: "text",
@@ -640,7 +640,7 @@ export const EFFLUENT_DISCHARGE_PERMIT_FORM = {
                         {
                             type: "comment",
                             name: "treatmentPlantDetails",
-                            title: "(b) Give details of the treatment plant to be used. Attach extra sheets if necessary."
+                            title: "Give details of the treatment plant to be used. Attach extra sheets if necessary."
                         }
                     ]
                 },
@@ -682,7 +682,7 @@ export const EFFLUENT_DISCHARGE_PERMIT_FORM = {
                         {
                             type: "comment",
                             name: "processDescription",
-                            title: "(a) Describe the process(es) from which the waste arises and the characteristics of the trade waste including the maximum, minimum and mean values of COD, BOD and SS of the waste."
+                            title: "Describe the process(es) from which the waste arises and the characteristics of the trade waste including the maximum, minimum and mean values of COD, BOD and SS of the waste."
                         },
                         {
                             type: "text",
@@ -698,7 +698,7 @@ export const EFFLUENT_DISCHARGE_PERMIT_FORM = {
                         {
                             type: "radiogroup",
                             name: "containsHazardous",
-                            title: "(d) Does the waste contain any of the following?",
+                            title: "Does the waste contain any of the following?",
                             choices: ["Yes", "No"]
                         },
                         {
@@ -745,7 +745,7 @@ export const EFFLUENT_DISCHARGE_PERMIT_FORM = {
                         {
                             type: "comment",
                             name: "otherChemicalComponents",
-                            title: "(e) Give details of any other significant chemical components contained in the waste, especially of any wastes containing chemical components controlled under the Environment Management Act or any other law in force (attach separate sheet)."
+                            title: "Give details of any other significant chemical components contained in the waste, especially of any wastes containing chemical components controlled under the Environment Management Act or any other law in force (attach separate sheet)."
                         },
                         {
                             type: "checkbox",

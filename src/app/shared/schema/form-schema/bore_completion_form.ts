@@ -16,8 +16,8 @@ export const BOREHORE_COMPLETION_FORM = {
             title: "Type of water point:",
             isRequired: true,
             choices: [
-              { value: "wetBorehole", text: "(i) Wet Borehole" },
-              { value: "dryBorehole", text: "(ii) Dry Borehole" },
+              { value: "wetBorehole", text: "Wet Borehole" },
+              { value: "dryBorehole", text: "Dry Borehole" },
               { value: "dugWell", text: "Dug well" },
               { value: "protectedShallowWell", text: "Protected Shallow Well fitted with pump" },
               { value: "augeredShallowWell", text: "Augered shallow well" }

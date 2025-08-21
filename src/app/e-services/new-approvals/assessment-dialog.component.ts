@@ -999,7 +999,7 @@ export class AssessmentDialogComponent implements OnInit {
 
     onSubmit() {
         if (this.isSubmitting || !this.isFormValid()) return;
-        
+
         this.isSubmitting = true;
         const result = {
             action: this.data.isEditMode ? 'update' : 'submit',
@@ -1012,7 +1012,7 @@ export class AssessmentDialogComponent implements OnInit {
             recommendedDate: this.recommendedDate,
             scheduleNotes: this.scheduleNotes
         };
-        this.dialogRef.close(result);
+        this.dialogRef.close();
     }
 
 }

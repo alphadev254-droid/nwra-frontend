@@ -24,8 +24,8 @@ import {MatCardModule} from '@angular/material/card';
 import {MatMenuModule} from '@angular/material/menu';
 import {MatBadgeModule} from '@angular/material/badge';
 import {MatTabsModule} from '@angular/material/tabs';
-import { LicensePricingComponent } from '../admin/license-pricing/license-pricing.component';
-import { FinancialTransactionsComponent } from '../admin/financial-transactions/financial-transactions.component';
+import {LicensePricingComponent} from '../admin/license-pricing/license-pricing.component';
+import {FinancialTransactionsComponent} from '../admin/financial-transactions/financial-transactions.component';
 import {InvoicePreviewDialogComponent} from '../my-applications/dialogs/invoice-preview-dialog.component';
 
 @Component({
@@ -98,7 +98,7 @@ export class MyLicensesComponent implements OnInit {
 
     licensePromise.then((data: any[]) => {
       this.data = data || [];
-      console.log("data",data)
+      console.log("data", data)
       this.filteredData = [...this.data];
       this.extractLicenseTypes();
 
@@ -122,7 +122,7 @@ export class MyLicensesComponent implements OnInit {
     });
   }
 
-  async action(obj:{action: string, row: any}) {
+  async action(obj: { action: string, row: any }) {
     const element: CoreLicense = obj.row as CoreLicense;
     if (obj.action === 'download') {
       await this.checkLicensePaymentStatus(element);
@@ -164,7 +164,7 @@ export class MyLicensesComponent implements OnInit {
     if (this.searchText.trim()) {
       const searchLower = this.searchText.toLowerCase();
       filtered = filtered.filter(license =>
-        license.licenseNumber?.toLowerCase().includes(searchLower)
+          license.licenseNumber?.toLowerCase().includes(searchLower)
         // license.coreLicenseApplication?.ownerName?.toLowerCase().includes(searchLower)
       );
     }
@@ -474,13 +474,10 @@ export class MyLicensesComponent implements OnInit {
   }
 
   async checkLicensePaymentStatus(license: CoreLicense): Promise<void> {
-    console.log('License object:', license);
-    console.log('License ID:', license.id);
 
     // Check if the license application has payment information
     const application = license.coreLicenseApplication;
     if (!application || !license.id) {
-      console.log('No application or license ID found');
       this.showPaymentRequiredMessage();
       return;
     }
@@ -491,10 +488,7 @@ export class MyLicensesComponent implements OnInit {
 
     if (applicationStatus === 'approved') {
       try {
-        // Make backend API call to check actual payment status
-        console.log('Calling backend for license ID:', license.id);
         const response = await this.applicationService.getLicenseData(Number(license.id));
-        console.log('Backend response:', response);
 
         // If license is available without payment/verification issues, proceed with download
         if (response && !response.paymentRequired && !response.verificationPending) {

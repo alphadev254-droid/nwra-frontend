@@ -11,6 +11,7 @@ import {AuthService} from '../../../shared/services/auth.service';
 import {SysUserAccount} from '../../../shared/schema/sys-user-account';
 import {LicenseWrapperComponent} from '../../../components/ui/license/license-wrapper.component';
 import {InvoiceWrapperComponent} from '../../../components/ui/invoice/invoice-wrapper.component';
+import {application} from 'express';
 
 @Component({
     selector: 'app-invoice-preview-dialog',
@@ -84,7 +85,7 @@ import {InvoiceWrapperComponent} from '../../../components/ui/invoice/invoice-wr
                         <p *ngIf="showPaymentRequired && !isLicenseManager" class="hint">{{ getHintMessage() }}</p>
                     </div>
 
-                    <app-license-wrapper *ngIf="permitData && !loading && !error" [permitDataInput]="permitData"
+                    <app-license-wrapper [cA]="data.application" *ngIf="permitData && !loading && !error" [permitDataInput]="permitData"
                                          #licenseWrapperRef></app-license-wrapper>
                 </div>
 

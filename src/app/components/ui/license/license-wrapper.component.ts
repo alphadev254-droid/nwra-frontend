@@ -1,6 +1,17 @@
-import { Component, Input, OnInit, ViewChild, AfterViewInit, ChangeDetectorRef, OnChanges, SimpleChanges } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { PermitComponent } from './license.component';
+import {
+  Component,
+  Input,
+  OnInit,
+  ViewChild,
+  AfterViewInit,
+  ChangeDetectorRef,
+  OnChanges,
+  SimpleChanges
+} from '@angular/core';
+import {CommonModule} from '@angular/common';
+import {PermitComponent} from './license.component';
+import {CoreLicenseApplication} from '../../../shared/schema/core-license-application';
+import {application} from 'express';
 
 @Component({
   selector: 'app-license-wrapper',
@@ -12,9 +23,11 @@ import { PermitComponent } from './license.component';
 })
 export class LicenseWrapperComponent implements OnInit, AfterViewInit, OnChanges {
   @Input() permitDataInput: any = null;
+  @Input() cA: CoreLicenseApplication = null;
   @ViewChild('licenseRef') licenseComponent!: PermitComponent;
 
-  constructor(private cdr: ChangeDetectorRef) {}
+  constructor(private cdr: ChangeDetectorRef) {
+  }
 
   ngOnInit() {
     // Initialize data preparation
@@ -95,10 +108,10 @@ Valid: ${component.permitData.issueDate} to ${component.permitData.expiryDate}`;
     if (!dateString) return '';
     try {
       const date = new Date(dateString);
-      return date.toLocaleDateString('en-GB', { 
-        day: 'numeric', 
-        month: 'long', 
-        year: 'numeric' 
+      return date.toLocaleDateString('en-GB', {
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric'
       });
     } catch {
       return dateString;

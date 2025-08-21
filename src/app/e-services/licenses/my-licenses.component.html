@@ -13,14 +13,14 @@
           <!-- Search Input -->
           <mat-form-field appearance="outline" class="search-field">
             <mat-label>Search</mat-label>
-            <input matInput [(ngModel)]="searchText" (ngModelChange)="onSearchChange()" 
+            <input matInput [(ngModel)]="searchText" (ngModelChange)="onSearchChange()"
                    placeholder="License number or username">
             <mat-icon matSuffix>search</mat-icon>
           </mat-form-field>
 
           <!-- Filter Dropdown with Badge -->
-          <button mat-button [matMenuTriggerFor]="filterMenu" class="filter-button" 
-                  [matBadge]="getActiveFiltersCount()" 
+          <button mat-button [matMenuTriggerFor]="filterMenu" class="filter-button"
+                  [matBadge]="getActiveFiltersCount()"
                   [matBadgeHidden]="getActiveFiltersCount() === 0"
                   matBadgeColor="accent">
             <mat-icon>filter_list</mat-icon>
@@ -30,7 +30,7 @@
           <!-- Filter Menu -->
           <mat-menu #filterMenu="matMenu" class="filter-menu">
             <div class="filter-content" (click)="$event.stopPropagation()">
-              
+
               <!-- License Type Filter -->
               <mat-form-field appearance="outline" class="menu-field">
                 <mat-label>License Type</mat-label>
@@ -52,7 +52,7 @@
               <!-- Date Range Filters -->
               <mat-form-field appearance="outline" class="menu-field">
                 <mat-label>Date Issued From</mat-label>
-                <input matInput [matDatepicker]="fromPicker" [(ngModel)]="dateIssuedFrom" 
+                <input matInput [matDatepicker]="fromPicker" [(ngModel)]="dateIssuedFrom"
                        (ngModelChange)="onDateChange()">
                 <mat-datepicker-toggle matSuffix [for]="fromPicker"></mat-datepicker-toggle>
                 <mat-datepicker #fromPicker></mat-datepicker>
@@ -60,7 +60,7 @@
 
               <mat-form-field appearance="outline" class="menu-field">
                 <mat-label>Date Issued To</mat-label>
-                <input matInput [matDatepicker]="toPicker" [(ngModel)]="dateIssuedTo" 
+                <input matInput [matDatepicker]="toPicker" [(ngModel)]="dateIssuedTo"
                        (ngModelChange)="onDateChange()">
                 <mat-datepicker-toggle matSuffix [for]="toPicker"></mat-datepicker-toggle>
                 <mat-datepicker #toPicker></mat-datepicker>
@@ -79,7 +79,7 @@
 
         <div class="table-container">
           <table mat-table [dataSource]="filteredData" class="licenses-table">
-            
+
             <!-- Icon Column -->
             <ng-container matColumnDef="icon">
               <th mat-header-cell *matHeaderCellDef class="icon-header"></th>
@@ -112,7 +112,7 @@
             <ng-container matColumnDef="expirationDate">
               <th mat-header-cell *matHeaderCellDef>Expiration Date</th>
               <td mat-cell *matCellDef="let license" class="expiration-cell">
-                <span class="expiration-date" 
+                <span class="expiration-date"
                       (click)="showDaysToExpire(license)"
                       [matTooltip]="'Click to see days remaining'"
                       matTooltipPosition="above">
@@ -153,7 +153,7 @@
             <ng-container matColumnDef="actions">
               <th mat-header-cell *matHeaderCellDef>Actions</th>
               <td mat-cell *matCellDef="let license">
-                <button mat-icon-button 
+                <button mat-icon-button
                         (click)="action({action: 'download', row: license})"
                         matTooltip="Download License">
                   <mat-icon>more_vertical</mat-icon>
@@ -167,13 +167,13 @@
         </div>
       </div>
     </mat-tab>
-    
+
     <mat-tab label="License Pricing">
       <div class="tab-content">
         <app-license-pricing></app-license-pricing>
       </div>
     </mat-tab>
-    
+
     <mat-tab label="Financial Transactions">
       <div class="tab-content">
         <app-financial-transactions></app-financial-transactions>
@@ -193,14 +193,14 @@
       <!-- Search Input -->
       <mat-form-field appearance="outline" class="search-field">
         <mat-label>Search</mat-label>
-        <input matInput [(ngModel)]="searchText" (ngModelChange)="onSearchChange()" 
+        <input matInput [(ngModel)]="searchText" (ngModelChange)="onSearchChange()"
                placeholder="License number or username">
         <mat-icon matSuffix>search</mat-icon>
       </mat-form-field>
 
       <!-- Filter Dropdown with Badge -->
-      <button mat-button [matMenuTriggerFor]="filterMenu2" class="filter-button" 
-              [matBadge]="getActiveFiltersCount()" 
+      <button mat-button [matMenuTriggerFor]="filterMenu2" class="filter-button"
+              [matBadge]="getActiveFiltersCount()"
               [matBadgeHidden]="getActiveFiltersCount() === 0"
               matBadgeColor="accent">
         <mat-icon>filter_list</mat-icon>
@@ -210,7 +210,7 @@
       <!-- Filter Menu -->
       <mat-menu #filterMenu2="matMenu" class="filter-menu">
         <div class="filter-content" (click)="$event.stopPropagation()">
-          
+
           <!-- License Type Filter -->
           <mat-form-field appearance="outline" class="menu-field">
             <mat-label>License Type</mat-label>
@@ -232,7 +232,7 @@
           <!-- Date Range Filters -->
           <mat-form-field appearance="outline" class="menu-field">
             <mat-label>Date Issued From</mat-label>
-            <input matInput [matDatepicker]="fromPicker2" [(ngModel)]="dateIssuedFrom" 
+            <input matInput [matDatepicker]="fromPicker2" [(ngModel)]="dateIssuedFrom"
                    (ngModelChange)="onDateChange()">
             <mat-datepicker-toggle matSuffix [for]="fromPicker2"></mat-datepicker-toggle>
             <mat-datepicker #fromPicker2></mat-datepicker>
@@ -240,7 +240,7 @@
 
           <mat-form-field appearance="outline" class="menu-field">
             <mat-label>Date Issued To</mat-label>
-            <input matInput [matDatepicker]="toPicker2" [(ngModel)]="dateIssuedTo" 
+            <input matInput [matDatepicker]="toPicker2" [(ngModel)]="dateIssuedTo"
                    (ngModelChange)="onDateChange()">
             <mat-datepicker-toggle matSuffix [for]="toPicker2"></mat-datepicker-toggle>
             <mat-datepicker #toPicker2></mat-datepicker>
@@ -259,7 +259,7 @@
 
     <div class="table-container">
       <table mat-table [dataSource]="filteredData" class="licenses-table">
-        
+
         <!-- Icon Column -->
         <ng-container matColumnDef="icon">
           <th mat-header-cell *matHeaderCellDef class="icon-header"></th>
@@ -292,7 +292,7 @@
         <ng-container matColumnDef="expirationDate">
           <th mat-header-cell *matHeaderCellDef>Expiration Date</th>
           <td mat-cell *matCellDef="let license" class="expiration-cell">
-            <span class="expiration-date" 
+            <span class="expiration-date"
                   (click)="showDaysToExpire(license)"
                   [matTooltip]="'Click to see days remaining'"
                   matTooltipPosition="above">
@@ -311,7 +311,7 @@
         <ng-container matColumnDef="actions">
           <th mat-header-cell *matHeaderCellDef>Actions</th>
           <td mat-cell *matCellDef="let license">
-            <button mat-icon-button 
+            <button mat-icon-button
                     (click)="action({action: 'download', row: license})"
                     matTooltip="Download License">
               <mat-icon>more_vertical</mat-icon>

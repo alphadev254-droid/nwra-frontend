@@ -55,7 +55,7 @@ export class DataService {
       // global: true
     },
     {
-      id: 'licenses',
+      id: 'my-licenses',
       text: 'Licenses',
       icon: 'featured_play_list',
       link : '/licenses',

@@ -1,8 +1,6 @@
 import { Component, Input, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatIconModule } from '@angular/material/icon';
-import { SysUserAccountService } from '../../../../shared/services/sys-user-account.service';
-import { CoreLicenseApplicationService } from '../../../../shared/services/core-license-application.service';
 
 @Component({
   selector: 'app-admin-metric-card',
@@ -15,49 +13,14 @@ export class AdminMetricCardComponent implements OnInit {
   @Input() title!: string;
   @Input() type!: string;
   @Input() icon!: string;
+  @Input() value: number = 0;
 
-  value: number = 0;
-  loading: boolean = true;
+  loading: boolean = false;
 
-  constructor(
-    private userService: SysUserAccountService,
-    private applicationService: CoreLicenseApplicationService
-  ) {}
+  constructor() {}
 
   ngOnInit() {
-    this.loadData();
-  }
-
-  loadData() {
-    this.loading = true;
-    
-    switch(this.type) {
-      case 'users':
-        this.userService.countAll().then(count => {
-          this.value = count;
-          this.loading = false;
-        }).catch(error => {
-          console.error('Error loading users count:', error);
-          this.value = 0;
-          this.loading = false;
-        });
-        break;
-        
-      case 'applications':
-        this.applicationService.countAll().then(count => {
-          this.value = count;
-          this.loading = false;
-        }).catch(error => {
-          console.error('Error loading applications count:', error);
-          this.value = 0;
-          this.loading = false;
-        });
-        break;
-        
-      default:
-        this.value = 0;
-        this.loading = false;
-    }
+    console.log(`Metric card loaded - ${this.type}: ${this.value}`);
   }
 
   formatNumber(num: number): string {

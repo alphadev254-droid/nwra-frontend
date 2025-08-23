@@ -131,14 +131,20 @@ import { MatRadioModule } from '@angular/material/radio';
     </mat-dialog-content>
 
     <mat-dialog-actions align="end">
-      <button mat-button (click)="onCancel()">Cancel</button>
+      <button mat-button (click)="onCancel()" [disabled]="isProcessing">Cancel</button>
       <button mat-raised-button color="warn" (click)="onReferBack()" 
-              *ngIf="decision === 'refer_back'" [disabled]="!boardMinutes?.trim()">
-        Refer Back
+              *ngIf="decision === 'refer_back'" [disabled]="!boardMinutes?.trim() || isProcessing">
+        <mat-icon *ngIf="!isProcessing">close</mat-icon>
+        <mat-icon *ngIf="isProcessing" class="spinning">refresh</mat-icon>
+        <span *ngIf="!isProcessing">Request Revision</span>
+        <span *ngIf="isProcessing">Processing...</span>
       </button>
       <button mat-raised-button color="primary" (click)="onApprove()" 
-              *ngIf="decision === 'approve'">
-        Approve Application
+              *ngIf="decision === 'approve'" [disabled]="isProcessing">
+        <mat-icon *ngIf="!isProcessing">check</mat-icon>
+        <mat-icon *ngIf="isProcessing" class="spinning">refresh</mat-icon>
+        <span *ngIf="!isProcessing">Continue Anyway</span>
+        <span *ngIf="isProcessing">Processing...</span>
       </button>
     </mat-dialog-actions>
   `,
@@ -284,6 +290,15 @@ import { MatRadioModule } from '@angular/material/radio';
       background: #f8d7da;
       border-left: 4px solid #dc3545;
     }
+
+    .spinning {
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
   `]
 })
 export class CEOApprovalDialogComponent {
@@ -291,6 +306,7 @@ export class CEOApprovalDialogComponent {
   ceoNotes: string = '';
   boardMinutes: string = '';
   selectedFiles: File[] = [];
+  isProcessing: boolean = false;
 
   constructor(
     public dialogRef: MatDialogRef<CEOApprovalDialogComponent>,
@@ -320,6 +336,9 @@ export class CEOApprovalDialogComponent {
   }
 
   onReferBack() {
+    if (this.isProcessing) return;
+    
+    this.isProcessing = true;
     const result = {
       action: 'refer_back',
       decision: this.decision,
@@ -327,10 +346,17 @@ export class CEOApprovalDialogComponent {
       boardApprovalDate: null,
       files: this.selectedFiles
     };
-    this.dialogRef.close(result);
+    
+    // Add small delay to show the loading state
+    setTimeout(() => {
+      this.dialogRef.close(result);
+    }, 500);
   }
 
   onApprove() {
+    if (this.isProcessing) return;
+    
+    this.isProcessing = true;
     const result = {
       action: 'approve',
       decision: this.decision,
@@ -338,6 +364,10 @@ export class CEOApprovalDialogComponent {
       boardApprovalDate: new Date().toISOString(),
       files: this.selectedFiles
     };
-    this.dialogRef.close(result);
+    
+    // Add small delay to show the loading state
+    setTimeout(() => {
+      this.dialogRef.close(result);
+    }, 500);
   }
 }

@@ -120,12 +120,16 @@ import { MatIconModule } from '@angular/material/icon';
     <mat-dialog-actions align="end">
       <button mat-button (click)="onCancel()">Cancel</button>
       <button mat-raised-button color="warn" (click)="onReject()" [disabled]="isRejecting || isApproving">
-        <span *ngIf="!isRejecting">{{ data.userRole === 'drs' ? 'Reject Authorization' : 'Reject Schedule' }}</span>
-        <span *ngIf="isRejecting">Rejecting...</span>
+        <mat-icon *ngIf="!isRejecting">close</mat-icon>
+        <mat-icon *ngIf="isRejecting" class="spinning">refresh</mat-icon>
+        <span *ngIf="!isRejecting">{{ data.userRole === 'drs' ? 'Request Revision' : 'Request Revision' }}</span>
+        <span *ngIf="isRejecting">Processing...</span>
       </button>
       <button mat-raised-button color="primary" (click)="onApprove()" [disabled]="isApproving || isRejecting">
-        <span *ngIf="!isApproving">{{ data.userRole === 'drs' ? 'Authorize Schedule' : 'Approve Schedule' }}</span>
-        <span *ngIf="isApproving">{{ data.userRole === 'drs' ? 'Authorizing...' : 'Approving...' }}</span>
+        <mat-icon *ngIf="!isApproving">check</mat-icon>
+        <mat-icon *ngIf="isApproving" class="spinning">refresh</mat-icon>
+        <span *ngIf="!isApproving">{{ data.userRole === 'drs' ? 'Continue Anyway' : 'Continue Anyway' }}</span>
+        <span *ngIf="isApproving">Processing...</span>
       </button>
     </mat-dialog-actions>
   `,
@@ -247,6 +251,15 @@ import { MatIconModule } from '@angular/material/icon';
       cursor: pointer;
       font-size: 12px;
     }
+
+    .spinning {
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
   `]
 })
 export class ViewAssessmentDialogComponent {
@@ -302,7 +315,11 @@ export class ViewAssessmentDialogComponent {
       managerNotes: this.managerNotes,
       files: this.selectedFiles
     };
-    this.dialogRef.close(result);
+    
+    // Add small delay to show the loading state
+    setTimeout(() => {
+      this.dialogRef.close(result);
+    }, 500);
   }
 
   onApprove() {
@@ -314,6 +331,10 @@ export class ViewAssessmentDialogComponent {
       managerNotes: this.managerNotes,
       files: this.selectedFiles
     };
-    this.dialogRef.close(result);
+    
+    // Add small delay to show the loading state
+    setTimeout(() => {
+      this.dialogRef.close(result);
+    }, 500);
   }
 }

@@ -5,11 +5,12 @@ import { MatDialogRef, MAT_DIALOG_DATA, MatDialogModule } from '@angular/materia
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
+import { MatIconModule } from '@angular/material/icon';
 
 @Component({
   selector: 'app-action-dialog',
   standalone: true,
-  imports: [CommonModule, FormsModule, MatDialogModule, MatButtonModule, MatFormFieldModule, MatInputModule],
+  imports: [CommonModule, FormsModule, MatDialogModule, MatButtonModule, MatFormFieldModule, MatInputModule, MatIconModule],
   template: `
     <h2 mat-dialog-title>{{ getActionTitle() }}</h2>
     
@@ -63,8 +64,13 @@ import { MatInputModule } from '@angular/material/input';
     </mat-dialog-content>
 
     <mat-dialog-actions align="end">
-      <button mat-button (click)="onCancel()">Cancel</button>
-      <button mat-raised-button color="primary" (click)="onSubmit()">{{ getActionTitle() }}</button>
+      <button mat-button (click)="onCancel()" [disabled]="isSubmitting">Cancel</button>
+      <button mat-raised-button color="primary" (click)="onSubmit()" [disabled]="isSubmitting">
+        <mat-icon *ngIf="!isSubmitting">send</mat-icon>
+        <mat-icon *ngIf="isSubmitting" class="spinning">refresh</mat-icon>
+        <span *ngIf="!isSubmitting">{{ getActionTitle() }}</span>
+        <span *ngIf="isSubmitting">Processing...</span>
+      </button>
     </mat-dialog-actions>
   `,
   styles: [`
@@ -121,6 +127,15 @@ import { MatInputModule } from '@angular/material/input';
       border-radius: 4px;
       font-size: 14px;
     }
+
+    .spinning {
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
   `]
 })
 export class ActionDialogComponent {
@@ -129,6 +144,7 @@ export class ActionDialogComponent {
   rentalQuantity: number = 0;
   rentalRate: number = 0;
   calculatedRental: number = 0;
+  isSubmitting: boolean = false;
 
   constructor(
     public dialogRef: MatDialogRef<ActionDialogComponent>,
@@ -157,6 +173,9 @@ export class ActionDialogComponent {
   }
 
   onSubmit() {
+    if (this.isSubmitting) return;
+    
+    this.isSubmitting = true;
     const result = {
       action: this.data.action,
       notes: this.actionNotes,
@@ -165,6 +184,10 @@ export class ActionDialogComponent {
       rate: this.rentalRate,
       calculatedRental: this.calculatedRental
     };
-    this.dialogRef.close(result);
+    
+    // Add small delay to show the loading state
+    setTimeout(() => {
+      this.dialogRef.close(result);
+    }, 500);
   }
 }

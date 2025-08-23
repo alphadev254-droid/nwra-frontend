@@ -153,13 +153,13 @@ export class NewApprovalsComponent implements OnInit {
                     try {
                         // Use appropriate endpoint based on edit mode
                         await this.submitAssessment(result, isEditMode);
-                        // Close dialog on success
-                        dialogRef.close();
                     } catch (error) {
                         // Reset loading state in dialog if it's still open
                         if (dialogRef.componentInstance) {
                             dialogRef.componentInstance.isSubmitting = false;
                         }
+                        // Reopen dialog to allow user to try again
+                        this.openAssessmentDialog();
                     }
                 }
             });
@@ -245,14 +245,14 @@ export class NewApprovalsComponent implements OnInit {
                 if (result) {
                     try {
                         await this.handleManagerReview(result);
-                        // Close dialog on success
-                        dialogRef.close();
                     } catch (error) {
                         // Reset loading states in dialog if it's still open
                         if (dialogRef.componentInstance) {
                             dialogRef.componentInstance.isApproving = false;
                             dialogRef.componentInstance.isRejecting = false;
                         }
+                        // Reopen dialog to allow user to try again
+                        this.viewAssessment();
                     }
                 }
             });
@@ -303,7 +303,12 @@ export class NewApprovalsComponent implements OnInit {
 
             dialogRef.afterClosed().subscribe(async (result) => {
                 if (result) {
-                    await this.handleDRSAuthorization(result);
+                    try {
+                        await this.handleDRSAuthorization(result);
+                    } catch (error) {
+                        // Reopen dialog to allow user to try again
+                        this.viewScheduleForAuthorization();
+                    }
                 }
             });
         } catch (error) {
@@ -348,7 +353,12 @@ export class NewApprovalsComponent implements OnInit {
 
             dialogRef.afterClosed().subscribe(async (result) => {
                 if (result) {
-                    await this.handleCEODecision(result);
+                    try {
+                        await this.handleCEODecision(result);
+                    } catch (error) {
+                        // Reopen dialog to allow user to try again
+                        this.viewForCEOApproval();
+                    }
                 }
             });
         } catch (error) {

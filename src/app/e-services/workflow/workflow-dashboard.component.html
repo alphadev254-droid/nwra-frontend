@@ -235,10 +235,12 @@
       </div>
 
       <div class="dialog-actions">
-        <button class="secondary-btn" (click)="closeActionDialog()">Cancel</button>
+        <button class="secondary-btn" (click)="closeActionDialog()" [disabled]="isProcessing">Cancel</button>
         <button class="primary-btn" (click)="executeAction()" 
-                [disabled]="(actionType === 'reject' && !actionNotes.trim()) || (actionType === 'reject_payment' && !rejectionReason.trim())">
-          {{ getActionIcon(actionType) }} {{ getActionLabel(actionType) }}
+                [disabled]="isProcessing || (actionType === 'reject' && !actionNotes.trim()) || (actionType === 'reject_payment' && !rejectionReason.trim())">
+          <div *ngIf="isProcessing" class="spinner"></div>
+          <span *ngIf="!isProcessing">{{ getActionIcon(actionType) }} {{ getActionLabel(actionType) }}</span>
+          <span *ngIf="isProcessing">Processing...</span>
         </button>
       </div>
     </div>

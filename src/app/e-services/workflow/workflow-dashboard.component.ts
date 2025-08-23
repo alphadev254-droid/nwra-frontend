@@ -34,6 +34,7 @@ export class WorkflowDashboardComponent implements OnInit {
     rate: 0,
     annualRental: 0
   };
+  isProcessing: boolean = false;
 
   constructor(
     private workflowService: WorkflowService,
@@ -133,6 +134,7 @@ export class WorkflowDashboardComponent implements OnInit {
   async executeAction() {
     if (!this.selectedApplication || !this.actionType) return;
 
+    this.isProcessing = true;
     try {
       const actionData: any = {
         notes: this.actionNotes,
@@ -160,7 +162,11 @@ export class WorkflowDashboardComponent implements OnInit {
       }
 
       this.notificationService.success('Success', `Action ${this.actionType} completed successfully`);
-      this.closeActionDialog();
+      
+      // Close dialog after showing success message
+      setTimeout(() => {
+        this.closeActionDialog();
+      }, 1500);
       
       // Reload applications
       await this.loadApplications();
@@ -168,6 +174,8 @@ export class WorkflowDashboardComponent implements OnInit {
     } catch (error) {
       console.error('Error executing action:', error);
       this.notificationService.error('Error', 'Failed to execute action');
+    } finally {
+      this.isProcessing = false;
     }
   }
 

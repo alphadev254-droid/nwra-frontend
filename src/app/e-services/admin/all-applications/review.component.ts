@@ -484,18 +484,22 @@ export class RevisionRequestDialogComponent {
                         <button
                                 mat-stroked-button
                                 (click)="requestRevision()"
-                                class="px-4 py-2 border-blue-500 text-blue-600 hover:bg-blue-50 font-medium transition-colors duration-200 flex items-center justify-center gap-2"
+                                [disabled]="loadingRevision || loadingContinue"
+                                class="px-4 py-2 border-blue-500 text-blue-600 hover:bg-blue-50 disabled:opacity-50 disabled:cursor-not-allowed font-medium transition-colors duration-200 flex items-center justify-center gap-2"
                         >
-                            <mat-icon class="text-sm">edit</mat-icon>
-                            <span class="text-sm">Request Revision</span>
+                            <div *ngIf="loadingRevision" class="animate-spin rounded-full h-4 w-4 border-2 border-blue-600 border-t-transparent"></div>
+                            <mat-icon *ngIf="!loadingRevision" class="text-sm">edit</mat-icon>
+                            <span class="text-sm">{{ loadingRevision ? 'Processing...' : 'Request Revision' }}</span>
                         </button>
                         <button
                                 mat-stroked-button
                                 (click)="continueAnyway()"
-                                class="px-4 py-2 border-green-600 text-green-600 hover:bg-green-50 font-medium transition-colors duration-200 flex items-center justify-center gap-2"
+                                [disabled]="loadingRevision || loadingContinue"
+                                class="px-4 py-2 border-green-600 text-green-600 hover:bg-green-50 disabled:opacity-50 disabled:cursor-not-allowed font-medium transition-colors duration-200 flex items-center justify-center gap-2"
                         >
-                            <span class="text-sm">Continue Anyway</span>
-                            <mat-icon class="text-sm">arrow_forward</mat-icon>
+                            <span class="text-sm">{{ loadingContinue ? 'Processing...' : 'Continue Anyway' }}</span>
+                            <div *ngIf="loadingContinue" class="animate-spin rounded-full h-4 w-4 border-2 border-green-600 border-t-transparent"></div>
+                            <mat-icon *ngIf="!loadingContinue" class="text-sm">arrow_forward</mat-icon>
                         </button>
                     </div>
                 </div>
@@ -511,6 +515,7 @@ export class ReviewComponent implements OnInit {
     @Output() onContinueAnyway = new EventEmitter<void>();
     @Output() onReject = new EventEmitter<{ reason: string }>();
     @Output() onRevision = new EventEmitter<{ details: string }>();
+    @Output() onActionCompleted = new EventEmitter<{ action: string, success: boolean }>();
 
     private la: LicenseApplicationManager
 
@@ -525,6 +530,8 @@ export class ReviewComponent implements OnInit {
 
     showReviewMode = false;
     loadingReview = false;
+    loadingRevision = false;
+    loadingContinue = false;
     applicationReviewData: any = null;
     fieldValidationResults: { [key: string]: ValidationResult } = {};
     applicationType: string = '';
@@ -647,7 +654,6 @@ export class ReviewComponent implements OnInit {
     }
 
     requestRevision(): void {
-
         const dialogRef = this.dialog.open(RevisionRequestDialogComponent, {
             width: '600px',
             maxWidth: '90vw',
@@ -659,6 +665,7 @@ export class ReviewComponent implements OnInit {
                 console.log('=== PROCESSING REVISION REQUEST ===');
                 console.log('Revision details:', revisionDetails);
 
+                this.loadingRevision = true;
                 try {
                     // Call backend API to request revision
                     const response = await this.apiService.post<any>(`/workflow/request-revision/${this.applicationData.id}`, {
@@ -672,12 +679,20 @@ export class ReviewComponent implements OnInit {
 
                         // Emit revision event to parent component
                         this.onRevision.emit({details: revisionDetails});
+                        
+                        // Emit action completed event to close modal
+                        setTimeout(() => {
+                            this.onActionCompleted.emit({ action: 'revision', success: true });
+                        }, 1500);
                     } else {
                         throw new Error('Failed to request revision');
                     }
                 } catch (error) {
                     console.error('=== ERROR REQUESTING REVISION ===', error);
                     this.notificationService.error('Error', 'Failed to request revision');
+                    this.onActionCompleted.emit({ action: 'revision', success: false });
+                } finally {
+                    this.loadingRevision = false;
                 }
             }
         });
@@ -768,6 +783,7 @@ NWRA License Application System`;
     }
 
     async continueAnyway(): Promise<void> {
+        this.loadingContinue = true;
         try {
             // Log review decision for audit trail
             const summary = this.getValidationSummary();
@@ -778,9 +794,17 @@ NWRA License Application System`;
             console.log(`Optional missing: ${summary.optionalMissing}`);
             
             this.onContinueAnyway.emit();
+            
+            // Emit action completed event to close modal
+            setTimeout(() => {
+                this.onActionCompleted.emit({ action: 'continue', success: true });
+            }, 1500);
         } catch (error) {
             console.error('Error updating last handler:', error);
             this.onContinueAnyway.emit();
+            this.onActionCompleted.emit({ action: 'continue', success: false });
+        } finally {
+            this.loadingContinue = false;
         }
     }
 

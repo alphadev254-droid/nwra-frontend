@@ -385,8 +385,11 @@ export class AllApplicationsComponent implements OnInit {
         }
 
         dialogRef.afterClosed().subscribe(result => {
-            // Handle any data returned from the dialog if needed
-            // console.log('Dialog was closed');
+            // Refresh applications table if action was completed
+            if (result && result.success) {
+                console.log('Action completed, refreshing applications table');
+                this.loadApplications();
+            }
         });
     }
 

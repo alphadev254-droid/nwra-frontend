@@ -37,19 +37,22 @@
       <app-admin-metric-card
         title="Total Applications"
         type="applications"
-        icon="description">
+        icon="description"
+        [value]="dashboardData.systemTotalApplications">
       </app-admin-metric-card>
 
       <app-admin-metric-card
         title="Total Permits"
         type="permits"
-        icon="assignment">
+        icon="assignment"
+        [value]="dashboardData.systemTotalPermits">
       </app-admin-metric-card>
 
       <app-admin-metric-card
         title="Total Users"
         type="users"
-        icon="people">
+        icon="people"
+        [value]="dashboardData.totalUsers">
       </app-admin-metric-card>
     </div>
 

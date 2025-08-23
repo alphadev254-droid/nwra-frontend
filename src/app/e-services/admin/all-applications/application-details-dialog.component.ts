@@ -472,6 +472,7 @@ export class ApplicationDetailsDialogComponent implements OnInit {
             this.saveCommentForFuture();
         }
 
+        this.isProcessingAction = true;
         try {
             const actionData = {
                 applicationId: this.selectedApplication?.id,
@@ -521,6 +522,8 @@ export class ApplicationDetailsDialogComponent implements OnInit {
         } catch (error) {
             console.error('Error submitting workflow action:', error);
             this.notificationService.error('Error', 'Failed to submit workflow action');
+        } finally {
+            this.isProcessingAction = false;
         }
     }
 
@@ -548,8 +551,10 @@ export class ApplicationDetailsDialogComponent implements OnInit {
             }
 
             this.notificationService.success('Success', 'Document confirmed and application forwarded to next stage');
-            this.closeSidePanel();
-            this.dialogRef.close({action: 'approved', data: actionData});
+            setTimeout(() => {
+                this.closeSidePanel();
+                this.dialogRef.close({action: 'approved', success: true, data: actionData});
+            }, 1500);
         } catch (error: any) {
             console.error('Error confirming document:', error);
             const errorMessage = error.error?.error || 'Failed to confirm document';
@@ -576,8 +581,10 @@ export class ApplicationDetailsDialogComponent implements OnInit {
             const stepName = targetStep ? targetStep.name : 'previous step';
 
             this.notificationService.info('Referred', `Application referred back to ${stepName} for clarification`);
-            this.closeSidePanel();
-            this.dialogRef.close({action: 'referred_back', data: actionData});
+            setTimeout(() => {
+                this.closeSidePanel();
+                this.dialogRef.close({action: 'referred_back', success: true, data: actionData});
+            }, 1500);
         } catch (error: any) {
             console.error('Error referring back application:', error);
             this.notificationService.error('Error', error.error?.error || 'Failed to refer back application');
@@ -595,8 +602,10 @@ export class ApplicationDetailsDialogComponent implements OnInit {
             // });
 
             this.notificationService.error('Rejected', 'Application has been rejected');
-            this.closeSidePanel();
-            this.dialogRef.close({action: 'rejected', data: actionData});
+            setTimeout(() => {
+                this.closeSidePanel();
+                this.dialogRef.close({action: 'rejected', success: true, data: actionData});
+            }, 1500);
         } catch (error: any) {
             console.error('Error rejecting application:', error);
             this.notificationService.error('Error', error.error?.error || 'Failed to reject application');
@@ -1265,6 +1274,15 @@ export class ApplicationDetailsDialogComponent implements OnInit {
         this.clearWorkflowError();
     }
 
+    handleReviewActionCompleted(event: { action: string, success: boolean }) {
+        console.log('Review action completed:', event);
+        if (event.success) {
+            // Close the side panel and dialog after successful action
+            this.closeSidePanel();
+            this.dialogRef.close({ action: event.action, success: true });
+        }
+    }
+
     async loadAssessmentData() {
         if (!this.selectedApplication?.id) return;
 
@@ -1430,8 +1448,14 @@ export class ApplicationDetailsDialogComponent implements OnInit {
             this.uploadProgress = 100;
             this.notificationService.success('Success', 'Board minutes uploaded successfully');
 
-            // Reload the existing board minutes to get the updated file info
-            // await this.loadExistingBoardMinutes();
+            // Set the uploaded file in UI
+            this.boardMinutesFile = {
+                name: file.name,
+                size: file.size,
+                type: file.type,
+                lastModified: file.lastModified,
+                isExisting: false
+            } as any;
 
             // Reset progress after a short delay
             setTimeout(() => {

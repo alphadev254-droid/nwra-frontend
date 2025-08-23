@@ -5,6 +5,7 @@ import {CoreLicenseService} from '../../shared/services/core-license.service';
 import {NotificationService} from '../../shared/services/notification.service';
 import {AuthService} from '../../shared/services/auth.service';
 import {MatDialog} from '@angular/material/dialog';
+import {TransferInfoDialogComponent} from './transfer-info-dialog.component';
 
 @Component({
   selector: 'app-licenses',
@@ -18,6 +19,7 @@ export class Licenses implements OnInit {
   selectedLicenseType = 'all';
   selectedStatus = 'all';
   searchQuery = '';
+  licenses: any[] = [];
 
   licenseTypes = [
     {value: 'all', label: 'All Types'},
@@ -59,6 +61,7 @@ export class Licenses implements OnInit {
 
     licensePromise.then((data: any[]) => {
       console.log("e-data", data)
+      this.licenses = data || [];
       // this.data = data || [];
       // console.log("data", data)
       // this.filteredData = [...this.data];
@@ -84,6 +87,31 @@ export class Licenses implements OnInit {
       type: this.selectedLicenseType,
       status: this.selectedStatus,
       search: this.searchQuery
+    });
+  }
+
+  async viewLicense(license: any): Promise<void> {
+    // Check if license status is transferred
+    if (license.status?.toLowerCase() === 'transferred') {
+      // Call transfer info endpoint
+      try {
+        const transferInfo = await this.applicationService.getLicenseTransferInfo(license.id);
+        this.showTransferDialog(transferInfo);
+      } catch (error) {
+        console.error('Error getting transfer info:', error);
+        this.notificationService.coreError('Error', 'Failed to load transfer information.');
+      }
+    } else {
+      // Normal license view logic (existing behavior)
+      // Add your existing view license logic here
+      console.log('Viewing normal license:', license);
+    }
+  }
+
+  showTransferDialog(transferInfo: any): void {
+    this.dialog.open(TransferInfoDialogComponent, {
+      width: '500px',
+      data: transferInfo
     });
   }
 }

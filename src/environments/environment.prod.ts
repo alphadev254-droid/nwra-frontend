@@ -2,7 +2,6 @@
 
 export const environment = {
   production: true,
-  // apiURL: 'https://malawi-backend-srws.onrender.com/api/nwra-apis/ewaterpermit-ws/v1',
   // apiURL: 'http://localhost:8080/api/nwra-apis/ewaterpermit-ws/v1',
 
   apiURL: 'https://api.malawi.lomtechnology.com/api/nwra-apis/ewaterpermit-ws/v1',

@@ -27,6 +27,7 @@ import {MatTabsModule} from '@angular/material/tabs';
 import {LicensePricingComponent} from '../admin/license-pricing/license-pricing.component';
 import {FinancialTransactionsComponent} from '../admin/financial-transactions/financial-transactions.component';
 import {InvoicePreviewDialogComponent} from '../my-applications/dialogs/invoice-preview-dialog.component';
+import {TransferInfoDialogComponent} from './transfer-info-dialog.component';
 
 @Component({
   selector: 'app-my-licenses',
@@ -61,9 +62,9 @@ export class MyLicensesComponent implements OnInit {
   data: any[] = [];
   filteredData: any[] = [];
   loading: boolean = false;
-  displayedColumns: string[] = ['icon', 'licenseNumber', 'licenseType', 'dateIssued', 'expirationDate', 'status'];
+  displayedColumns: string[] = ['icon', 'licenseNumber', 'licenseType', 'ownerName', 'ownerEmail', 'dateIssued', 'expirationDate', 'status'];
   applicantDisplayedColumns: string[] = ['icon', 'licenseNumber', 'licenseType', 'dateIssued', 'expirationDate', 'status'];
-  managerDisplayedColumns: string[] = ['icon', 'licenseNumber', 'licenseType', 'dateIssued', 'expirationDate', 'licenseStatus', 'dateRenewed', 'status', 'actions'];
+  managerDisplayedColumns: string[] = ['icon', 'licenseNumber', 'licenseType', 'ownerName', 'ownerEmail', 'dateIssued', 'expirationDate', 'licenseStatus', 'dateRenewed', 'status', 'actions'];
   isLicenseManager: boolean = false;
 
   // Filter properties
@@ -98,6 +99,7 @@ export class MyLicensesComponent implements OnInit {
 
     licensePromise.then((data: any[]) => {
       this.data = data || [];
+      console.clear()
       console.log("data", data)
       this.filteredData = [...this.data];
       this.extractLicenseTypes();
@@ -127,6 +129,30 @@ export class MyLicensesComponent implements OnInit {
     if (obj.action === 'download') {
       await this.checkLicensePaymentStatus(element);
     }
+  }
+
+  async handleLicenseAction(license: any): Promise<void> {
+    // Check if license status is transferred
+    if (license.status?.toLowerCase() === 'transferred') {
+      // Call transfer info endpoint
+      try {
+        const transferInfo = await this.applicationService.getLicenseTransferInfo(license.id);
+        this.showTransferDialog(transferInfo);
+      } catch (error) {
+        console.error('Error getting transfer info:', error);
+        this.notificationService.coreError('Error', 'Failed to load transfer information.');
+      }
+    } else {
+      // Normal license action (existing behavior)
+      await this.action({action: 'download', row: license});
+    }
+  }
+
+  showTransferDialog(transferInfo: any): void {
+    this.dialog.open(TransferInfoDialogComponent, {
+      width: '500px',
+      data: transferInfo
+    });
   }
 
   downloadLicense(license: CoreLicense) {
@@ -478,6 +504,7 @@ export class MyLicensesComponent implements OnInit {
     // Check if the license application has payment information
     const application = license.coreLicenseApplication;
     if (!application || !license.id) {
+      console.log('No application or license ID, showing payment required');
       this.showPaymentRequiredMessage();
       return;
     }
@@ -488,14 +515,19 @@ export class MyLicensesComponent implements OnInit {
 
     if (applicationStatus === 'approved') {
       try {
+        console.log('Calling getLicenseData for license:', license.id);
         const response = await this.applicationService.getLicenseData(Number(license.id));
+        console.log('getLicenseData response:', response);
 
         // If license is available without payment/verification issues, proceed with download
         if (response && !response.paymentRequired && !response.verificationPending) {
           console.log('Payment verified, proceeding with download');
           this.downloadLicense(license);
         } else {
-          console.log('Payment required or verification pending');
+          console.log('Payment required or verification pending', {
+            paymentRequired: response?.paymentRequired,
+            verificationPending: response?.verificationPending
+          });
           this.showPaymentRequiredMessage();
         }
       } catch (error) {
@@ -503,12 +535,26 @@ export class MyLicensesComponent implements OnInit {
         this.showPaymentRequiredMessage();
       }
     } else {
-      console.log('Application not approved');
+      console.log('Application not approved, showing payment required');
       this.showPaymentRequiredMessage();
     }
   }
 
   showPaymentRequiredMessage(): void {
     this.notificationService.coreError('Payment Required', 'License needs to be paid for, to be able to download.');
+  }
+
+  getOwnerName(license: any): string {
+    const userAccount = license.coreLicenseApplication?.sysUserAccount;
+    if (!userAccount) return 'Unknown';
+    
+    const firstName = userAccount.firstName || '';
+    const lastName = userAccount.lastName || '';
+    return `${firstName} ${lastName}`.trim() || 'Unknown';
+  }
+
+  getOwnerEmail(license: any): string {
+    const userAccount = license.coreLicenseApplication?.sysUserAccount;
+    return userAccount?.emailAddress || 'N/A';
   }
 }

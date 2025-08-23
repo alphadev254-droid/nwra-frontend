@@ -346,8 +346,8 @@ export class InvoicePreviewDialogComponent implements OnInit {
             if (this.data.license && this.data.license.id) {
                 response = await this.apiService.get<any>(`/workflow/license-data/${this.data.license.id}`);
                 // console.log("response",response)
-                // Check if license exists but payment is required or verification pending
-                if (response.licenseAvailable && (response.paymentRequired || response.verificationPending)) {
+                // Check if payment is required or verification is pending
+                if (response.paymentRequired || response.verificationPending) {
                     this.error = response.message || 'Access to license is restricted';
                     this.showPaymentRequired = response.paymentRequired;
                     return;

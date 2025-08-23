@@ -43,7 +43,10 @@ export class DashboardAdminComponent implements OnInit {
     systemTotalRevenue: 0,
     activeUsers: 0,
     systemErrors: 0,
-    dataIntegrityIssues: 0
+    dataIntegrityIssues: 0,
+    systemTotalPermits: 0,
+    systemTotalApplications: 0,
+    totalUsers: 0
   };
 
   constructor(
@@ -76,6 +79,9 @@ export class DashboardAdminComponent implements OnInit {
       this.dashboardData.activeUsers = data.activeUsers || 0;
       this.dashboardData.systemErrors = data.systemErrors || 0;
       this.dashboardData.dataIntegrityIssues = data.dataIntegrityIssues || 0;
+      this.dashboardData.systemTotalPermits = data.systemTotalPermits || 0;
+      this.dashboardData.systemTotalApplications = data.systemTotalApplications || 0;
+      this.dashboardData.totalUsers = data.totalUsers || 0;
     }
   }
 
@@ -84,7 +90,10 @@ export class DashboardAdminComponent implements OnInit {
       systemTotalRevenue: 0,
       activeUsers: 0,
       systemErrors: 0,
-      dataIntegrityIssues: 0
+      dataIntegrityIssues: 0,
+      systemTotalPermits: 0,
+      systemTotalApplications: 0,
+      totalUsers: 0
     };
   }
 

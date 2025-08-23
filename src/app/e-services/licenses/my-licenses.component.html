@@ -102,6 +102,18 @@
               <td mat-cell *matCellDef="let license">{{license.coreLicenseApplication?.coreLicenseType?.name}}</td>
             </ng-container>
 
+            <!-- Owner Name Column -->
+            <ng-container matColumnDef="ownerName">
+              <th mat-header-cell *matHeaderCellDef>Owner Name</th>
+              <td mat-cell *matCellDef="let license">{{getOwnerName(license)}}</td>
+            </ng-container>
+
+            <!-- Owner Email Column -->
+            <ng-container matColumnDef="ownerEmail">
+              <th mat-header-cell *matHeaderCellDef>Owner Email</th>
+              <td mat-cell *matCellDef="let license">{{getOwnerEmail(license)}}</td>
+            </ng-container>
+
             <!-- Date Issued Column -->
             <ng-container matColumnDef="dateIssued">
               <th mat-header-cell *matHeaderCellDef>Date Issued</th>
@@ -154,8 +166,8 @@
               <th mat-header-cell *matHeaderCellDef>Actions</th>
               <td mat-cell *matCellDef="let license">
                 <button mat-icon-button
-                        (click)="action({action: 'download', row: license})"
-                        matTooltip="Download License">
+                        (click)="handleLicenseAction(license)"
+                        matTooltip="License Actions">
                   <mat-icon>more_vertical</mat-icon>
                 </button>
               </td>
@@ -282,6 +294,18 @@
           <td mat-cell *matCellDef="let license">{{license.coreLicenseApplication?.coreLicenseType?.name}}</td>
         </ng-container>
 
+        <!-- Owner Name Column -->
+        <ng-container matColumnDef="ownerName">
+          <th mat-header-cell *matHeaderCellDef>Owner Name</th>
+          <td mat-cell *matCellDef="let license">{{getOwnerName(license)}}</td>
+        </ng-container>
+
+        <!-- Owner Email Column -->
+        <ng-container matColumnDef="ownerEmail">
+          <th mat-header-cell *matHeaderCellDef>Owner Email</th>
+          <td mat-cell *matCellDef="let license">{{getOwnerEmail(license)}}</td>
+        </ng-container>
+
         <!-- Date Issued Column -->
         <ng-container matColumnDef="dateIssued">
           <th mat-header-cell *matHeaderCellDef>Date Issued</th>
@@ -312,8 +336,8 @@
           <th mat-header-cell *matHeaderCellDef>Actions</th>
           <td mat-cell *matCellDef="let license">
             <button mat-icon-button
-                    (click)="action({action: 'download', row: license})"
-                    matTooltip="Download License">
+                    (click)="handleLicenseAction(license)"
+                    matTooltip="License Actions">
               <mat-icon>more_vertical</mat-icon>
             </button>
           </td>

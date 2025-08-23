@@ -20,7 +20,12 @@ export class CoreLicenseService extends CrudService<CoreLicense> {
       : Pick<CoreLicense, T[number]>[] // Only the picked columns
   >  {
     try {
-      return await this.apiService.get<any>(`${this.path}/my-licenses`, params);
+      // Include owner details via query parameter
+      const queryParams = { 
+        ...params, 
+        include: 'coreLicenseApplication.owner'
+      };
+      return await this.apiService.get<any>(`${this.path}/my-licenses`, queryParams);
     } catch (error) {
       console.warn('my-licenses endpoint not available, falling back to all licenses');
       return await this.getLicenses();
@@ -54,5 +59,9 @@ export class CoreLicenseService extends CrudService<CoreLicense> {
   }
   async getLicenseData(licenseId: number): Promise<any> {
     return await this.apiService.get<any>(`/workflow/license-data/${licenseId}`);
+  }
+
+  async getLicenseTransferInfo(originalLicenseId: string): Promise<any> {
+    return await this.apiService.get<any>(`${this.path}/${originalLicenseId}/transfer-info`);
   }
 }

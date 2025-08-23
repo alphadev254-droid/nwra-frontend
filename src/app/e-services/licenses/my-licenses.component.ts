@@ -504,6 +504,7 @@ export class MyLicensesComponent implements OnInit {
     // Check if the license application has payment information
     const application = license.coreLicenseApplication;
     if (!application || !license.id) {
+      console.log('No application or license ID, showing payment required');
       this.showPaymentRequiredMessage();
       return;
     }
@@ -514,14 +515,19 @@ export class MyLicensesComponent implements OnInit {
 
     if (applicationStatus === 'approved') {
       try {
+        console.log('Calling getLicenseData for license:', license.id);
         const response = await this.applicationService.getLicenseData(Number(license.id));
+        console.log('getLicenseData response:', response);
 
         // If license is available without payment/verification issues, proceed with download
         if (response && !response.paymentRequired && !response.verificationPending) {
           console.log('Payment verified, proceeding with download');
           this.downloadLicense(license);
         } else {
-          console.log('Payment required or verification pending');
+          console.log('Payment required or verification pending', {
+            paymentRequired: response?.paymentRequired,
+            verificationPending: response?.verificationPending
+          });
           this.showPaymentRequiredMessage();
         }
       } catch (error) {
@@ -529,7 +535,7 @@ export class MyLicensesComponent implements OnInit {
         this.showPaymentRequiredMessage();
       }
     } else {
-      console.log('Application not approved');
+      console.log('Application not approved, showing payment required');
       this.showPaymentRequiredMessage();
     }
   }

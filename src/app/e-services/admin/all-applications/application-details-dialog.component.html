@@ -343,6 +343,7 @@
                         [applicationData]="selectedApplication"
                         (onReferBack)="handleProceed(true)"
                         (onContinueAnyway)="handleProceed()"
+                        (onActionCompleted)="handleReviewActionCompleted($event)"
                 >
                 </app-review>
                 <app-approve-assessment
@@ -577,18 +578,18 @@
                         </div>
 
                         <!-- Selected File Display -->
-                        <!--                        <div *ngIf="boardMinutesFile" class="mt-3">-->
-                        <!--                            <h6 class="text-sm font-medium mb-2">-->
-                        <!--                                {{ boardMinutesFile.isExisting ? 'Existing Board Minutes:' : 'Selected File:' }}-->
-                        <!--                            </h6>-->
-                        <!--                            <div class="flex items-center justify-between bg-gray-50 p-2 rounded">-->
-                        <!--                                <div class="flex items-center">-->
-                        <!--                                    <mat-icon class="text-gray-500 mr-2">description</mat-icon>-->
-                        <!--                                    <span class="text-sm">{{ boardMinutesFile.name }}</span>-->
-                        <!--                                    <span class="text-xs text-gray-500 ml-2">({{ formatFileSize(boardMinutesFile.size) }})</span>-->
+                        <div *ngIf="boardMinutesFile" class="mt-3">
+                            <h6 class="text-sm font-medium mb-2">
+                                Selected File:
+                            </h6>
+                            <div class="flex items-center justify-between bg-gray-50 p-2 rounded">
+                                <div class="flex items-center">
+                                    <mat-icon class="text-gray-500 mr-2">description</mat-icon>
+                                    <span class="text-sm">{{ boardMinutesFile.name }}</span>
+                                    <span class="text-xs text-gray-500 ml-2">({{ formatFileSize(boardMinutesFile.size) }})</span>
                         <!--                                    <span *ngIf="boardMinutesFile.isExisting" class="text-xs text-green-600 ml-2 bg-green-100 px-2 py-1 rounded">Previously Uploaded</span>-->
-                        <!--                                </div>-->
-                        <!--                                <div class="flex items-center space-x-2">-->
+                                </div>
+                                <div class="flex items-center space-x-2">
                         <!--                                    &lt;!&ndash; Download button for existing files &ndash;&gt;-->
                         <!--                                    <button-->
                         <!--                                            *ngIf="boardMinutesFile.isExisting"-->
@@ -599,16 +600,16 @@
                         <!--                                        <mat-icon class="text-sm">download</mat-icon>-->
                         <!--                                    </button>-->
                         <!--                                    &lt;!&ndash; Remove button &ndash;&gt;-->
-                        <!--                                    <button-->
-                        <!--                                            type="button"-->
-                        <!--                                            (click)="removeBoardMinutesFile()"-->
-                        <!--                                            class="text-red-500 hover:text-red-700"-->
-                        <!--                                            title="Remove file">-->
-                        <!--                                        <mat-icon class="text-sm">close</mat-icon>-->
-                        <!--                                    </button>-->
-                        <!--                                </div>-->
-                        <!--                            </div>-->
-                        <!--                        </div>-->
+                                    <button
+                                            type="button"
+                                            (click)="removeBoardMinutesFile()"
+                                            class="text-red-500 hover:text-red-700"
+                                            title="Remove file">
+                                        <mat-icon class="text-sm">close</mat-icon>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
 
                         <!-- Upload Progress -->
                         <div *ngIf="uploadProgress > 0 && uploadProgress < 100" class="mt-3">
@@ -691,9 +692,11 @@
                             <button mat-raised-button
                                     (click)="submitWorkflowAction()"
                                     [class]="getActionButtonClass()"
+                                    [disabled]="isProcessingAction"
                                     class="primary-btn">
-                                <mat-icon>check</mat-icon>
-                                confirm
+                                <div *ngIf="isProcessingAction" class="animate-spin rounded-full h-5 w-5 border-2 border-white border-t-transparent"></div>
+                                <mat-icon *ngIf="!isProcessingAction">check</mat-icon>
+                                {{ isProcessingAction ? 'Processing...' : 'Confirm' }}
                             </button>
                         </div>
                     </div>

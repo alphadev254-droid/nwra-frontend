@@ -298,7 +298,8 @@ import {environment} from "../../../environments/environment";
             </button>
             <button mat-raised-button color="primary" (click)="onSubmit()"
                     [disabled]="!isFormValid() || isSubmitting">
-                <mat-icon>{{ data.isEditMode ? 'save' : 'send' }}</mat-icon>
+                <mat-icon *ngIf="!isSubmitting">{{ data.isEditMode ? 'save' : 'send' }}</mat-icon>
+                <mat-icon *ngIf="isSubmitting" class="spinning">refresh</mat-icon>
                 <span *ngIf="!isSubmitting">{{ data.isEditMode ? 'Save Changes' : 'Submit for Manager Approval' }}</span>
                 <span *ngIf="isSubmitting">{{ data.isEditMode ? 'Saving...' : 'Submitting...' }}</span>
             </button>
@@ -716,6 +717,15 @@ import {environment} from "../../../environments/environment";
         color: #6a1b9a;
       }
 
+      .spinning {
+        animation: spin 1s linear infinite;
+      }
+
+      @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+      }
+
       .rental-form {
         display: grid;
         grid-template-columns: 1fr 1fr;
@@ -1012,7 +1022,7 @@ export class AssessmentDialogComponent implements OnInit {
             recommendedDate: this.recommendedDate,
             scheduleNotes: this.scheduleNotes
         };
-        this.dialogRef.close();
+        this.dialogRef.close(result);
     }
 
 }

@@ -43,7 +43,7 @@ export class OverviewComponent implements OnInit, AfterViewInit, OnDestroy {
 
   @ViewChild(MatPaginator, {static: true}) paginator: MatPaginator;
   @ViewChild(MatSort, {static: true}) sort: MatSort;
-  private searchText = '';
+  searchText = '';
   private componentId = 'user-overview-component';
   private cacheBaseKey = 'user-accounts';
   private cacheSubscriptions: Subscription[] = [];
@@ -71,6 +71,9 @@ export class OverviewComponent implements OnInit, AfterViewInit, OnDestroy {
     const pageIndex = this.paginator?.pageIndex ?? 0;
     const pageSize = this.paginator?.pageSize ?? this.initPageSize;
 
+    console.log('=== LOAD DATA CALLED ===');
+    console.log('Page:', pageIndex, 'Size:', pageSize, 'Search:', this.searchText);
+
     const cachedData = this.cacheService.getWithPagination<SysUserAccount>(
       this.cacheBaseKey,
       pageIndex,
@@ -78,16 +81,20 @@ export class OverviewComponent implements OnInit, AfterViewInit, OnDestroy {
     );
 
     if (cachedData.data && cachedData.meta) {
+      console.log('Using cached data, skipping API call');
       this.loadFromCache(cachedData.data, cachedData.meta);
       return;
     }
 
+    console.log('No cached data, making API call...');
     this.isLoading = true;
     this.totalRows = 0;
     this.userAccounts = [];
     this.initialiseDataSource();
 
+    console.log('Calling userAccountService.getAll with:', { pageIndex, pageSize, searchText: this.searchText });
     this.userAccountService.getAll(pageIndex, pageSize, this.searchText).then((res) => {
+      console.log('API Response received:', res);
       let filteredData = res.data as SysUserAccount[];
 
       this.cacheService.setWithPagination(
@@ -196,17 +203,28 @@ export class OverviewComponent implements OnInit, AfterViewInit, OnDestroy {
     this.router.navigate(['create'], { relativeTo: this.route }).then(() => {});
   }
   filterData(value: string) {
+    console.log('=== FILTER DATA CALLED ===');
+    console.log('Filter value:', value);
     this.paginator.pageIndex = 0;
     this.searchText = value?.trim() || "";
+    console.log('Set searchText to:', this.searchText);
+    console.log('Calling loadData()...');
     this.loadData();
   }
 
-  private searchTimeout: any;
-  onSearchInput(event: any) {
-    clearTimeout(this.searchTimeout);
-    this.searchTimeout = setTimeout(() => {
-      this.filterData(event.target.value);
-    }, 500);
+  @ViewChild('searchInput') searchInput: any;
+
+  performSearch() {
+    const searchValue = this.searchInput?.nativeElement?.value || '';
+    console.log('=== PERFORM SEARCH CLICKED ===');
+    console.log('Search value:', searchValue);
+    console.log('Current searchText:', this.searchText);
+    
+    // Clear cache to force API call for search
+    this.cacheService.invalidatePattern(this.cacheBaseKey);
+    console.log('Cache invalidated for search');
+    
+    this.filterData(searchValue);
   }
 
   loadFilterOptions() {
@@ -241,13 +259,23 @@ export class OverviewComponent implements OnInit, AfterViewInit, OnDestroy {
     return this.selectedUserGroup !== '' || this.selectedStatus !== '' || this.searchText !== '';
   }
 
+  clearSearch() {
+    this.searchText = '';
+    if (this.searchInput?.nativeElement) {
+      this.searchInput.nativeElement.value = '';
+    }
+    this.cacheService.invalidatePattern(this.cacheBaseKey);
+    this.loadData();
+  }
+
   clearFilters() {
     this.selectedUserGroup = '';
     this.selectedStatus = '';
     this.searchText = '';
     // Reset search input
-    const searchInput = document.querySelector('input[type="text"]') as HTMLInputElement;
-    if (searchInput) searchInput.value = '';
+    if (this.searchInput?.nativeElement) {
+      this.searchInput.nativeElement.value = '';
+    }
     this.applyFilters();
   }
 

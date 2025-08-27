@@ -40,7 +40,7 @@
           <input matInput type="text" placeholder="User phone number" formControlName="phoneNumber">
           <mat-error *ngIf="form['phoneNumber'].dirty && form['phoneNumber'].invalid" class="alert alert-danger alert-dismissible">
             <mat-error *ngIf="form['phoneNumber'].errors['required']">Phone Number is required.</mat-error>
-            <mat-error *ngIf="form['phoneNumber'].errors['pattern']">Please, Enter 10 digit Phone Number.</mat-error>
+            <mat-error *ngIf="form['phoneNumber'].errors['pattern']">Please enter a valid phone number (7-15 digits, + optional).</mat-error>
           </mat-error>
         </mat-form-field>
         <mat-form-field appearance="outline" fxFlex>

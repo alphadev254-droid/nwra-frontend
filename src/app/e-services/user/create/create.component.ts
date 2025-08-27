@@ -62,7 +62,7 @@ export class CreateComponent implements OnInit {
         ],
         firstName: [null, [Validators.required, Validators.minLength(3)]],
         lastName: [null, [Validators.required, Validators.minLength(3)]],
-        phoneNumber: [null, [Validators.pattern("^((\\+91-?)|0)?[0-9]{10}$")]],
+        phoneNumber: [null, [Validators.pattern("^[+]?[0-9]{7,15}$")]],
         section: [null],
         sysUserGroup: [null],
         sysAccountStatus: [null],

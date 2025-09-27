@@ -55,6 +55,7 @@ export class ApplicationFormComponent implements OnInit, CanComponentDeactivate,
   saved = false;
   selectedSchema: any;
   isSubmitting = false;
+  isLoading = true;
   isRenewal = false;
   isTransfer = false;
   isVariation = false;
@@ -715,6 +716,9 @@ export class ApplicationFormComponent implements OnInit, CanComponentDeactivate,
     survey['showLoadingIndicator'] = false;
     survey.applyTheme(BorderlessLight);
     this.surveyModel = survey;
+
+    // Stop loading once everything is ready
+    this.isLoading = false;
 
     // Show notification about auto-fill if data was applied
     if (this.autofillApplied) {

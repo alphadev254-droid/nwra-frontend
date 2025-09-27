@@ -1,6 +1,14 @@
 <div class="application-form-container">
-  <survey [model]="surveyModel" *ngIf="!isSubmitting"></survey>
-  
+  <!-- Loading state while data is being fetched -->
+  <div class="loading-overlay" *ngIf="isLoading">
+    <mat-spinner></mat-spinner>
+    <p>Loading application form...</p>
+  </div>
+
+  <!-- Survey form when data is loaded and not submitting -->
+  <survey [model]="surveyModel" *ngIf="!isLoading && !isSubmitting"></survey>
+
+  <!-- Submitting state -->
   <div class="loading-overlay" *ngIf="isSubmitting">
     <mat-spinner></mat-spinner>
     <p>Submitting your application...</p>

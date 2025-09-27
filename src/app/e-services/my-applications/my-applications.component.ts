@@ -106,15 +106,15 @@ filters = {
     private cacheSubscription: Subscription;
 
     constructor(
-        private applicationService: CoreLicenseApplicationService,
-        private surfaceWaterPermitService: SurfaceWaterPermitService,
-        private authService: AuthService,
-        private notificationService: NotificationService,
-        private licenseTypeService: CoreLicenseTypeService,
-        private licenseSelectionDialogService: LicenseSelectionDialogService,
-        private cacheService: CacheStorageService,
-        private dialog: MatDialog,
-        private router: Router
+      private applicationService: CoreLicenseApplicationService,
+      private surfaceWaterPermitService: SurfaceWaterPermitService,
+      private authService: AuthService,
+      private notificationService: NotificationService,
+      private licenseTypeService: CoreLicenseTypeService,
+      private licenseSelectionDialogService: LicenseSelectionDialogService,
+      private cacheService: CacheStorageService,
+      private dialog: MatDialog,
+      protected router: Router
     ) {
     }
 
@@ -1154,7 +1154,7 @@ filters = {
                             this.showLicenseDetails(result.license);
                             break;
                         case 'view_all':
-                            this.router.navigate(['/home']);
+                            this.router.navigate(['/e-services/home']);
                             break;
                     }
                 }
@@ -1174,19 +1174,19 @@ filters = {
         // Example navigation - adjust based on your routing structure
         switch (license.id) {
             case 1:
-                this.router.navigate(['/surface-water-permit']);
+                this.router.navigate(['/e-services/surface-water-permit']);
                 break;
             case 2:
-                this.router.navigate(['/groundwater-permit']);
+                this.router.navigate(['/e-services/groundwater-permit']);
                 break;
             case 3:
-                this.router.navigate(['/effluent-discharge-permit']);
+                this.router.navigate(['/e-services/effluent-discharge-permit']);
                 break;
             case 4:
-                this.router.navigate(['/water-storage-permit']);
+                this.router.navigate(['/e-services/water-storage-permit']);
                 break;
             default:
-                this.router.navigate(['/home']);
+                this.router.navigate(['/e-services/home']);
         }
     }
 

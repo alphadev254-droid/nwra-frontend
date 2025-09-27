@@ -4,12 +4,10 @@
 
 // import {NgxLoggerLevel} from "ngx-logger";
 
-
-
 export const environment = {
   production: false,
-  apiURL: 'https://api.malawi.lomtechnology.com/api/nwra-apis/ewaterpermit-ws/v1',
-  // apiURL: 'http://localhost:8080/api/nwra-apis/ewaterpermit-ws/v1',
+ // apiURL: 'https://malawi-backend-srws.onrender.com/api/nwra-apis/ewaterpermit-ws/v1',
+  apiURL: 'http://192.168.0.104:8080/api/nwra-apis/ewaterpermit-ws/v1',
   systemId: 'f6d04a12-39b7-11ed-8980-94659cc92a92',
 
   // logLevel: NgxLoggerLevel.TRACE,

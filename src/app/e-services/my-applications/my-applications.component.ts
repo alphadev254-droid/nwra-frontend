@@ -147,7 +147,7 @@ filters = {
 
     async loadApplications() {
         const cacheKey = 'my-applications';
-        
+
         // Check cache first
         const cachedData = this.cacheService.get<any[]>(cacheKey);
         if (cachedData) {
@@ -164,7 +164,7 @@ filters = {
             // Always fetch fresh data
             const freshData = await this.applicationService.getMyApplications();
             this.cacheService.set(cacheKey, freshData, 5);
-            
+
             if (!cachedData) {
                 this.applications = freshData.map((app: any) => ({
                     ...app,
@@ -360,6 +360,7 @@ filters = {
     }
 
     showPaymentDetails(application: any): void {
+      console.log("oppp",application)
         // Determine application fee details
         const applicationFee = {
             amount: application.paymentStatus.amount,

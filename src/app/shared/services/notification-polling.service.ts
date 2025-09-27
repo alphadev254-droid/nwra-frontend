@@ -43,7 +43,7 @@ export interface RateLimitInfo {
 })
 export class NotificationPollingService implements OnDestroy {
   private readonly DEFAULT_CONFIG: PollingConfig = {
-    interval: 5000, // 5 seconds (respects your 12/min rate limit)
+    interval: 20000, // 5 seconds (respects your 12/min rate limit)
     maxRetries: 3,
     backoffMultiplier: 2,
     maxBackoffInterval: 30000, // 30 seconds max
@@ -118,7 +118,7 @@ export class NotificationPollingService implements OnDestroy {
     this.retryCount = 0;
     this.isPolling = true;
 
-    console.log('Starting notification polling', { 
+    console.log('Starting notification polling', {
       interval: this.config.interval,
       enabled: this.config.enabled
     });
@@ -141,7 +141,7 @@ export class NotificationPollingService implements OnDestroy {
 
     console.log('Stopping notification polling');
     this.isPolling = false;
-    
+
     if (this.pollingSubscription) {
       this.pollingSubscription.unsubscribe();
       this.pollingSubscription = null;
@@ -176,7 +176,7 @@ export class NotificationPollingService implements OnDestroy {
    */
   updateConfig(newConfig: Partial<PollingConfig>): void {
     const wasPolling = this.isPolling;
-    
+
     if (wasPolling) {
       this.stopPolling();
     }
@@ -332,7 +332,7 @@ export class NotificationPollingService implements OnDestroy {
     if (this.retryCount >= this.config.maxRetries) {
       console.warn('Max retries exceeded, pausing polling');
       this.pausePolling();
-      
+
       // Auto-resume after a longer delay
       setTimeout(() => {
         if (this.isPolling) {
@@ -340,7 +340,7 @@ export class NotificationPollingService implements OnDestroy {
           this.resumePolling();
         }
       }, this.config.maxBackoffInterval);
-      
+
       return EMPTY;
     }
 
@@ -359,7 +359,7 @@ export class NotificationPollingService implements OnDestroy {
    */
   private handleRateLimit(error: any): void {
     console.warn('Rate limited, adjusting polling interval');
-    
+
     // Extract rate limit info from headers if available
     const remaining = parseInt(error.headers?.get('X-RateLimit-Remaining') || '0');
     const resetTime = parseInt(error.headers?.get('X-RateLimit-Reset') || '60');
@@ -372,7 +372,7 @@ export class NotificationPollingService implements OnDestroy {
 
     // Temporarily increase interval to respect rate limits
     this.currentInterval = Math.max(this.config.interval * 2, 10000); // At least 10 seconds
-    
+
     this.updatePollingStatus({
       isActive: true,
       lastPoll: this.pollingStatusSubject.value.lastPoll,

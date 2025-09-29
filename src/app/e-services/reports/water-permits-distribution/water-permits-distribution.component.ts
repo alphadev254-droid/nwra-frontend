@@ -46,6 +46,9 @@ export class WaterPermitsDistributionComponent implements OnInit, OnDestroy {
   protected hDData:any = [];
   private cacheKey = 'high-distribution-areas';
   private cacheSubscription: Subscription;
+  private refreshTimer: any;
+  private lastFetchTime: number = 0;
+  private readonly REFRESH_INTERVAL = 20 * 60 * 1000; // 20 minutes
 
   displayedColumns: string[] = ['areaName', 'approvedLicenses', 'percentageOfTotal', 'unitsCount', 'distributionStatus'];
 
@@ -150,6 +153,9 @@ export class WaterPermitsDistributionComponent implements OnInit, OnDestroy {
     if (this.cacheSubscription) {
       this.cacheSubscription.unsubscribe();
     }
+    if (this.refreshTimer) {
+      clearInterval(this.refreshTimer);
+    }
   }
 
   private setupCacheSubscription() {
@@ -162,25 +168,57 @@ export class WaterPermitsDistributionComponent implements OnInit, OnDestroy {
 
   private async loadHDistribution() {
     const cachedData = this.cacheService.get<any[]>(this.cacheKey);
+    const now = Date.now();
 
     if (cachedData) {
       this.hDData = cachedData;
       this.hDLoading = false;
     }
 
-    try {
-      const newData = await this.apiService.get<any[]>("/e-reports/high-distribution-areas");
-      this.cacheService.set(this.cacheKey, newData, 5);
+    // Only fetch fresh data if cache is empty or we haven't fetched recently
+    const shouldFetch = !cachedData || (now - this.lastFetchTime) > this.REFRESH_INTERVAL;
 
-      if (!cachedData) {
-        this.hDData = newData;
-        this.hDLoading = false;
+    if (shouldFetch) {
+      try {
+        const newData = await this.apiService.get<any[]>("/e-reports/high-distribution-areas");
+        this.cacheService.set(this.cacheKey, newData, 25); // Cache for 25 minutes
+        this.lastFetchTime = now;
+
+        if (!cachedData) {
+          this.hDData = newData;
+          this.hDLoading = false;
+        }
+
+        // Set up auto-refresh timer
+        this.setupAutoRefresh();
+      } catch (error) {
+        console.error('Error loading high distribution areas:', error);
+        if (!cachedData) {
+          this.hDLoading = false;
+        }
       }
-    } catch (error) {
-      console.error('Error loading high distribution areas:', error);
-      if (!cachedData) {
-        this.hDLoading = false;
-      }
+    } else {
+      // Set up auto-refresh timer even if we didn't fetch
+      this.setupAutoRefresh();
     }
+  }
+
+  private setupAutoRefresh() {
+    // Clear existing timer
+    if (this.refreshTimer) {
+      clearInterval(this.refreshTimer);
+    }
+
+    // Set up new timer for 20-minute refresh
+    this.refreshTimer = setInterval(async () => {
+      try {
+        const newData = await this.apiService.get<any[]>("/e-reports/high-distribution-areas");
+        this.cacheService.set(this.cacheKey, newData, 25);
+        this.lastFetchTime = Date.now();
+        console.log('Auto-refreshed high distribution areas');
+      } catch (error) {
+        console.error('Error during auto-refresh:', error);
+      }
+    }, this.REFRESH_INTERVAL);
   }
 }

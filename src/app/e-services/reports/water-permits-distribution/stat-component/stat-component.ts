@@ -20,6 +20,9 @@ export class StatComponent implements OnInit, OnDestroy {
   isLoading: boolean = true;
   private cacheKey: string;
   private cacheSubscription: Subscription;
+  private refreshTimer: any;
+  private lastFetchTime: number = 0;
+  private readonly REFRESH_INTERVAL = 20 * 60 * 1000; // 20 minutes
 
   constructor(private cacheService: CacheStorageService,
               private apiService: ApiService
@@ -36,6 +39,9 @@ export class StatComponent implements OnInit, OnDestroy {
     if (this.cacheSubscription) {
       this.cacheSubscription.unsubscribe();
     }
+    if (this.refreshTimer) {
+      clearInterval(this.refreshTimer);
+    }
   }
 
   private setupCacheSubscription() {
@@ -48,27 +54,58 @@ export class StatComponent implements OnInit, OnDestroy {
 
   private async loadData() {
     const cachedData = this.cacheService.get<number>(this.cacheKey);
+    const now = Date.now();
 
     if (cachedData) {
       this.value = cachedData;
       this.isLoading = false;
     }
 
-    // Always fetch fresh data in background
-    try {
-      const newValue = await this.getValue();
-      this.cacheService.set(this.cacheKey, newValue, 5);
+    // Only fetch fresh data if cache is empty or we haven't fetched recently (prevent tab change refetch)
+    const shouldFetch = !cachedData || (now - this.lastFetchTime) > this.REFRESH_INTERVAL;
 
-      if (!cachedData) {
-        this.value = newValue;
-        this.isLoading = false;
+    if (shouldFetch) {
+      try {
+        const newValue = await this.getValue();
+        this.cacheService.set(this.cacheKey, newValue, 25); // Cache for 25 minutes (longer than refresh interval)
+        this.lastFetchTime = now;
+
+        if (!cachedData) {
+          this.value = newValue;
+          this.isLoading = false;
+        }
+
+        // Set up auto-refresh timer
+        this.setupAutoRefresh();
+      } catch (error) {
+        console.error('Error loading stat data:', error);
+        if (!cachedData) {
+          this.isLoading = false;
+        }
       }
-    } catch (error) {
-      console.error('Error loading stat data:', error);
-      if (!cachedData) {
-        this.isLoading = false;
-      }
+    } else {
+      // Set up auto-refresh timer even if we didn't fetch
+      this.setupAutoRefresh();
     }
+  }
+
+  private setupAutoRefresh() {
+    // Clear existing timer
+    if (this.refreshTimer) {
+      clearInterval(this.refreshTimer);
+    }
+
+    // Set up new timer for 20-minute refresh
+    this.refreshTimer = setInterval(async () => {
+      try {
+        const newValue = await this.getValue();
+        this.cacheService.set(this.cacheKey, newValue, 25);
+        this.lastFetchTime = Date.now();
+        console.log(`Auto-refreshed stat: ${this.type}`);
+      } catch (error) {
+        console.error('Error during auto-refresh:', error);
+      }
+    }, this.REFRESH_INTERVAL);
   }
 
   private async getValue() {

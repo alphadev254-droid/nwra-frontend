@@ -126,7 +126,7 @@
                 </div>
             </mat-menu>
 
-            <button mat-raised-button color="primary" (click)="openLicenseSelectionDialog()">
+            <button mat-raised-button color="primary" (click)="router.navigate(['/e-services/home'])">
                 <mat-icon>add</mat-icon>
                 New Application
             </button>
@@ -208,7 +208,7 @@
                     Payment
                 </mat-header-cell>
                 <mat-cell *matCellDef="let app">
-                    <div *ngIf="app.applicationMetadata.applicationType.toLowerCase()!=='variation' && app.applicationMetadata.applicationType.toLowerCase()!=='transfer' " class="payment-cell">
+                    <div *ngIf="getApplicationType(app)?.toLowerCase() !== 'variation' && getApplicationType(app)?.toLowerCase() !== 'transfer'" class="payment-cell">
                         <div class="payment-amount">{{ app.status=="APPROVED" ? ( formatCurrency(app.licenseFeeStatus?.amount || 0 )):(formatCurrency(app.paymentStatus?.amount || app.applicationFees || 5000) )}}</div>
                         <div class="payment-chip"
                              [style.background-color]="getPaymentStatusColor((app.status == 'APPROVED') ? app.licenseFeeStatus?.status : app.paymentStatus?.status)"
@@ -218,8 +218,8 @@
                             <span>{{ getPaymentStatusText(app.status=="APPROVED" ? (app.licenseFeeStatus?.status) : (app.paymentStatus?.status) ) }}</span>
                         </div>
                     </div>
-                    <div *ngIf="app.applicationMetadata.applicationType.toLowerCase()==='variation' || app.applicationMetadata.applicationType.toLowerCase()==='transfer' " >
-                        <span>Not Payable </span>
+                    <div *ngIf="getApplicationType(app)?.toLowerCase() === 'variation' || getApplicationType(app)?.toLowerCase() === 'transfer'">
+                        <span>Not Payable</span>
                     </div>
                 </mat-cell>
             </ng-container>
@@ -295,8 +295,8 @@
 <!--    </button>-->
     <mat-divider *ngIf="selectedApp?.paymentStatus?.status === 'PENDING' || selectedApp?.status?.toLowerCase() === 'approved'"></mat-divider>
     <div
-            *ngIf="selectedApp?.applicationMetadata?.applicationType?.toLowerCase() !== 'variation' &&
-          selectedApp?.applicationMetadata?.applicationType?.toLowerCase() !== 'transfer'"
+            *ngIf="getApplicationType(selectedApp)?.toLowerCase() !== 'variation' &&
+          getApplicationType(selectedApp)?.toLowerCase() !== 'transfer'"
             class="payment-cell">
       <button
         *ngIf="selectedApp?.licenseFeeStatus?.status?.toLowerCase() !== 'paid' && selectedApp?.licenseFeeStatus?.status?.toLowerCase() !== 'awaiting_approval' &&

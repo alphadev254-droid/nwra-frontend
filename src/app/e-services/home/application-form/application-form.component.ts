@@ -55,6 +55,7 @@ export class ApplicationFormComponent implements OnInit, CanComponentDeactivate,
   saved = false;
   selectedSchema: any;
   isSubmitting = false;
+  isLoading = true;
   isRenewal = false;
   isTransfer = false;
   isVariation = false;
@@ -63,6 +64,7 @@ export class ApplicationFormComponent implements OnInit, CanComponentDeactivate,
   autofillApplied = false;
   routeSubscribed = false;
   applicationId: string | null = null;
+  revisionDetails: any = null;
 
   constructor(private route: ActivatedRoute, 
               private router: Router,
@@ -122,35 +124,98 @@ export class ApplicationFormComponent implements OnInit, CanComponentDeactivate,
     const queryParams = this.route.snapshot.queryParams;
     const shouldAutofill = queryParams['autofill'] === 'true';
     const sourceApplicationId = queryParams['sourceApplicationId'];
+    const originalLicenseId = queryParams['originalLicenseId'];
     const licenseNumber = queryParams['licenseNumber'];
     const recipientEmail = queryParams['recipientEmail'];
     const isRevision = queryParams['revision'] === 'true';
     let autofillData = null;
 
+    console.log('=== AUTOFILL DEBUG ===');
+    console.log('Query params:', {
+      shouldAutofill,
+      sourceApplicationId,
+      originalLicenseId,
+      licenseNumber
+    });
+    console.log('URL:', this.router.url);
+    console.log('Route query params:', queryParams);
+
     // Load application data for editing or auto-fill
+    console.log('=== CONDITION CHECK ===');
+    console.log('isEdit:', this.isEdit);
+    console.log('applicationId:', this.applicationId);
+    console.log('shouldAutofill:', shouldAutofill);
+    console.log('sourceApplicationId:', sourceApplicationId);
+    console.log('originalLicenseId:', originalLicenseId);
+
     if (this.isEdit && this.applicationId) {
+      console.log('TAKING EDIT PATH');
       try {
         console.log('Fetching application data for editing:', this.applicationId);
         autofillData = await this.coreLicenseApplicationService.getApplicationById(this.applicationId);
         console.log('Edit data loaded:', autofillData);
-        
+
+        // If this is a revision, fetch revision details
+        if (isRevision && autofillData?.status === 'NEEDS_REVISION') {
+          try {
+            const revisionResponse = await fetch(`${environment.apiURL}/workflow/revision-details/${this.applicationId}`, {
+              headers: {
+                'Authorization': `Bearer ${localStorage.getItem('token')}`
+              }
+            });
+            if (revisionResponse.ok) {
+              const revisionData = await revisionResponse.json();
+              console.log('Revision details loaded:', revisionData);
+              this.revisionDetails = revisionData;
+            }
+          } catch (revisionError) {
+            console.warn('Could not load revision details:', revisionError);
+          }
+        }
+
         // Extract license type from application data
         // this.licenseTypeId = autofillData.licenseTypeId || autofillData.license_type_id;
       } catch (error) {
         console.error('Error loading application data for editing:', error);
         this.notificationService.error('Error', 'Could not load application data for editing.');
-        this.router.navigate(['/my-applications']);
+        this.router.navigate(['/e-services/my-applications']);
         return;
       }
-    } else if (shouldAutofill && sourceApplicationId) {
+    } else if (shouldAutofill && (sourceApplicationId || originalLicenseId)) {
+      console.log('TAKING AUTOFILL PATH');
       try {
-        console.log('Fetching application data for auto-fill:', sourceApplicationId);
-        autofillData = await this.coreLicenseApplicationService.getApplicationById(sourceApplicationId);
-        console.log('Auto-fill data loaded:', autofillData);
+        if (sourceApplicationId) {
+          console.log('Fetching application data for auto-fill using sourceApplicationId:', sourceApplicationId);
+          autofillData = await this.coreLicenseApplicationService.getApplicationById(sourceApplicationId);
+          console.log('Auto-fill data loaded from sourceApplicationId:', autofillData);
+        } else if (originalLicenseId) {
+          console.log('sourceApplicationId not available, trying to find application by originalLicenseId:', originalLicenseId);
+          try {
+            // Use the new endpoint to get application data by license ID
+            const response = await this.coreLicenseApplicationService.getApplicationByLicenseId(originalLicenseId);
+            console.log('Application data from license ID:', response);
+
+            if (response && response.application) {
+              autofillData = response.application;
+              console.log('Auto-fill data loaded from license->application:', autofillData);
+            } else {
+              console.log('No application found for license ID');
+              this.notificationService.warn('Warning', 'Could not find application data for the selected license.');
+            }
+          } catch (error) {
+            console.error('Error finding application from license ID:', error);
+            this.notificationService.warn('Warning', 'Could not load application data from license. Form will be empty.');
+          }
+        }
       } catch (error) {
         console.error('Error loading auto-fill data:', error);
         this.notificationService.warn('Warning', 'Could not load data from selected license. Form will be empty.');
       }
+    } else {
+      console.log('NO AUTOFILL - Conditions not met');
+      console.log('shouldAutofill:', shouldAutofill);
+      console.log('sourceApplicationId:', sourceApplicationId);
+      console.log('originalLicenseId:', originalLicenseId);
     }
 
     // Load license type information
@@ -590,21 +655,51 @@ export class ApplicationFormComponent implements OnInit, CanComponentDeactivate,
         // Handle edit mode (revision submissions) - use license-type specific endpoints
         if (this.isEdit && this.applicationId) {
           console.log('Updating application:', this.applicationId, applicationData);
-          
-          // Use license-type specific update endpoints
-          if (this.licenseType.name && this.licenseType.name.toLowerCase().includes('surface water')) {
-            submittedApplication = await this.surfaceWaterPermitService.updatePermit(this.applicationId, applicationData);
-          } else if (this.licenseType.name && this.licenseType.name.toLowerCase().includes('ground water')) {
-            submittedApplication = await this.groundWaterPermitService.updatePermit(this.applicationId, applicationData);
-          } else if (this.licenseType.name && this.licenseType.name.toLowerCase().includes('effluent discharge')) {
-            submittedApplication = await this.effluentDischargePermitService.updatePermit(this.applicationId, applicationData);
-          } else if (this.licenseType.name && this.licenseType.name.toLowerCase().includes('borehole construction')) {
-            submittedApplication = await this.boreCompletionService.updateReport(this.applicationId, applicationData);
-          } else if (this.licenseType.name && (this.licenseType.name.toLowerCase().includes('drilling permit'))) {
-            submittedApplication = await this.drillingApplicationService.updateApplication(this.applicationId, applicationData);
+
+          // Check if this is a revision resubmission
+          const isRevisionResubmission = this.revisionDetails?.needsRevision &&
+                                         this.route.snapshot.queryParams['revision'] === 'true';
+
+          if (isRevisionResubmission) {
+            console.log('=== RESUBMITTING REVISED APPLICATION ===');
+            console.log('Application ID:', this.applicationId);
+            console.log('Revision details:', this.revisionDetails);
+
+            // Use the workflow resubmit endpoint to handle status restoration
+            const resubmitResponse = await fetch(`${environment.apiURL}/workflow/resubmit-application/${this.applicationId}`, {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${localStorage.getItem('token')}`
+              },
+              body: JSON.stringify({
+                applicationData: applicationData,
+                revisionNotes: 'Application revised and resubmitted by applicant'
+              })
+            });
+
+            if (!resubmitResponse.ok) {
+              throw new Error('Failed to resubmit revised application');
+            }
+
+            submittedApplication = await resubmitResponse.json();
+            submittedApplication.id = this.applicationId; // Ensure ID is set for success handling
           } else {
-            // Fallback to generic endpoint for unknown types
-            submittedApplication = await this.coreLicenseApplicationService.updateApplication(this.applicationId, applicationData);
+            // Use license-type specific update endpoints for regular edits
+            if (this.licenseType.name && this.licenseType.name.toLowerCase().includes('surface water')) {
+              submittedApplication = await this.surfaceWaterPermitService.updatePermit(this.applicationId, applicationData);
+            } else if (this.licenseType.name && this.licenseType.name.toLowerCase().includes('ground water')) {
+              submittedApplication = await this.groundWaterPermitService.updatePermit(this.applicationId, applicationData);
+            } else if (this.licenseType.name && this.licenseType.name.toLowerCase().includes('effluent discharge')) {
+              submittedApplication = await this.effluentDischargePermitService.updatePermit(this.applicationId, applicationData);
+            } else if (this.licenseType.name && this.licenseType.name.toLowerCase().includes('borehole construction')) {
+              submittedApplication = await this.boreCompletionService.updateReport(this.applicationId, applicationData);
+            } else if (this.licenseType.name && (this.licenseType.name.toLowerCase().includes('drilling permit'))) {
+              submittedApplication = await this.drillingApplicationService.updateApplication(this.applicationId, applicationData);
+            } else {
+              // Fallback to generic endpoint for unknown types
+              submittedApplication = await this.coreLicenseApplicationService.updateApplication(this.applicationId, applicationData);
+            }
           }
         }
         // Handle transfer applications with single generic endpoint
@@ -662,13 +757,23 @@ export class ApplicationFormComponent implements OnInit, CanComponentDeactivate,
         if (submittedApplication && (submittedApplication.id || this.isEdit)) {
           // Handle edit mode differently
           if (this.isEdit) {
-            this.notificationService.success('Success', 'Application updated successfully! Your revised application has been resubmitted.');
+            // Check if this was a revision resubmission
+            const isRevisionResubmission = this.revisionDetails?.needsRevision &&
+                                           this.route.snapshot.queryParams['revision'] === 'true';
+
+            if (isRevisionResubmission) {
+              this.notificationService.success('Revision Resubmitted!',
+                'Your revised application has been successfully resubmitted and is now back under review. You will be notified of any updates.');
+            } else {
+              this.notificationService.success('Success', 'Application updated successfully!');
+            }
+
             this.saved = true;
             this.isSubmitting = false;
-            
+
             // Redirect to my applications after a brief delay
             setTimeout(() => {
-              this.router.navigate(['/my-applications']);
+              this.router.navigate(['/e-services/my-applications']);
             }, 2000);
           } else {
             this.showCompletionPage(submittedApplication);
@@ -715,6 +820,9 @@ export class ApplicationFormComponent implements OnInit, CanComponentDeactivate,
     survey['showLoadingIndicator'] = false;
     survey.applyTheme(BorderlessLight);
     this.surveyModel = survey;
+
+    // Stop loading once everything is ready
+    this.isLoading = false;
 
     // Show notification about auto-fill if data was applied
     if (this.autofillApplied) {
@@ -833,8 +941,8 @@ export class ApplicationFormComponent implements OnInit, CanComponentDeactivate,
             You can view your application status and make payments in the 
             <strong>"My Applications"</strong> section.
           </p>
-          <button 
-            onclick="window.location.href='/my-applications'" 
+          <button
+            onclick="window.location.href='/e-services/my-applications'"
             style="background-color: #007bff; color: white; border: none; padding: 12px 24px; border-radius: 4px; cursor: pointer; font-size: 16px; margin-top: 10px;">
             View My Applications
           </button>
@@ -870,7 +978,7 @@ export class ApplicationFormComponent implements OnInit, CanComponentDeactivate,
         </div>
         
         <div style="text-align: center; margin-top: 30px;">
-          <button onclick="window.location.href='/my-applications'" 
+          <button onclick="window.location.href='/e-services/my-applications'"
             style="background-color: #007bff; color: white; border: none; padding: 12px 24px; border-radius: 4px; cursor: pointer; font-size: 16px;">
             View My Applications
           </button>

@@ -50,6 +50,16 @@ export class CoreLicenseApplicationService extends CrudService<CoreLicenseApplic
         }
     }
 
+    async getApplicationByLicenseId(licenseId: string): Promise<any> {
+        try {
+            console.log('Fetching application by license ID:', licenseId);
+            return await this.apiService.api<any>('GET', `/license-applications/by-license/${licenseId}`);
+        } catch (error) {
+            console.error('Error getting application by license ID:', error);
+            throw error;
+        }
+    }
+
     async updateApplication(applicationId: string, applicationData: any): Promise<any> {
         try {
             console.log('Updating application:', applicationId, applicationData);

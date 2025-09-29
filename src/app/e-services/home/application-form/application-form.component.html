@@ -1,6 +1,54 @@
 <div class="application-form-container">
-  <survey [model]="surveyModel" *ngIf="!isSubmitting"></survey>
-  
+  <!-- Loading state while data is being fetched -->
+  <div class="loading-overlay" *ngIf="isLoading">
+    <mat-spinner></mat-spinner>
+    <p>Loading application form...</p>
+  </div>
+
+  <!-- Revision Notice for applications that need revision -->
+  <div *ngIf="!isLoading && revisionDetails?.needsRevision" class="revision-notice">
+    <mat-card class="revision-alert">
+      <mat-card-header>
+        <mat-card-title>
+          <mat-icon class="revision-icon">edit_note</mat-icon>
+          Application Revision Required
+        </mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="revision-details">
+          <p><strong>Your application has been returned for revision.</strong></p>
+
+          <div class="revision-reason">
+            <h4>Reason for Revision:</h4>
+            <div class="reason-text">{{ revisionDetails.revisionReason || 'Please review and update your application.' }}</div>
+          </div>
+
+          <div class="revision-meta" *ngIf="revisionDetails.requestedBy || revisionDetails.revisionDate">
+            <div class="meta-item" *ngIf="revisionDetails.requestedBy">
+              <strong>Requested by:</strong> {{ revisionDetails.requestedBy }}
+            </div>
+            <div class="meta-item" *ngIf="revisionDetails.revisionDate">
+              <strong>Date:</strong> {{ revisionDetails.revisionDate | date:'medium' }}
+            </div>
+          </div>
+
+          <div class="revision-instructions">
+            <h4>Next Steps:</h4>
+            <ol>
+              <li>Review the feedback carefully</li>
+              <li>Make the necessary changes to your application below</li>
+              <li>Submit your revised application</li>
+            </ol>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+  <!-- Survey form when data is loaded and not submitting -->
+  <survey [model]="surveyModel" *ngIf="!isLoading && !isSubmitting"></survey>
+
+  <!-- Submitting state -->
   <div class="loading-overlay" *ngIf="isSubmitting">
     <mat-spinner></mat-spinner>
     <p>Submitting your application...</p>

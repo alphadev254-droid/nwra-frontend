@@ -73,7 +73,7 @@ export class UserNotificationService implements OnDestroy {
     private apiService: ApiService,
     private pollingService: NotificationPollingService
   ) {
-    this.initializePollingIntegration();
+    // this.initializePollingIntegration();
   }
 
   ngOnDestroy(): void {
@@ -86,7 +86,7 @@ export class UserNotificationService implements OnDestroy {
    */
   getUserNotifications(filters?: NotificationFilters): Observable<UserNotification[]> {
     const params = new URLSearchParams();
-    
+
     if (filters) {
       if (filters.isRead !== undefined) params.append('isRead', filters.isRead.toString());
       if (filters.type?.length) params.append('type', filters.type.join(','));
@@ -104,8 +104,7 @@ export class UserNotificationService implements OnDestroy {
 
     return from(this.apiService.api<any>('GET', endpoint)
       .then(response => {
-        console.log('🔔 Raw API response:', response);
-        
+
         // Handle paginated response format
         let notifications: UserNotification[] = [];
         if (response) {
@@ -116,17 +115,13 @@ export class UserNotificationService implements OnDestroy {
             // Paginated response with content array
             notifications = response.content;
           } else {
-            console.warn('🔔 Unexpected response format:', response);
           }
         }
-        
-        console.log('🔔 Processed notifications:', notifications);
         this.notificationsSubject.next(notifications);
         this.updateUnreadCount(notifications);
         return notifications;
       })
       .catch(error => {
-        console.error('🔔 Error fetching notifications:', error);
         return [];
       }));
   }
@@ -164,8 +159,8 @@ export class UserNotificationService implements OnDestroy {
    * Mark multiple notifications as read
    */
   markMultipleAsRead(notificationIds: string[]): Observable<boolean> {
-    return from(this.apiService.api<boolean>('PUT', '/notifications/mark-read-multiple', { 
-      notificationIds 
+    return from(this.apiService.api<boolean>('PUT', '/notifications/mark-read-multiple', {
+      notificationIds
     })
       .then(response => {
         if (response) {
@@ -222,8 +217,8 @@ export class UserNotificationService implements OnDestroy {
    * Delete multiple notifications
    */
   deleteMultipleNotifications(notificationIds: string[]): Observable<boolean> {
-    return from(this.apiService.api<boolean>('DELETE', '/notifications/delete-multiple', { 
-      notificationIds 
+    return from(this.apiService.api<boolean>('DELETE', '/notifications/delete-multiple', {
+      notificationIds
     })
       .then(response => {
         if (response) {
@@ -262,7 +257,7 @@ export class UserNotificationService implements OnDestroy {
 
     console.log('Starting real-time notification updates');
     this.isPollingEnabled = true;
-    
+
     // Start the polling service
     this.pollingService.startPolling(config);
   }
@@ -334,12 +329,11 @@ export class UserNotificationService implements OnDestroy {
    * Handle new notifications received from polling
    */
   private handleNewPolledNotifications(newNotifications: UserNotification[]): void {
-    console.log('Processing new polled notifications:', newNotifications);
-    
+
     // Add new notifications to the current list
     const currentNotifications = this.notificationsSubject.value;
     const updatedNotifications = [...newNotifications, ...currentNotifications];
-    
+
     // Remove duplicates based on ID
     const uniqueNotifications = updatedNotifications.filter((notification, index, self) =>
       index === self.findIndex(n => n.id === notification.id)
@@ -348,8 +342,7 @@ export class UserNotificationService implements OnDestroy {
     // Limit to a reasonable number for performance (e.g., last 50)
     const limitedNotifications = uniqueNotifications.slice(0, 50);
 
-    console.log('Updated notifications list:', limitedNotifications);
-    this.notificationsSubject.next(limitedNotifications);
+   this.notificationsSubject.next(limitedNotifications);
 
     // Update all notifications list for comprehensive views
     const currentAllNotifications = this.allNotificationsSubject.value;
@@ -357,13 +350,10 @@ export class UserNotificationService implements OnDestroy {
     const uniqueAllNotifications = updatedAllNotifications.filter((notification, index, self) =>
       index === self.findIndex(n => n.id === notification.id)
     );
-    
+
     this.allNotificationsSubject.next(uniqueAllNotifications);
 
-    // Log new notifications for debugging
-    console.log(`Successfully processed ${newNotifications.length} new notifications via polling:`, 
-      newNotifications.map(n => ({ id: n.id, title: n.title, type: n.type }))
-    );
+
   }
 
   /**

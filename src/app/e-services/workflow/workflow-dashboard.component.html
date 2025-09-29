@@ -144,7 +144,16 @@
         <button class="close-btn" (click)="closeActionDialog()">×</button>
       </div>
       
-      <div class="dialog-content" *ngIf="selectedApplication">
+      <!-- Loading State for Modal Content -->
+      <div *ngIf="dialogLoading" class="dialog-loading">
+        <div class="loading-spinner">
+          <div class="spinner"></div>
+        </div>
+        <p class="loading-text">Loading application details...</p>
+      </div>
+
+      <!-- Modal Content -->
+      <div class="dialog-content" *ngIf="selectedApplication && !dialogLoading">
         <div class="application-summary">
           <h4>Application Details</h4>
           <div class="summary-grid">

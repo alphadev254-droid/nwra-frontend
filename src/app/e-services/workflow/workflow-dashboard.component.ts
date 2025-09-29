@@ -24,6 +24,7 @@ export class WorkflowDashboardComponent implements OnInit {
   workflowInfo: any = {};
   selectedApplication: any = null;
   showActionDialog: boolean = false;
+  dialogLoading: boolean = false;
   actionType: string = '';
   actionNotes: string = '';
   rejectionReason: string = '';
@@ -107,17 +108,47 @@ export class WorkflowDashboardComponent implements OnInit {
     return this.workflowService.getAvailableActions(application);
   }
 
-  openActionDialog(application: any, action: string) {
-    this.selectedApplication = application;
+  async openActionDialog(application: any, action: string) {
+    console.log('Opening action dialog for:', action, 'Application:', application.id);
+
+    // Show modal immediately but with loading state
     this.actionType = action;
     this.actionNotes = '';
     this.rejectionReason = '';
     this.selectedFiles = null;
+    this.selectedFilesArray = [];
     this.showActionDialog = true;
+    this.dialogLoading = true;
+    this.selectedApplication = null; // Clear previous data
+
+    try {
+      // Simulate loading time for better UX (remove in production if not needed)
+      await new Promise(resolve => setTimeout(resolve, 800));
+
+      // For certain actions, fetch additional data
+      if (action === 'calculate_rentals' || action === 'schedule_for_approval' || action === 'upload_field_results') {
+        console.log('Fetching additional application data for action:', action);
+
+        // You can add actual API calls here if needed
+        // const additionalData = await this.workflowService.getApplicationDetails(application.id);
+        // application = { ...application, ...additionalData };
+      }
+
+      // Set the application data after loading
+      this.selectedApplication = application;
+
+      console.log('Dialog data loaded successfully');
+    } catch (error) {
+      console.error('Error loading dialog data:', error);
+      this.selectedApplication = application; // Fallback to original data
+    } finally {
+      this.dialogLoading = false;
+    }
   }
 
   closeActionDialog() {
     this.showActionDialog = false;
+    this.dialogLoading = false;
     this.selectedApplication = null;
     this.actionType = '';
     this.actionNotes = '';

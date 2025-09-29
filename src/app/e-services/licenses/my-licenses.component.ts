@@ -545,15 +545,31 @@ export class MyLicensesComponent implements OnInit {
   }
 
   getOwnerName(license: any): string {
+    // First try direct license fields (new structure)
+    const firstName = license.firstName || '';
+    const lastName = license.lastName || '';
+    if (firstName || lastName) {
+      return `${firstName} ${lastName}`.trim();
+    }
+
+    // Fallback to nested sysUserAccount (old structure)
     const userAccount = license.coreLicenseApplication?.sysUserAccount;
-    if (!userAccount) return 'Unknown';
-    
-    const firstName = userAccount.firstName || '';
-    const lastName = userAccount.lastName || '';
-    return `${firstName} ${lastName}`.trim() || 'Unknown';
+    if (userAccount) {
+      const userFirstName = userAccount.firstName || '';
+      const userLastName = userAccount.lastName || '';
+      return `${userFirstName} ${userLastName}`.trim() || 'Unknown';
+    }
+
+    return 'Unknown';
   }
 
   getOwnerEmail(license: any): string {
+    // First try direct license field (new structure)
+    if (license.emailAddress) {
+      return license.emailAddress;
+    }
+
+    // Fallback to nested sysUserAccount (old structure)
     const userAccount = license.coreLicenseApplication?.sysUserAccount;
     return userAccount?.emailAddress || 'N/A';
   }

@@ -60,17 +60,18 @@ export class Licenses implements OnInit {
     });
 
     licensePromise.then((data: any[]) => {
-      console.log("e-data", data)
+      console.log("=== LICENSE DATA RECEIVED ===");
+      console.log("Raw data:", data);
+
       this.licenses = data || [];
-      // this.data = data || [];
-      // console.log("data", data)
-      // this.filteredData = [...this.data];
-      // this.extractLicenseTypes();
-      //
-      // // Set appropriate columns based on user role
-      // if (this.isLicenseManager) {
-      //   this.displayedColumns = this.managerDisplayedColumns;
-      // }
+
+      // Debug: Log the first license to check field names
+      if (this.licenses.length > 0) {
+        console.log("First license sample:", this.licenses[0]);
+        console.log("First license firstName:", this.licenses[0].firstName);
+        console.log("First license lastName:", this.licenses[0].lastName);
+        console.log("First license emailAddress:", this.licenses[0].emailAddress);
+      }
 
       this.isLoading = false;
     }).catch(error => {
@@ -113,5 +114,106 @@ export class Licenses implements OnInit {
       width: '500px',
       data: transferInfo
     });
+  }
+
+  // Helper methods for template data formatting
+  getFullName(license: any): string {
+    if (!license.firstName && !license.lastName) {
+      return 'N/A';
+    }
+    return `${license.firstName || ''} ${license.lastName || ''}`.trim();
+  }
+
+  getLicenseTypeDisplay(licenseTypeName: string): string {
+    if (!licenseTypeName) return 'Unknown License Type';
+
+    // Clean up license type names for display
+    return licenseTypeName
+      .replace('New ', '')
+      .replace('Renewal of ', '')
+      .replace('Transfer ', '')
+      .replace(' variation', ' (Variation)');
+  }
+
+  getStatusDisplay(status: string): string {
+    if (!status) return 'Unknown';
+
+    switch (status.toUpperCase()) {
+      case 'ACTIVE': return 'Active';
+      case 'VARIED': return 'Varied';
+      case 'TRANSFERRED': return 'Transferred';
+      case 'RENEWED': return 'Renewed';
+      case 'EXPIRED': return 'Expired';
+      case 'SUSPENDED': return 'Suspended';
+      default: return status;
+    }
+  }
+
+  getStatusBadgeClass(status: string): string {
+    if (!status) return 'bg-gray-100 text-gray-800';
+
+    switch (status.toUpperCase()) {
+      case 'ACTIVE':
+        return 'bg-green-100 text-green-800';
+      case 'VARIED':
+        return 'bg-blue-100 text-blue-800';
+      case 'TRANSFERRED':
+        return 'bg-orange-100 text-orange-800';
+      case 'RENEWED':
+        return 'bg-purple-100 text-purple-800';
+      case 'EXPIRED':
+        return 'bg-red-100 text-red-800';
+      case 'SUSPENDED':
+        return 'bg-yellow-100 text-yellow-800';
+      default:
+        return 'bg-gray-100 text-gray-800';
+    }
+  }
+
+  formatDate(dateString: string): string {
+    if (!dateString) return 'N/A';
+
+    try {
+      const date = new Date(dateString);
+      return date.toLocaleDateString('en-US', {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric'
+      });
+    } catch (error) {
+      return dateString;
+    }
+  }
+
+  getExpiryDateClass(expirationDate: string): string {
+    if (!expirationDate) return '';
+
+    const expiry = new Date(expirationDate);
+    const today = new Date();
+    const daysDiff = Math.ceil((expiry.getTime() - today.getTime()) / (1000 * 3600 * 24));
+
+    if (daysDiff < 0) {
+      return 'text-red-600 font-medium'; // Expired
+    } else if (daysDiff <= 30) {
+      return 'text-orange-600 font-medium'; // Expiring soon
+    } else if (daysDiff <= 90) {
+      return 'text-yellow-600'; // Expiring in 3 months
+    }
+    return ''; // Normal
+  }
+
+  getParentLicenseAction(license: any): string {
+    if (!license.parentLicenseId) return '';
+
+    const licenseType = license.coreLicenseApplication?.coreLicenseType?.name || '';
+
+    if (licenseType.includes('variation')) {
+      return 'Variation';
+    } else if (licenseType.includes('Transfer')) {
+      return 'Transfer';
+    } else if (licenseType.includes('Renewal')) {
+      return 'Renewal';
+    }
+    return 'Modified';
   }
 }

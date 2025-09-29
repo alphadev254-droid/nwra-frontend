@@ -5,7 +5,6 @@ import {CoreLicenseApplicationService} from '../../../shared/services/core-licen
 import {CoreLicenseService} from '../../../shared/services/core-license.service';
 import {AuthService} from '../../../shared/services/auth.service';
 import {NotificationService} from '../../../shared/services/notification.service';
-import {getWaterCategory} from "../../../shared/utils/water-category.util";
 import {CoreLicense} from '../../../shared/schema/core-license';
 
 @Component({
@@ -27,7 +26,7 @@ import {CoreLicense} from '../../../shared/schema/core-license';
 
                     <div *ngIf="loading" class="loading-container">
                         <mat-spinner diameter="40"></mat-spinner>
-                        <p>Loading your licenses...</p>
+                        <p>{{ loadingMessage }}</p>
                     </div>
 
                     <div *ngIf="!loading && userLicenses.length === 0" class="no-licenses">
@@ -69,9 +68,11 @@ import {CoreLicense} from '../../../shared/schema/core-license';
                     Fill Form Manually
                 </button>
                 <button mat-raised-button color="primary"
-                        [disabled]="!selectedLicense"
+                        [disabled]="!selectedLicense || autofilling"
                         (click)="proceedWithSelection()">
-                    Auto-fill from Selected License
+                    <mat-spinner *ngIf="autofilling" diameter="16" class="inline-spinner"></mat-spinner>
+                    <span *ngIf="!autofilling">Auto-fill from Selected License</span>
+                    <span *ngIf="autofilling">Auto-filling...</span>
                 </button>
                 <button mat-button (click)="cancel()">
                     Cancel
@@ -199,12 +200,18 @@ import {CoreLicense} from '../../../shared/schema/core-license';
       mat-dialog-actions button {
         margin-left: 8px;
       }
+
+      .inline-spinner {
+        margin-right: 8px;
+      }
     `]
 })
 export class LicenseSelectionDialogComponent implements OnInit {
     userLicenses: CoreLicense[] = [];
     selectedLicense: CoreLicense | null = null;
     loading = true;
+    autofilling = false;
+    loadingMessage = 'Loading your licenses...';
 
     constructor(
         public dialogRef: MatDialogRef<LicenseSelectionDialogComponent>,
@@ -223,6 +230,7 @@ export class LicenseSelectionDialogComponent implements OnInit {
     async loadUserLicenses() {
         try {
             this.loading = true;
+            this.loadingMessage = 'Authenticating user...';
 
             // Get current user
             const currentUser = this.authService.getCurrentUser();
@@ -230,34 +238,32 @@ export class LicenseSelectionDialogComponent implements OnInit {
                 throw new Error('User not authenticated');
             }
 
-            // Fetch user's issued licenses using CoreLicenseService
-            const allLicenses = await this.coreLicenseService.getLicenses();
+            this.loadingMessage = 'Fetching your licenses...';
+            // Fetch user's issued licenses using CoreLicenseService with license type filtering
+            const allLicenses = await this.coreLicenseService.getLicenses({
+                licenseTypeId: this.data.licenseType.id
+            });
 
-            console.log("licenece 0",allLicenses)
+            console.log('📄 All licenses fetched:', allLicenses.length);
+            this.loadingMessage = 'Processing licenses...';
 
-            // Filter for the specific license type category and valid licenses
-            this.userLicenses = allLicenses.filter((license
-            ) => {
-                if (!license.coreLicenseApplication?.coreLicenseType.name) {
-                    return false;
-                }
-
+            // Backend already filters by license type, just filter out expired licenses for renew/vary
+            this.userLicenses = allLicenses.filter((license) => {
                 // Check if the license is not expired
                 const today = new Date();
                 const expiryDate = new Date(license.expirationDate);
                 const isExpired = expiryDate < today;
 
                 // Only show non-expired licenses for renew and vary
-                // For transfer, show all licenses
+                // For transfer, show all licenses (including expired ones)
                 if (!this.isTransfer() && isExpired) {
                     return false;
                 }
 
-                return getWaterCategory(license.coreLicenseApplication.coreLicenseType.name) ===
-                       getWaterCategory(this.data.licenseType.name);
+                return true;
             });
 
-            console.log('User licenses for', this.data.licenseType.name, ':', this.userLicenses);
+            console.log('✅ Backend filtered licenses for', this.data.licenseType.name, ':', this.userLicenses.length, 'found');
 
         } catch (error) {
             console.error('Error loading user licenses:', error);
@@ -323,6 +329,7 @@ export class LicenseSelectionDialogComponent implements OnInit {
             return;
         }
 
+        this.autofilling = true;
         try {
             let applicationData = null;
 
@@ -338,13 +345,17 @@ export class LicenseSelectionDialogComponent implements OnInit {
                 // For renew and vary, fetch the application data using license_application_id
                 if (this.selectedLicense.coreLicenseApplication?.id) {
                     try {
+                        console.log('🔄 Fetching application data for autofill...');
                         applicationData = await this.licenseApplicationService.getApplicationById(
                             this.selectedLicense.coreLicenseApplication.id
                         );
+                        console.log('✅ Application data fetched successfully');
                     } catch (error) {
-                        console.error('Error fetching application data:', error);
+                        console.error('❌ Error fetching application data:', error);
                         this.notificationService.warn('Warning', 'Could not load application data, proceeding with manual form');
                     }
+                } else {
+                    console.warn('⚠️ No application ID found for selected license');
                 }
 
                 this.dialogRef.close({
@@ -357,6 +368,8 @@ export class LicenseSelectionDialogComponent implements OnInit {
         } catch (error) {
             console.error('Error in proceedWithSelection:', error);
             this.notificationService.error('Error', 'Failed to process selected license');
+        } finally {
+            this.autofilling = false;
         }
     }
 

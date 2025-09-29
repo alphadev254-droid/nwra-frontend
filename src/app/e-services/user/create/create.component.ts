@@ -32,6 +32,7 @@ export class CreateComponent implements OnInit {
   salutations: SysSalutation[];
   hidePassword: boolean;
   hideConfirmPassword: boolean;
+  isSaving: boolean = false;
 
   constructor(
     private  builder: FormBuilder,
@@ -115,21 +116,42 @@ export class CreateComponent implements OnInit {
     return this.userForm.controls;
   }
   save() {
+    if (this.userForm.invalid) {
+      return;
+    }
+
+    this.isSaving = true;
+
     if (this.user) {
       this.userService.update(this.userForm.value).then( (ua) => {
         this.afterSave(ua);
+      }).catch((error) => {
+        this.handleSaveError(error);
       });
     } else {
       const newUser = Object.assign({}, this.userForm.value);
       delete newUser['confirmPassword'];
       this.userService.create(newUser).then( (pg) => {
         this.afterSave(pg);
+      }).catch((error) => {
+        this.handleSaveError(error);
       });
     }
   }
   private afterSave(u: SysUserAccount) {
-    this.notificationService.success('Success', 'Data saved successfully');
-    this.router.navigate(['users', 'edit', u.id]).then(() => {});
+    this.isSaving = false;
+    this.notificationService.success('Success', this.user ? 'User updated successfully' : 'User created successfully');
+
+    // Reset form for new user creation or stay on current page for editing
+    if (!this.user) {
+      this.userForm.reset();
+    }
+  }
+
+  private handleSaveError(error: any) {
+    this.isSaving = false;
+    console.error('Error saving user:', error);
+    this.notificationService.error('Error', 'Failed to save user. Please try again.');
   }
 
   compareFunction(obj1: any, obj2: any) {

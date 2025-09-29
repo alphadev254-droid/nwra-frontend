@@ -22,7 +22,7 @@ export class BoreCompletionService {
       console.log('=== RENEWING BORE COMPLETION PERMIT ===');
       console.log('Application data:', applicationData);
       
-      return await this.apiService.api<any>('POST', '/bore-completion/renew', applicationData);
+      return await this.apiService.api<any>('POST', '/license-applications/bore-completion-report/renew', applicationData);
     } catch (error) {
       console.error('Error renewing bore completion permit:', error);
       throw error;
@@ -46,7 +46,7 @@ export class BoreCompletionService {
       console.log('=== VARYING BORE COMPLETION PERMIT ===');
       console.log('Application data:', applicationData);
       
-      return await this.apiService.api<any>('POST', '/bore-completion/vary', applicationData);
+      return await this.apiService.api<any>('POST', '/license-applications/bore-completion-report/vary', applicationData);
     } catch (error) {
       console.error('Error varying bore completion permit:', error);
       throw error;

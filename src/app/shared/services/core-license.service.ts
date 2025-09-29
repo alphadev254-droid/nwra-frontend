@@ -44,14 +44,15 @@ export class CoreLicenseService extends CrudService<CoreLicense> {
   async getLicenses<
     T extends readonly (keyof CoreLicense)[] | undefined
   >(
-    params?: { columns?: T }
+    params?: { columns?: T; licenseTypeId?: string }
   ): Promise<
     T extends undefined
       ? CoreLicense[]
       : Pick<CoreLicense, T[number]>[]
   > {
     try {
-      return await this.apiService.get<any>(`${this.path}`, params);
+      const queryParams: any = params ? { ...params } : {};
+      return await this.apiService.get<any>(`${this.path}/my-licenses`, queryParams);
     } catch (error) {
       console.warn('my-licenses endpoint not available, falling back to all licenses');
       return [] as any

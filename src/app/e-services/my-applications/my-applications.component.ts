@@ -106,15 +106,15 @@ filters = {
     private cacheSubscription: Subscription;
 
     constructor(
-        private applicationService: CoreLicenseApplicationService,
-        private surfaceWaterPermitService: SurfaceWaterPermitService,
-        private authService: AuthService,
-        private notificationService: NotificationService,
-        private licenseTypeService: CoreLicenseTypeService,
-        private licenseSelectionDialogService: LicenseSelectionDialogService,
-        private cacheService: CacheStorageService,
-        private dialog: MatDialog,
-        private router: Router
+      private applicationService: CoreLicenseApplicationService,
+      private surfaceWaterPermitService: SurfaceWaterPermitService,
+      private authService: AuthService,
+      private notificationService: NotificationService,
+      private licenseTypeService: CoreLicenseTypeService,
+      private licenseSelectionDialogService: LicenseSelectionDialogService,
+      private cacheService: CacheStorageService,
+      private dialog: MatDialog,
+      protected router: Router
     ) {
     }
 
@@ -147,7 +147,7 @@ filters = {
 
     async loadApplications() {
         const cacheKey = 'my-applications';
-        
+
         // Check cache first
         const cachedData = this.cacheService.get<any[]>(cacheKey);
         if (cachedData) {
@@ -164,7 +164,7 @@ filters = {
             // Always fetch fresh data
             const freshData = await this.applicationService.getMyApplications();
             this.cacheService.set(cacheKey, freshData, 5);
-            
+
             if (!cachedData) {
                 this.applications = freshData.map((app: any) => ({
                     ...app,
@@ -360,6 +360,7 @@ filters = {
     }
 
     showPaymentDetails(application: any): void {
+      console.log("oppp",application)
         // Determine application fee details
         const applicationFee = {
             amount: application.paymentStatus.amount,
@@ -605,13 +606,42 @@ filters = {
 
         const dialogRef = this.dialog.open(ReceiptUploadDialogComponent, {
             width: '600px',
+            disableClose: true, // Prevent closing during upload
             data: {application, invoiceAmount}
         });
 
         dialogRef.afterClosed().subscribe(async (result) => {
-            if (result) {
-                await this.submitReceiptUpload(application, result, invoiceAmount);
+            if (result && result.success) {
+                // Receipt was uploaded successfully from within the dialog
+                this.notificationService.success('Upload Successful', result.message);
+
+                // Show loading indicator while refreshing
+                this.loading = true;
+
+                try {
+                    // Refresh the applications list to show updated payment status
+                    await this.loadApplications();
+
+                    // Remove the application from the list if payment is now pending verification
+                    // This creates the "row removal" effect you want
+                    const updatedApp = this.applications.find(app => app.id === application.id);
+                    if (updatedApp && (updatedApp.paymentStatus?.status === 'PENDING' ||
+                                     updatedApp.paymentStatus?.status === 'AWAITING_APPROVAL' ||
+                                     updatedApp.status?.toLowerCase() === 'payment_submitted')) {
+                        // Show notification that application moved to verification
+                        this.notificationService.info('Status Updated',
+                            'Your application has been moved to payment verification queue.');
+                    }
+                } catch (error) {
+                    console.error('Error refreshing applications:', error);
+                } finally {
+                    this.loading = false;
+                }
+            } else if (result && !result.success) {
+                // Handle any additional error cases if needed
+                this.notificationService.error('Upload Failed', result.message || 'Failed to upload receipt');
             }
+            // If result is null/undefined, user cancelled the dialog
         });
     }
 
@@ -795,18 +825,37 @@ filters = {
         // Get license type ID from the application
         const licenseTypeId = application.licenseTypeId || application.coreLicenseType?.id || application.licenseType?.id;
 
+        console.log('License Type ID extracted:', licenseTypeId);
+        console.log('Application ID:', application.id);
+        console.log('Available fields in application:', Object.keys(application));
+
         if (!licenseTypeId) {
             console.error('No license type ID found for application:', application);
             this.notificationService.error('Error', 'Unable to determine license type for this application.');
             return;
         }
 
+        if (!application.id) {
+            console.error('No application ID found for application:', application);
+            this.notificationService.error('Error', 'Unable to determine application ID.');
+            return;
+        }
+
+        // Construct the navigation path
+        const navigationPath = ['/e-services/home', licenseTypeId, 'edit', application.id];
+        console.log('Navigating to:', navigationPath);
+
         // Navigate to edit form with license type ID and application ID
-        this.router.navigate(['/home', licenseTypeId, 'edit', application.id], {
+        this.router.navigate(navigationPath, {
             queryParams: {
                 revision: 'true',
                 from: 'my-applications'
             }
+        }).then(success => {
+            console.log('Navigation success:', success);
+        }).catch(error => {
+            console.error('Navigation error:', error);
+            this.notificationService.error('Navigation Error', 'Failed to open edit form. Please try again.');
         });
     }
 
@@ -1075,23 +1124,70 @@ filters = {
 
     private async processRenewals(applications: any[]): Promise<void> {
         try {
-            const renewalPromises = applications.map(app =>
-                // this.applicationService.renewApplication(app.id)
-                {}
-            );
+            // For now, handle single application renewal
+            if (applications.length > 1) {
+                this.notificationService.warn('Warning', 'Please select one application at a time for renewal');
+                return;
+            }
 
-            await Promise.all(renewalPromises);
+            const app = applications[0];
 
-            this.notificationService.success('Success',
-                `${applications.length} application(s) have been submitted for renewal`);
+            // Get the renewal license type ID for this application
+            const renewalLicenseTypeId = await this.findRenewalLicenseTypeId(app.licenseTypeId);
 
-            // Reload applications and clear selection
-            await this.loadApplications();
+            if (!renewalLicenseTypeId) {
+                this.notificationService.error('Error', 'No renewal type found for this license type');
+                return;
+            }
+
+            // Navigate to renewal form with proper parameters
+            this.router.navigate(['/e-services/home', renewalLicenseTypeId, 'renew'], {
+                queryParams: {
+                    autofill: 'true',
+                    sourceApplicationId: app.id,
+                    licenseNumber: app.licenseNumber || app.license?.licenseNumber
+                }
+            });
+
             this.clearSelection();
 
         } catch (error) {
-            console.error('Error renewing applications:', error);
-            this.notificationService.error('Error', 'Failed to renew some applications');
+            console.error('Error processing renewal:', error);
+            this.notificationService.error('Error', 'Failed to start renewal process');
+        }
+    }
+
+    private async findRenewalLicenseTypeId(originalLicenseTypeId: string): Promise<string | null> {
+        try {
+            // Get the original license type name
+            const originalLicenseType = await this.licenseTypeService.getById(originalLicenseTypeId);
+            if (!originalLicenseType) {
+                return null;
+            }
+
+            // Map original type name to renewal type name
+            const originalName = originalLicenseType.name;
+            let renewalName = '';
+
+            if (originalName.startsWith('New ')) {
+                renewalName = originalName.replace('New ', 'Renewal ');
+            } else {
+                // Handle other patterns if needed
+                renewalName = 'Renewal ' + originalName;
+            }
+
+            // Find the renewal license type by name
+            const allLicenseTypes = await this.licenseTypeService.getAll();
+            const renewalType = allLicenseTypes.find(type =>
+                type.name === renewalName ||
+                type.name === renewalName.replace('Renewal ', 'Renewal of ')
+            );
+
+            return renewalType ? renewalType.id : null;
+
+        } catch (error) {
+            console.error('Error finding renewal license type:', error);
+            return null;
         }
     }
 
@@ -1153,7 +1249,7 @@ filters = {
                             this.showLicenseDetails(result.license);
                             break;
                         case 'view_all':
-                            this.router.navigate(['/home']);
+                            this.router.navigate(['/e-services/home']);
                             break;
                     }
                 }
@@ -1173,19 +1269,19 @@ filters = {
         // Example navigation - adjust based on your routing structure
         switch (license.id) {
             case 1:
-                this.router.navigate(['/surface-water-permit']);
+                this.router.navigate(['/e-services/surface-water-permit']);
                 break;
             case 2:
-                this.router.navigate(['/groundwater-permit']);
+                this.router.navigate(['/e-services/groundwater-permit']);
                 break;
             case 3:
-                this.router.navigate(['/effluent-discharge-permit']);
+                this.router.navigate(['/e-services/effluent-discharge-permit']);
                 break;
             case 4:
-                this.router.navigate(['/water-storage-permit']);
+                this.router.navigate(['/e-services/water-storage-permit']);
                 break;
             default:
-                this.router.navigate(['/home']);
+                this.router.navigate(['/e-services/home']);
         }
     }
 
@@ -1193,6 +1289,35 @@ filters = {
         // Show detailed information about the license
         this.notificationService.info('License Details',
             `${license.name}: ${license.description}`);
+    }
+
+    /**
+     * Helper method to safely get application type from applicationMetadata
+     * Handles both string and object formats
+     */
+    getApplicationType(app: any): string | null {
+        if (!app) return null;
+
+        // First try to get from direct applicationType field
+        if (app.applicationType) {
+            return app.applicationType;
+        }
+
+        // Then try to parse from applicationMetadata if it's a string
+        if (app.applicationMetadata) {
+            try {
+                if (typeof app.applicationMetadata === 'string') {
+                    const parsed = JSON.parse(app.applicationMetadata);
+                    return parsed.applicationType || null;
+                } else if (typeof app.applicationMetadata === 'object') {
+                    return app.applicationMetadata.applicationType || null;
+                }
+            } catch (error) {
+                console.warn('Error parsing applicationMetadata:', error);
+            }
+        }
+
+        return null;
     }
 
     protected readonly JSON = JSON;

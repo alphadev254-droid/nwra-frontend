@@ -41,18 +41,18 @@ export class ApiService {
         } catch (error) {
             console.log('REQUEST.ERROR', error);
             if (error.status === 401 && action !== '/auth/sign-in') {
-                this.notificationService.error('Error', error.error.message);
+                // this.notificationService.error('Error', error.error.message);
                 this.authService.logout();
                 return undefined;
             }
             if (error.error && error.error.message) {
                 if ((typeof error.error.message) === 'object') {
-                    this.notificationService.error('Error', error.error.message.message);
+                    // this.notificationService.error('Error', error.error.message.message);
                 } else {
-                    this.notificationService.error('Error', error.error.message);
+                    // this.notificationService.error('Error', error.error.message);
                 }
             } else if (error.statusText) {
-                this.notificationService.error('Error', error.statusText + ', Check your internet connection.');
+                // this.notificationService.error('Error', error.statusText + ', Check your internet connection.');
             }
             throw error;
         }
@@ -92,7 +92,7 @@ export class ApiService {
     post<T>(apiUrl: string, body?: any) {
         return this.request<T>(environment.apiURL, "POST", apiUrl, body);
     }
-    
+
     async postFormData<T>(apiUrl: string, formData: FormData): Promise<T | undefined> {
         try {
             return await lastValueFrom(this.httpClient.post<T>(environment.apiURL + apiUrl, formData));
@@ -120,7 +120,7 @@ export class ApiService {
         try {
 
             return await lastValueFrom(this.httpClient.get(environment.apiURL + url, {
-                responseType: 'blob' 
+                responseType: 'blob'
             }));
         } catch (error: any) {
             console.error('API getBlob error:', error);

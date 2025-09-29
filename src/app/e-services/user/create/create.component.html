@@ -87,7 +87,10 @@
       </div>
     </mat-card-content>
     <mat-card-actions>
-      <button mat-raised-button  color="primary" (click)="save()" [disabled]="userForm.invalid">Save</button>
+      <button mat-raised-button color="primary" (click)="save()" [disabled]="userForm.invalid || isSaving">
+        <mat-icon *ngIf="isSaving" class="spinning-icon">refresh</mat-icon>
+        {{ isSaving ? 'Sending...' : 'Save' }}
+      </button>
     </mat-card-actions>
   </div>
 </form>

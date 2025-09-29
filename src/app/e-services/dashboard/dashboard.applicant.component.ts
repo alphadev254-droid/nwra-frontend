@@ -85,7 +85,7 @@ export class DashboardApplicantComponent implements OnInit {
 
   loadStats() {
     const cacheKey = 'dashboard-stats';
-    
+
     // Setup cache subscription
     const subscription = this.cacheService.subscribeToKey<any>(cacheKey, 'dashboard-stats').subscribe(event => {
       if (event.action === 'SET' || event.action === 'UPDATE') {
@@ -99,7 +99,7 @@ export class DashboardApplicantComponent implements OnInit {
       }
     });
     this.cacheSubscriptions.push(subscription);
-    
+
     // Check cache first
     const cachedData = this.cacheService.get<any>(cacheKey);
     if (cachedData) {
@@ -112,7 +112,7 @@ export class DashboardApplicantComponent implements OnInit {
       };
       this.statsLoading = false;
     }
-    
+
     // Always fetch fresh data
     this.statsLoading = true;
     this.dashboardService.getRoleDashboardData().subscribe({
@@ -138,7 +138,7 @@ export class DashboardApplicantComponent implements OnInit {
 
   loadApplications() {
     const cacheKey = 'dashboard-applications';
-    
+
     // Setup cache subscription
     const subscription = this.cacheService.subscribeToKey<any>(cacheKey, 'dashboard-applications').subscribe(event => {
       if (event.action === 'SET' || event.action === 'UPDATE') {
@@ -146,14 +146,14 @@ export class DashboardApplicantComponent implements OnInit {
       }
     });
     this.cacheSubscriptions.push(subscription);
-    
+
     // Check cache first
     const cachedData = this.cacheService.get<any>(cacheKey);
     if (cachedData) {
       this.myApplications = cachedData.applications || [];
       this.applicationsLoading = false;
     }
-    
+
     // Always fetch fresh data
     this.applicationsLoading = true;
     this.dashboardService.getMyApplications(0, 10).subscribe({
@@ -173,7 +173,7 @@ export class DashboardApplicantComponent implements OnInit {
 
   loadLicenses() {
     const cacheKey = 'dashboard-licenses';
-    
+
     // Setup cache subscription
     const subscription = this.cacheService.subscribeToKey<any[]>(cacheKey, 'dashboard-licenses').subscribe(event => {
       if (event.action === 'SET' || event.action === 'UPDATE') {
@@ -181,14 +181,14 @@ export class DashboardApplicantComponent implements OnInit {
       }
     });
     this.cacheSubscriptions.push(subscription);
-    
+
     // Check cache first
     const cachedData = this.cacheService.get<any[]>(cacheKey);
     if (cachedData) {
       this.myLicenses = cachedData || [];
       this.licensesLoading = false;
     }
-    
+
     // Always fetch fresh data
     this.licensesLoading = true;
     this.dashboardService.getMyLicenses().subscribe({
@@ -208,7 +208,7 @@ export class DashboardApplicantComponent implements OnInit {
 
   loadChartData() {
     const cacheKey = 'dashboard-chart-data';
-    
+
     // Setup cache subscription
     const subscription = this.cacheService.subscribeToKey<any>(cacheKey, 'dashboard-chart-data').subscribe(event => {
       if (event.action === 'SET' || event.action === 'UPDATE') {
@@ -219,7 +219,7 @@ export class DashboardApplicantComponent implements OnInit {
       }
     });
     this.cacheSubscriptions.push(subscription);
-    
+
     // Check cache first
     const cachedData = this.cacheService.get<any>(cacheKey);
     if (cachedData) {
@@ -229,7 +229,7 @@ export class DashboardApplicantComponent implements OnInit {
       this.chartLoading = false;
       setTimeout(() => this.initializeCharts(), 100);
     }
-    
+
     // Always fetch fresh data
     this.chartLoading = true;
     this.dashboardService.getRoleDashboardData().subscribe({
@@ -382,15 +382,15 @@ export class DashboardApplicantComponent implements OnInit {
   }
 
   navigateToApplications() {
-    this.router.navigate(['/my-applications']);
+    this.router.navigate(['/e-services/my-applications']);
   }
 
   navigateToLicenses() {
-    this.router.navigate(['/my-applications/my-licenses']);
+    this.router.navigate(['/e-services/my-applications/my-licenses']);
   }
 
   applyForPermit() {
-    this.router.navigate(['/home']);
+    this.router.navigate(['/e-services/home']);
   }
 
   ngOnDestroy() {

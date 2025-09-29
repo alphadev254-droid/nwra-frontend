@@ -8,19 +8,22 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatCardModule } from '@angular/material/card';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { environment } from '../../../../environments/environment';
 
 @Component({
   selector: 'app-receipt-upload-dialog',
   standalone: true,
   imports: [
-    CommonModule, 
-    FormsModule, 
-    MatDialogModule, 
-    MatButtonModule, 
+    CommonModule,
+    FormsModule,
+    MatDialogModule,
+    MatButtonModule,
     MatIconModule,
     MatFormFieldModule,
     MatInputModule,
-    MatCardModule
+    MatCardModule,
+    MatProgressSpinnerModule
   ],
   template: `
     <div class="receipt-upload-dialog">
@@ -71,26 +74,43 @@ import { MatCardModule } from '@angular/material/card';
           <div class="notes-section">
             <mat-form-field appearance="outline" style="width: 100%;">
               <mat-label>Additional Notes (Optional)</mat-label>
-              <textarea 
-                matInput 
-                [(ngModel)]="uploadNotes" 
+              <textarea
+                matInput
+                [(ngModel)]="uploadNotes"
                 placeholder="Add any additional information about the payment..."
                 rows="3">
               </textarea>
             </mat-form-field>
           </div>
         </div>
+
+        <!-- Success/Error Messages -->
+        <div *ngIf="uploadSuccess" class="success-message">
+          <mat-icon>check_circle</mat-icon>
+          <span>Receipt uploaded successfully! Your payment is being verified.</span>
+        </div>
+
+        <div *ngIf="uploadError" class="error-message">
+          <mat-icon>error</mat-icon>
+          <span>{{ uploadError }}</span>
+          <button mat-button (click)="uploadError = ''" class="clear-error">
+            <mat-icon>close</mat-icon>
+          </button>
+        </div>
       </mat-dialog-content>
 
       <mat-dialog-actions align="end">
-        <button mat-button (click)="onCancel()">Cancel</button>
-        <button 
-          mat-raised-button 
-          color="primary" 
-          (click)="onUpload()" 
-          [disabled]="!selectedFile || !selectedPaymentMethod || isUploading">
-          <span *ngIf="!isUploading">Upload Receipt</span>
-          <span *ngIf="isUploading">Uploading...</span>
+        <button mat-button (click)="onCancel()" [disabled]="isUploading || uploadSuccess">Cancel</button>
+        <button
+          mat-raised-button
+          color="primary"
+          (click)="onUpload()"
+          [disabled]="!selectedFile || !selectedPaymentMethod || isUploading || uploadSuccess">
+          <mat-spinner *ngIf="isUploading" diameter="16" style="margin-right: 8px;"></mat-spinner>
+          <mat-icon *ngIf="uploadSuccess" style="margin-right: 8px;">check_circle</mat-icon>
+          <span *ngIf="!isUploading && !uploadSuccess">Upload Receipt</span>
+          <span *ngIf="isUploading">Submitting...</span>
+          <span *ngIf="uploadSuccess">Upload Successful</span>
         </button>
       </mat-dialog-actions>
     </div>
@@ -197,6 +217,57 @@ import { MatCardModule } from '@angular/material/card';
     .notes-section {
       margin-top: 16px;
     }
+
+    .success-message {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px;
+      background-color: #e8f5e8;
+      border: 1px solid #4caf50;
+      border-radius: 8px;
+      color: #2e7d32;
+      margin-top: 16px;
+    }
+
+    .success-message mat-icon {
+      color: #4caf50;
+      font-size: 20px;
+    }
+
+    .error-message {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px;
+      background-color: #ffebee;
+      border: 1px solid #f44336;
+      border-radius: 8px;
+      color: #c62828;
+      margin-top: 16px;
+      position: relative;
+    }
+
+    .error-message mat-icon {
+      color: #f44336;
+      font-size: 20px;
+    }
+
+    .error-message span {
+      flex: 1;
+    }
+
+    .clear-error {
+      min-width: auto !important;
+      padding: 4px !important;
+      margin-left: auto;
+    }
+
+    .clear-error mat-icon {
+      font-size: 16px;
+      width: 16px;
+      height: 16px;
+    }
   `]
 })
 export class ReceiptUploadDialogComponent {
@@ -204,6 +275,8 @@ export class ReceiptUploadDialogComponent {
   selectedPaymentMethod: string = '';
   uploadNotes: string = '';
   isUploading: boolean = false;
+  uploadError: string = '';
+  uploadSuccess: boolean = false;
   
   paymentMethods = [
     { id: 'mobile_money', name: 'Mobile Money (Airtel/TNM)', icon: '📱' },
@@ -216,7 +289,10 @@ export class ReceiptUploadDialogComponent {
   constructor(
     public dialogRef: MatDialogRef<ReceiptUploadDialogComponent>,
     @Inject(MAT_DIALOG_DATA) public data: { application: any, invoiceAmount?: number }
-  ) {}
+  ) {
+    // Prevent dialog from being closed during upload
+    this.dialogRef.disableClose = true;
+  }
 
   onFileSelected(event: any) {
     const file = event.target.files[0];
@@ -240,21 +316,97 @@ export class ReceiptUploadDialogComponent {
   }
 
   onCancel(): void {
-    this.dialogRef.close();
+    // Allow closing only if not uploading
+    if (!this.isUploading) {
+      this.dialogRef.close();
+    }
   }
 
-  onUpload(): void {
+  async onUpload(): Promise<void> {
     if (!this.selectedFile || !this.selectedPaymentMethod || this.isUploading) {
       return;
     }
 
     this.isUploading = true;
+    this.uploadError = '';
+    this.uploadSuccess = false;
 
-    this.dialogRef.close({
-      file: this.selectedFile,
-      paymentMethod: this.selectedPaymentMethod,
-      notes: this.uploadNotes
-    });
+    try {
+      const formData = new FormData();
+      formData.append('receipt', this.selectedFile);
+      formData.append('paymentMethod', this.selectedPaymentMethod);
+      formData.append('notes', this.uploadNotes);
+
+      // Add license requirement ID if available
+      if (this.data.application.licenseRequirementId) {
+        formData.append('license_requirement_id', this.data.application.licenseRequirementId);
+      }
+
+      // Get invoice amount
+      let licenseAmount = this.data.invoiceAmount || 10000.00;
+
+      if (!this.data.invoiceAmount) {
+        try {
+          const response = await fetch(`${environment.apiURL}/workflow/invoice-data/${this.data.application.id}?type=LICENSE_FEE`, {
+            headers: {
+              'Authorization': `Bearer ${localStorage.getItem('token')}`
+            }
+          });
+          if (response.ok) {
+            const invoiceData = await response.json();
+            licenseAmount = invoiceData.amount || 10000.00;
+          }
+        } catch (error) {
+          console.warn('Could not fetch invoice data, using default amount');
+        }
+      }
+
+      formData.append('amount', licenseAmount.toString());
+
+      console.log('=== SUBMITTING RECEIPT UPLOAD ===');
+      console.log('Application ID:', this.data.application.id);
+      console.log('Amount:', licenseAmount);
+      console.log('Payment Method:', this.selectedPaymentMethod);
+
+      // Submit to backend
+      const uploadResponse = await fetch(`${environment.apiURL}/workflow/upload-receipt/${this.data.application.id}`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${localStorage.getItem('token')}`
+        },
+        body: formData
+      });
+
+      if (!uploadResponse.ok) {
+        const errorData = await uploadResponse.text();
+        throw new Error(`Upload failed: ${errorData}`);
+      }
+
+      const result = await uploadResponse.json();
+      console.log('Upload successful:', result);
+
+      this.uploadSuccess = true;
+      this.isUploading = false;
+
+      console.log('=== UPLOAD SUCCESSFUL ===');
+      console.log('Showing success message for 2 seconds before closing...');
+
+      // Close dialog with success result after showing success message
+      setTimeout(() => {
+        console.log('Closing dialog with success result');
+        this.dialogRef.close({
+          success: true,
+          message: 'Receipt uploaded successfully! Your payment is being verified.',
+          result: result,
+          applicationId: this.data.application.id
+        });
+      }, 2000); // Increased to 2 seconds for better user experience
+
+    } catch (error: any) {
+      console.error('Error uploading receipt:', error);
+      this.uploadError = error.message || 'Failed to upload receipt. Please try again.';
+      this.isUploading = false;
+    }
   }
 
   getPaymentAmount(): number {

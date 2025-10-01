@@ -89,7 +89,7 @@ filters = {
 
     availablePaymentStatuses = [
         { key: 'paid', label: 'Paid', color: '#28a745' },
-        { key: 'pending', label: 'Pending', color: '#ffc107' },
+        { key: 'pending', label: 'Pending - Awaiting Payment', color: '#ffc107' },
         { key: 'completed', label: 'Completed', color: '#28a745' },
         { key: 'failed', label: 'Failed', color: '#dc3545' },
         { key: 'awaiting_approval', label: 'Awaiting Approval', color: '#0000FF' }
@@ -229,7 +229,7 @@ filters = {
             case 'paid':
                 return 'Paid';
             case 'pending':
-                return 'Pending Payment';
+                return 'Pending';
             case 'needs_revision':
                 return 'Needs Revision';
             case 'needs revision':
@@ -330,13 +330,13 @@ filters = {
             case 'completed':
                 return 'Completed';
             case 'pending':
-                return 'Pending';
+                return 'Pending - Awaiting Payment';
             case 'rejected':
                 return 'Rejected';
             case 'failed':
                 return 'Failed';
             default:
-                return status || 'Pending';
+                return status || 'Pending - Awaiting Payment';
         }
     }
 

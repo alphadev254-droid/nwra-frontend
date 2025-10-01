@@ -18,12 +18,6 @@
           Table
         </mat-button-toggle>
       </mat-button-toggle-group>
-
-      <!-- Add Document Button -->
-      <button mat-raised-button color="primary" (click)="action({action: 'create', row: null})">
-        <mat-icon>add</mat-icon>
-        Add Document
-      </button>
     </div>
   </div>
 
@@ -161,98 +155,200 @@
     </div>
   </div>
 
+  <!-- Loading Spinner -->
+  <div *ngIf="isLoading" class="loading-container">
+    <mat-spinner diameter="50"></mat-spinner>
+    <p class="loading-text">Loading applications...</p>
+  </div>
+
   <!-- Documents Grid View -->
-  <div class="documents-grid" *ngIf="viewMode === 'grid'">
+  <div class="documents-grid" *ngIf="viewMode === 'grid' && !isLoading">
     <mat-card *ngFor="let document of filteredData" class="document-card">
       <mat-card-header>
         <div mat-card-avatar class="document-avatar">
-          <mat-icon [style.color]="getFileIconColor(document.documentUrl)">
-            {{ getFileIcon(document.documentUrl) }}
+          <mat-icon [style.color]="getFileIconColor('payment')">
+            {{ getFileIcon('payment') }}
           </mat-icon>
         </div>
-        <mat-card-title class="document-title">{{ document.documentUrl }}</mat-card-title>
-        <mat-card-subtitle>Application #{{ document.coreLicenseApplication?.id }}</mat-card-subtitle>
-
-        <!-- Actions Menu -->
-        <button mat-icon-button [matMenuTriggerFor]="menu" class="document-menu" *ngIf="canDelete">
-          <mat-icon>more_vert</mat-icon>
-        </button>
-        <mat-menu #menu="matMenu">
-          <button mat-menu-item (click)="action({action: 'delete', row: document})" class="delete-action">
-            <mat-icon>delete</mat-icon>
-            <span>Delete</span>
-          </button>
-        </mat-menu>
+        <mat-card-title class="document-title">{{ document.licenseType?.name || 'N/A' }}</mat-card-title>
+        <mat-card-subtitle>
+          <span *ngIf="document.applicant">
+            {{ document.applicant.firstName }} {{ document.applicant.lastName }}
+          </span>
+          <span *ngIf="!document.applicant">N/A</span>
+          <br>
+          <span *ngIf="document.application?.id">
+            Application #{{ document.application.id.substring(0, 8) }}...
+          </span>
+          <span *ngIf="!document.application?.id">No Application ID</span>
+        </mat-card-subtitle>
       </mat-card-header>
 
       <mat-card-content>
-        <!-- Status Chip -->
-        <div class="document-status">
-          <mat-chip [style.background-color]="getStatusColor(document.coreDocumentCategory?.name)"
-                   [style.color]="'white'"
-                   class="status-chip">
-            {{ document.coreDocumentCategory?.name || 'Document' }}
-          </mat-chip>
+        <!-- Status Info -->
+        <div class="document-status-info">
+          <div class="status-row">
+            <span class="status-label">Status:</span>
+            <span class="status-value" [style.color]="getStatusColor(document.applicationStatus?.name)">
+              {{ document.applicationStatus?.name || 'Pending' }}
+            </span>
+          </div>
+          <div class="status-row">
+            <span class="status-label">Category:</span>
+            <span class="status-value" [style.color]="getCategoryColor(document.documentCategory)">
+              {{ document.documentCategory || 'Document' }}
+            </span>
+          </div>
         </div>
 
         <!-- Document Info -->
         <div class="document-info">
-          <div class="info-item">
+          <div class="info-item" *ngIf="document.applicant?.email">
+            <mat-icon class="info-icon">person</mat-icon>
+            <span class="info-text">{{ document.applicant.email }}</span>
+          </div>
+          <div class="info-item" *ngIf="document.dateCreated">
             <mat-icon class="info-icon">calendar_today</mat-icon>
             <span class="info-text">Created: {{ document.dateCreated | date:'short' }}</span>
           </div>
-          <div class="info-item" *ngIf="document.dateUpdated">
-            <mat-icon class="info-icon">update</mat-icon>
-            <span class="info-text">Updated: {{ document.dateUpdated | date:'short' }}</span>
+          <div class="info-item" *ngIf="document.applicationStep?.name">
+            <mat-icon class="info-icon">stairs</mat-icon>
+            <span class="info-text">Step: {{ document.applicationStep.name }}</span>
+          </div>
+          <div class="info-item" *ngIf="document.application?.applicationType">
+            <mat-icon class="info-icon">description</mat-icon>
+            <span class="info-text">Type: {{ document.application.applicationType }}</span>
+          </div>
+        </div>
+
+        <!-- Payment Info -->
+        <div class="payment-info" *ngIf="document.paymentDocuments && document.paymentDocuments.length > 0">
+          <h4>Payments</h4>
+          <div *ngFor="let payment of document.paymentDocuments" class="payment-item">
+            <div class="payment-row">
+              <span class="payment-label">{{ payment.feeType }}:</span>
+              <span class="payment-amount">MWK {{ payment.amount | number }}</span>
+            </div>
+            <div class="payment-status-row">
+              <span class="payment-status-label">Status:</span>
+              <span class="payment-status-value" [style.color]="getPaymentStatusColor(payment.paymentStatus)">
+                {{ payment.paymentStatus }}
+              </span>
+            </div>
           </div>
         </div>
       </mat-card-content>
 
       <mat-card-actions>
-        <button mat-button (click)="viewDocument(document)">
-          <mat-icon>visibility</mat-icon>
-          View
+        <button mat-raised-button color="primary" (click)="viewApplicationDetails(document)">
+          <mat-icon>info</mat-icon>
+          View Details
         </button>
-        <button mat-button (click)="downloadDocument(document)">
-          <mat-icon>download</mat-icon>
-          Download
+
+        <!-- Receipt Dropdown if multiple payments -->
+        <button mat-button [matMenuTriggerFor]="receiptsMenu" *ngIf="document.paymentDocuments && document.paymentDocuments.length > 0">
+          <mat-icon>receipt</mat-icon>
+          Receipts ({{ document.paymentDocuments.length }})
+          <mat-icon>arrow_drop_down</mat-icon>
         </button>
-        <button mat-button (click)="action({action: 'edit', row: document})" *ngIf="canEdit">
-          <mat-icon>edit</mat-icon>
-          Edit
+        <mat-menu #receiptsMenu="matMenu">
+          <button mat-menu-item *ngFor="let payment of document.paymentDocuments" (click)="viewSingleReceipt(payment)">
+            <mat-icon>receipt</mat-icon>
+            <span>{{ payment.feeType }} - {{ payment.paymentStatus }}</span>
+          </button>
+        </mat-menu>
+
+        <button mat-button (click)="viewBoardMinutes(document)" *ngIf="document.application?.boardMinutesDocument">
+          <mat-icon>gavel</mat-icon>
+          Minutes
         </button>
       </mat-card-actions>
     </mat-card>
   </div>
 
   <!-- Empty State -->
-  <div *ngIf="filteredData.length === 0 && viewMode === 'grid'" class="empty-state">
+  <div *ngIf="filteredData.length === 0 && viewMode === 'grid' && !isLoading" class="empty-state">
     <mat-icon class="empty-icon">{{ data.length === 0 ? 'folder_open' : 'search_off' }}</mat-icon>
     <h3>{{ data.length === 0 ? 'No Documents Found' : 'No Results Found' }}</h3>
-    <p>{{ data.length === 0 ? 'Upload your first document to get started' : 'Try adjusting your filters or search terms' }}</p>
-    <button mat-raised-button color="primary" (click)="action({action: 'create', row: null})">
-      <mat-icon>add</mat-icon>
-      Add Document
-    </button>
+    <p>{{ data.length === 0 ? 'No application documents available' : 'Try adjusting your filters or search terms' }}</p>
   </div>
 
   <!-- Table View -->
-  <div *ngIf="viewMode === 'table'" class="table-container">
-    <app-custom-table
-      [tableData]="data"
-      [totalRows]="totalRows"
-      [tableColumns]="cols"
-      [canAdd]="canAdd"
-      [canEdit]="canEdit"
-      [canDelete]="canDelete"
-      [canDownload]="canDownload"
-      [isFilterable]="isFilterable"
-      [isPageable]="isPageable"
-      [defaultPageSize]="pageSize || initPageSize"
-      (matPageChange)="pageChanged($event)"
-      (rowAction)="action($event)"
-      (onSearch)="filterData($event)"
-      (sort)="sortData($event)">
-    </app-custom-table>
+  <div *ngIf="viewMode === 'table' && !isLoading" class="custom-table-view">
+    <div class="table-wrapper">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Application ID</th>
+            <th>License Type</th>
+            <th>Applicant</th>
+            <th>Status</th>
+            <th>Step</th>
+            <th>Date Created</th>
+            <th>Category</th>
+            <th class="actions-column">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let document of data">
+            <td>{{ document.application?.id ? (document.application.id.substring(0, 8) + '...') : 'N/A' }}</td>
+            <td>{{ document.licenseType?.name || 'N/A' }}</td>
+            <td>{{ document.applicant ? (document.applicant.firstName + ' ' + document.applicant.lastName) : 'N/A' }}</td>
+            <td>
+              <span class="status-badge" [style.background-color]="getStatusColor(document.applicationStatus?.name)">
+                {{ document.applicationStatus?.name || 'N/A' }}
+              </span>
+            </td>
+            <td>{{ document.applicationStep?.name || 'N/A' }}</td>
+            <td>{{ document.dateCreated | date:'short' }}</td>
+            <td>
+              <span class="category-badge" [style.color]="getCategoryColor(document.documentCategory)">
+                {{ document.documentCategory || 'N/A' }}
+              </span>
+            </td>
+            <td class="actions-cell">
+              <button mat-icon-button [matMenuTriggerFor]="actionsMenu">
+                <mat-icon>more_vert</mat-icon>
+              </button>
+              <mat-menu #actionsMenu="matMenu">
+                <button mat-menu-item (click)="viewApplicationDetails(document)">
+                  <mat-icon>info</mat-icon>
+                  <span>View Details</span>
+                </button>
+                <button mat-menu-item [matMenuTriggerFor]="receiptsMenu"
+                        *ngIf="document.paymentDocuments && document.paymentDocuments.length > 0">
+                  <mat-icon>receipt</mat-icon>
+                  <span>Receipts ({{ document.paymentDocuments.length }})</span>
+                  <mat-icon class="submenu-icon">chevron_right</mat-icon>
+                </button>
+                <button mat-menu-item (click)="viewBoardMinutes(document)"
+                        *ngIf="document.application?.boardMinutesDocument">
+                  <mat-icon>gavel</mat-icon>
+                  <span>Board Minutes</span>
+                </button>
+              </mat-menu>
+
+              <!-- Receipts Submenu -->
+              <mat-menu #receiptsMenu="matMenu">
+                <button mat-menu-item *ngFor="let payment of document.paymentDocuments"
+                        (click)="viewSingleReceipt(payment)">
+                  <mat-icon>receipt</mat-icon>
+                  <span>{{ payment.feeType }} - {{ payment.paymentStatus }}</span>
+                </button>
+              </mat-menu>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- Pagination -->
+      <mat-paginator
+        [length]="totalRows"
+        [pageSize]="pageSize || initPageSize"
+        [pageSizeOptions]="[10, 25, 50, 100]"
+        (page)="pageChanged($event)"
+        showFirstLastButtons>
+      </mat-paginator>
+    </div>
   </div>
 </div>

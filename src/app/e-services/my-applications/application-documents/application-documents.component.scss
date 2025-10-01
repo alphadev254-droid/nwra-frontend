@@ -265,6 +265,16 @@
   background-color: white;
   border: 1px solid #e5e7eb;
   box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  display: flex;
+  flex-direction: column;
+}
+
+mat-card-content {
+  flex: 1;
+}
+
+mat-card-actions {
+  margin-top: auto !important;
 }
 
 .document-card:hover {
@@ -289,7 +299,7 @@
 }
 
 .document-title {
-  font-size: 1.1rem !important;
+  font-size: 0.9rem !important;
   font-weight: 600 !important;
   color: #1f2937 !important;
   margin: 0 !important;
@@ -297,6 +307,11 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   max-width: 200px;
+}
+
+mat-card-subtitle {
+  font-size: 0.75rem !important;
+  line-height: 1.4 !important;
 }
 
 .document-menu {
@@ -338,6 +353,95 @@
 
 .info-text {
   line-height: 1.2;
+  font-size: 0.8rem;
+}
+
+// Status info styling (replacing chips)
+.document-status-info {
+  margin-bottom: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.status-row {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  font-size: 0.8rem;
+}
+
+.status-label {
+  font-weight: 500;
+  color: #6b7280;
+}
+
+.status-value {
+  font-weight: 600;
+}
+
+// Payment info styling
+.payment-info {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid #e5e7eb;
+}
+
+.payment-info h4 {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #374151;
+  margin: 0 0 0.5rem 0;
+}
+
+.payment-item {
+  padding: 0.5rem 0;
+  font-size: 0.8rem;
+}
+
+.payment-row {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 0.25rem;
+}
+
+.payment-label {
+  font-weight: 500;
+  color: #6b7280;
+}
+
+.payment-amount {
+  font-weight: 600;
+  color: #374151;
+}
+
+.payment-status-row {
+  display: flex;
+  gap: 0.5rem;
+  font-size: 0.75rem;
+}
+
+.payment-status-label {
+  color: #6b7280;
+}
+
+.payment-status-value {
+  font-weight: 600;
+}
+
+.loading-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 4rem 1rem;
+  gap: 1rem;
+}
+
+.loading-text {
+  color: #6b7280;
+  font-size: 0.9rem;
+  margin: 0;
 }
 
 .empty-state {
@@ -453,8 +557,95 @@
   .documents-container {
     padding: 0.5rem;
   }
-  
+
   .document-card {
     margin: 0 0.5rem;
   }
+}
+
+// Custom Table Styles
+.custom-table-view {
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+  overflow: hidden;
+}
+
+.table-wrapper {
+  overflow-x: auto;
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+
+  thead {
+    background-color: #f9fafb;
+    border-bottom: 2px solid #e5e7eb;
+
+    tr {
+      th {
+        padding: 1rem;
+        text-align: left;
+        font-weight: 600;
+        color: #374151;
+        text-transform: uppercase;
+        font-size: 0.75rem;
+        letter-spacing: 0.05em;
+        white-space: nowrap;
+
+        &.actions-column {
+          text-align: center;
+          width: 80px;
+        }
+      }
+    }
+  }
+
+  tbody {
+    tr {
+      border-bottom: 1px solid #e5e7eb;
+      transition: background-color 0.15s ease;
+
+      &:hover {
+        background-color: #f9fafb;
+      }
+
+      &:last-child {
+        border-bottom: none;
+      }
+
+      td {
+        padding: 1rem;
+        color: #6b7280;
+        vertical-align: middle;
+
+        &.actions-cell {
+          text-align: center;
+        }
+      }
+    }
+  }
+}
+
+.status-badge {
+  display: inline-block;
+  padding: 0.25rem 0.75rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: white;
+  text-transform: uppercase;
+  letter-spacing: 0.025em;
+}
+
+.category-badge {
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.submenu-icon {
+  margin-left: auto !important;
+  font-size: 18px;
 }

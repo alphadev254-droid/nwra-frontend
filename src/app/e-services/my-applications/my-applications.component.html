@@ -293,14 +293,14 @@
 <!--        <mat-icon>badge</mat-icon>-->
 <!--        <span>License Preview</span>-->
 <!--    </button>-->
-    <mat-divider *ngIf="selectedApp?.paymentStatus?.status === 'PENDING' || selectedApp?.status?.toLowerCase() === 'approved'"></mat-divider>
+    <mat-divider *ngIf="selectedApp?.paymentStatus?.status === 'PENDING' || selectedApp?.paymentStatus?.status === 'REJECTED' || selectedApp?.status?.toLowerCase() === 'approved'"></mat-divider>
     <div
             *ngIf="getApplicationType(selectedApp)?.toLowerCase() !== 'variation' &&
           getApplicationType(selectedApp)?.toLowerCase() !== 'transfer'"
             class="payment-cell">
       <button
-        *ngIf="selectedApp?.licenseFeeStatus?.status?.toLowerCase() !== 'paid' && selectedApp?.licenseFeeStatus?.status?.toLowerCase() !== 'awaiting_approval' &&
-         selectedApp?.paymentStatus?.status !== 'AWAITING_APPROVAL'"
+        *ngIf="(selectedApp?.licenseFeeStatus?.status?.toLowerCase() !== 'paid' && selectedApp?.licenseFeeStatus?.status?.toLowerCase() !== 'awaiting_approval' &&
+         selectedApp?.paymentStatus?.status !== 'AWAITING_APPROVAL') || selectedApp?.paymentStatus?.status === 'REJECTED'"
         mat-menu-item
         (click)="payNow(selectedApp)">
 

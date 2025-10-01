@@ -2,18 +2,23 @@
   <!-- Dialog Header -->
   <div class="dialog-header">
     <div class="document-info">
-      <h2 mat-dialog-title class="dialog-title">{{ data.document.documentUrl || 'Document Preview' }}</h2>
-      <p class="document-details">
-        Application #{{ data.document.coreLicenseApplication?.id }} • 
-        {{ data.document.coreDocumentCategory?.name || 'Document' }}
+      <h2 mat-dialog-title class="dialog-title">
+        {{ isApplicationDetails() ? (data.title || 'Application Details') : (data.document?.documentUrl || 'Document Preview') }}
+      </h2>
+      <p class="document-details" *ngIf="!isApplicationDetails()">
+        Application #{{ data.document?.coreLicenseApplication?.id }} •
+        {{ data.document?.coreDocumentCategory?.name || 'Document' }}
+      </p>
+      <p class="document-details" *ngIf="isApplicationDetails() && data.fullApplication">
+        Application ID: {{ data.fullApplication.id }}
       </p>
     </div>
-    
+
     <div class="dialog-actions">
-      <button mat-icon-button (click)="onOpenInNewTab()" matTooltip="Open in New Tab">
+      <button mat-icon-button (click)="onOpenInNewTab()" matTooltip="Open in New Tab" *ngIf="!isApplicationDetails()">
         <mat-icon>open_in_new</mat-icon>
       </button>
-      <button mat-icon-button (click)="onDownload()" matTooltip="Download">
+      <button mat-icon-button (click)="onDownload()" matTooltip="Download" *ngIf="!isApplicationDetails()">
         <mat-icon>download</mat-icon>
       </button>
       <button mat-icon-button (click)="onClose()" matTooltip="Close">
@@ -24,53 +29,230 @@
 
   <!-- Dialog Content -->
   <div mat-dialog-content class="dialog-content">
-    <!-- PDF Preview -->
-    <div *ngIf="isPdf()" class="preview-container">
-      <iframe 
-        [src]="data.documentUrl | safeResourceUrl" 
-        class="pdf-iframe"
-        frameborder="0">
-      </iframe>
+    <!-- Loading State -->
+    <div *ngIf="data.isLoading" class="loading-container">
+      <mat-spinner diameter="60"></mat-spinner>
+      <p class="loading-text">Loading application details...</p>
     </div>
 
-    <!-- Image Preview -->
-    <div *ngIf="isImage()" class="preview-container image-container">
-      <img 
-        [src]="data.documentUrl" 
-        [alt]="data.document.documentUrl"
-        class="preview-image">
+    <!-- Application Details View -->
+    <div *ngIf="isApplicationDetails() && !data.isLoading" class="application-details-container">
+      <mat-tab-group class="details-tabs">
+        <!-- Basic Information Tab -->
+        <mat-tab label="Basic Information">
+          <div class="tab-content">
+            <div class="info-section">
+              <h3 class="section-title">Application Information</h3>
+              <div class="info-grid">
+                <div class="info-item">
+                  <span class="info-label">Date Created:</span>
+                  <span class="info-value">{{ data.fullApplication?.dateCreated || 'N/A' }}</span>
+                </div>
+                <div class="info-item">
+                  <span class="info-label">Date Submitted:</span>
+                  <span class="info-value">{{ data.fullApplication?.dateSubmitted || 'N/A' }}</span>
+                </div>
+                <div class="info-item">
+                  <span class="info-label">Status:</span>
+                  <span class="info-value">{{ data.fullApplication?.coreApplicationStatus?.name || 'N/A' }}</span>
+                </div>
+                <div class="info-item">
+                  <span class="info-label">Current Step:</span>
+                  <span class="info-value">{{ data.fullApplication?.coreApplicationStep?.name || 'N/A' }}</span>
+                </div>
+                <div class="info-item">
+                  <span class="info-label">License Type:</span>
+                  <span class="info-value">{{ data.fullApplication?.coreLicenseType?.name || 'N/A' }}</span>
+                </div>
+                <div class="info-item">
+                  <span class="info-label">Application Fees:</span>
+                  <span class="info-value">MWK {{ data.fullApplication?.coreLicenseType?.applicationFees | number }}</span>
+                </div>
+                <div class="info-item">
+                  <span class="info-label">License Fees:</span>
+                  <span class="info-value">MWK {{ data.fullApplication?.coreLicenseType?.licenseFees | number }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </mat-tab>
+
+        <!-- Client Information Tab -->
+        <mat-tab label="Client Information" *ngIf="parsedClientInfo">
+          <div class="tab-content">
+            <div class="info-section">
+              <h3 class="section-title">Client Details</h3>
+              <div class="info-grid">
+                <div class="info-item" *ngFor="let key of getObjectKeys(parsedClientInfo)">
+                  <span class="info-label">{{ formatKey(key) }}:</span>
+                  <span class="info-value">{{ formatValue(parsedClientInfo[key]) }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </mat-tab>
+
+        <!-- Location Information Tab -->
+        <mat-tab label="Location Information" *ngIf="parsedLocationInfo">
+          <div class="tab-content">
+            <div class="info-section">
+              <h3 class="section-title">Location Details</h3>
+              <div class="info-grid">
+                <div class="info-item" *ngFor="let key of getObjectKeys(parsedLocationInfo)">
+                  <span class="info-label">{{ formatKey(key) }}:</span>
+                  <span class="info-value">{{ formatValue(parsedLocationInfo[key]) }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </mat-tab>
+
+        <!-- Application Metadata Tab -->
+        <mat-tab label="Application Metadata" *ngIf="parsedApplicationMetadata">
+          <div class="tab-content">
+            <div class="info-section">
+              <h3 class="section-title">Metadata</h3>
+              <div class="info-grid">
+                <div class="info-item" *ngFor="let key of getObjectKeys(parsedApplicationMetadata)">
+                  <span class="info-label">{{ formatKey(key) }}:</span>
+                  <span class="info-value">{{ formatValue(parsedApplicationMetadata[key]) }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </mat-tab>
+
+        <!-- Form Specific Data Tab -->
+        <mat-tab label="Form Specific Data" *ngIf="parsedFormSpecificData">
+          <div class="tab-content">
+            <div class="info-section">
+              <h3 class="section-title">Detailed Form Data</h3>
+
+              <!-- Water Uses -->
+              <div *ngIf="parsedFormSpecificData.waterUses" class="subsection">
+                <h4 class="subsection-title">Water Uses</h4>
+                <div class="water-uses-list">
+                  <div *ngFor="let use of parsedFormSpecificData.waterUses" class="water-use-item">
+                    <span class="use-type">{{ use.useType }}:</span>
+                    <span class="use-quantity">{{ use.quantity }} units</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Other Form Data -->
+              <div class="info-grid">
+                <div class="info-item" *ngFor="let key of getObjectKeys(parsedFormSpecificData)">
+                  <ng-container *ngIf="key !== 'waterUses'">
+                    <span class="info-label">{{ formatKey(key) }}:</span>
+                    <span class="info-value">{{ formatValue(parsedFormSpecificData[key]) }}</span>
+                  </ng-container>
+                </div>
+              </div>
+            </div>
+          </div>
+        </mat-tab>
+
+        <!-- User Account Tab -->
+        <mat-tab label="User Account" *ngIf="data.fullApplication?.sysUserAccount">
+          <div class="tab-content">
+            <div class="info-section">
+              <h3 class="section-title">Applicant Information</h3>
+              <div class="info-grid">
+                <div class="info-item">
+                  <span class="info-label">Name:</span>
+                  <span class="info-value">{{ data.fullApplication.sysUserAccount.firstName }} {{ data.fullApplication.sysUserAccount.lastName }}</span>
+                </div>
+                <div class="info-item">
+                  <span class="info-label">Email:</span>
+                  <span class="info-value">{{ data.fullApplication.sysUserAccount.emailAddress }}</span>
+                </div>
+                <div class="info-item">
+                  <span class="info-label">Phone:</span>
+                  <span class="info-value">{{ data.fullApplication.sysUserAccount.phoneNumber }}</span>
+                </div>
+                <div class="info-item">
+                  <span class="info-label">District:</span>
+                  <span class="info-value">{{ data.fullApplication.sysUserAccount.coreDistrict?.name }}</span>
+                </div>
+                <div class="info-item">
+                  <span class="info-label">National ID:</span>
+                  <span class="info-value">{{ data.fullApplication.sysUserAccount.nationalId || 'N/A' }}</span>
+                </div>
+                <div class="info-item">
+                  <span class="info-label">Designation:</span>
+                  <span class="info-value">{{ data.fullApplication.sysUserAccount.designation || 'N/A' }}</span>
+                </div>
+                <div class="info-item">
+                  <span class="info-label">User Group:</span>
+                  <span class="info-value">{{ data.fullApplication.sysUserAccount.sysUserGroup?.name }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </mat-tab>
+
+        <!-- Raw Data Tab -->
+        <mat-tab label="Raw Data">
+          <div class="tab-content">
+            <div class="info-section">
+              <h3 class="section-title">Complete Application Data (JSON)</h3>
+              <pre class="json-preview">{{ data.fullApplication | json }}</pre>
+            </div>
+          </div>
+        </mat-tab>
+      </mat-tab-group>
     </div>
 
-    <!-- Video Preview -->
-    <div *ngIf="isVideo()" class="preview-container">
-      <video 
-        [src]="data.documentUrl" 
-        controls 
-        class="preview-video">
-        Your browser does not support the video tag.
-      </video>
-    </div>
+    <!-- Document Preview (Original functionality) -->
+    <div *ngIf="!isApplicationDetails()">
+      <!-- PDF Preview -->
+      <div *ngIf="isPdf()" class="preview-container">
+        <iframe
+          [src]="data.documentUrl | safeResourceUrl"
+          class="pdf-iframe"
+          frameborder="0">
+        </iframe>
+      </div>
 
-    <!-- Text Preview -->
-    <div *ngIf="isText()" class="preview-container">
-      <iframe 
-        [src]="data.documentUrl" 
-        class="text-iframe"
-        frameborder="0">
-      </iframe>
-    </div>
+      <!-- Image Preview -->
+      <div *ngIf="isImage()" class="preview-container image-container">
+        <img
+          [src]="data.documentUrl"
+          [alt]="data.document?.documentUrl"
+          class="preview-image">
+      </div>
 
-    <!-- Unsupported File Type -->
-    <div *ngIf="!canPreview()" class="unsupported-container">
-      <div class="unsupported-content">
-        <mat-icon class="unsupported-icon">insert_drive_file</mat-icon>
-        <h3>Preview Not Available</h3>
-        <p>This file type ({{ getFileType().toUpperCase() }}) cannot be previewed.</p>
-        <p class="file-name">{{ getFileName() }}</p>
-        <button mat-raised-button color="primary" (click)="onDownload()">
-          <mat-icon>download</mat-icon>
-          Download File
-        </button>
+      <!-- Video Preview -->
+      <div *ngIf="isVideo()" class="preview-container">
+        <video
+          [src]="data.documentUrl"
+          controls
+          class="preview-video">
+          Your browser does not support the video tag.
+        </video>
+      </div>
+
+      <!-- Text Preview -->
+      <div *ngIf="isText()" class="preview-container">
+        <iframe
+          [src]="data.documentUrl"
+          class="text-iframe"
+          frameborder="0">
+        </iframe>
+      </div>
+
+      <!-- Unsupported File Type -->
+      <div *ngIf="!canPreview()" class="unsupported-container">
+        <div class="unsupported-content">
+          <mat-icon class="unsupported-icon">insert_drive_file</mat-icon>
+          <h3>Preview Not Available</h3>
+          <p>This file type ({{ getFileType().toUpperCase() }}) cannot be previewed.</p>
+          <p class="file-name">{{ getFileName() }}</p>
+          <button mat-raised-button color="primary" (click)="onDownload()">
+            <mat-icon>download</mat-icon>
+            Download File
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -78,9 +260,11 @@
   <!-- Dialog Footer -->
   <div mat-dialog-actions class="dialog-footer">
     <button mat-button (click)="onClose()">Close</button>
-    <button mat-raised-button color="primary" (click)="onDownload()">
+    <button mat-raised-button color="primary" (click)="onDownload()"
+            *ngIf="(isApplicationDetails() && data.fullApplication && !data.isLoading) || data.documentUrl">
       <mat-icon>download</mat-icon>
-      Download
+      <span *ngIf="isApplicationDetails()">Download PDF</span>
+      <span *ngIf="!isApplicationDetails()">Download</span>
     </button>
   </div>
 </div>

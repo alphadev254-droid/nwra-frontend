@@ -26,6 +26,9 @@ import {MatNativeDateModule} from "@angular/material/core";
 import {CustomTableComponent} from '../../../components/ui/custom-table/custom-table.component';
 import {CustomTableVars} from '../../../components/ui/custom-table/custom-table-vars';
 import {TableColumn} from '../../../components/ui/custom-table/TableColumn';
+import {environment} from "../../../../environments/environment";
+import {MatProgressSpinner} from "@angular/material/progress-spinner";
+import {MatPaginator} from "@angular/material/paginator";
 
 @Component({
   selector: 'app-application-documents',
@@ -61,15 +64,18 @@ import {TableColumn} from '../../../components/ui/custom-table/TableColumn';
     MatDatepickerToggle,
     MatNativeDateModule,
     FormsModule,
+    MatProgressSpinner,
+    MatPaginator,
     COMMON_MODULES
   ],
   templateUrl: './application-documents.component.html',
   styleUrl: './application-documents.component.scss'
 })
 export class ApplicationDocumentsComponent  extends CustomTableVars implements OnInit{
-  data: CoreApplicationDocument[] = [];
-  filteredData: CoreApplicationDocument[] = [];
+  data: any[] = []; // Changed from CoreApplicationDocument[] to any[] for new DTO structure
+  filteredData: any[] = [];
   viewMode: string = 'grid';
+  isLoading: boolean = false;
 
   // Filter properties
   searchTerm: string = '';
@@ -85,16 +91,17 @@ export class ApplicationDocumentsComponent  extends CustomTableVars implements O
   fileTypes: string[] = ['Documents', 'Images', 'Videos', 'Archives'];
   dateRanges: string[] = ['Today', 'This Week', 'This Month', 'This Year'];
   cols: TableColumn[] = [
-    {name: 'Document ID', dataKey:'id', position:'right', isSortable: true},
-    {name: 'Application', dataKey:'coreLicenseApplication.id', position:'right', isSortable: true},
-    {name: 'Document name', dataKey:'name', position:'right', isSortable: true},
-    {name: 'Status', dataKey:'applicationStatus.name', position:'right', isSortable: true},
-    {name: 'Date created', dataKey:'dateCreated', position:'right', isSortable: true},
-    {name: 'Date updated', dataKey:'dateUpdated', position:'right', isSortable: true},
+    {name: 'Application ID', dataKey:'application.id', position:'left', isSortable: true},
+    {name: 'License Type', dataKey:'licenseType.name', position:'left', isSortable: true},
+    {name: 'Applicant', dataKey:'applicant.firstName', position:'left', isSortable: true},
+    {name: 'Status', dataKey:'applicationStatus.name', position:'left', isSortable: true},
+    {name: 'Step', dataKey:'applicationStep.name', position:'left', isSortable: true},
+    {name: 'Date Created', dataKey:'dateCreated', position:'left', isSortable: true},
+    {name: 'Category', dataKey:'documentCategory', position:'left', isSortable: true},
   ];
-  override canAdd = true;
-  override canEdit = true;
-  override canDelete = true;
+  override canAdd = false;
+  override canEdit = false;
+  override canDelete = false;
   constructor(private applicationDocumentService: CoreApplicationDocumentService,
               private route: ActivatedRoute,
               private router: Router,
@@ -107,11 +114,17 @@ export class ApplicationDocumentsComponent  extends CustomTableVars implements O
   }
 
   override loadData() {
-    this.applicationDocumentService.getAll(this.pageIndex?? 0, this.pageSize?? this.initPageSize, this.searchText).then((res) => {
-      this.data = res.data as CoreApplicationDocument[];
+    this.isLoading = true;
+    this.applicationDocumentService.getSummary(this.pageIndex?? 0, this.pageSize?? this.initPageSize, this.searchText).then((res) => {
+      this.data = res.data || [];
       this.filteredData = [...this.data];
       this.totalRows = res.count;
       this.applyFilters();
+    }).catch(error => {
+      console.error('Error loading documents:', error);
+      this.notificationService.error('Error', 'Failed to load documents');
+    }).finally(() => {
+      this.isLoading = false;
     });
   }
   action(obj:{action: string, row: any}) {
@@ -138,6 +151,9 @@ export class ApplicationDocumentsComponent  extends CustomTableVars implements O
   }
 
   getFileIcon(fileName: string): string {
+    if (!fileName || fileName === 'payment') {
+      return 'receipt';
+    }
     const extension = fileName.split('.').pop()?.toLowerCase();
     switch (extension) {
       case 'pdf':
@@ -167,6 +183,9 @@ export class ApplicationDocumentsComponent  extends CustomTableVars implements O
   }
 
   getFileIconColor(fileName: string): string {
+    if (!fileName || fileName === 'payment') {
+      return '#10b981'; // green for payments
+    }
     const extension = fileName.split('.').pop()?.toLowerCase();
     switch (extension) {
       case 'pdf':
@@ -412,6 +431,117 @@ export class ApplicationDocumentsComponent  extends CustomTableVars implements O
 
   onCustomDateChange() {
     this.applyFilters();
+  }
+
+  // New methods for viewing payment receipts and full application
+  viewSingleReceipt(payment: any) {
+    console.log('Payment data:', payment);
+    if (!payment.receiptDocumentId) {
+      this.notificationService.coreWarning('No Receipt', 'No receipt document found for this payment');
+      return;
+    }
+
+    // Open receipt using the correct workflow endpoint
+    const receiptUrl = `${environment.apiURL}/workflow/view-receipt/${payment.receiptDocumentId}`;
+    window.open(receiptUrl, '_blank');
+  }
+
+  async viewFullApplication(document: any) {
+    console.log('Document data:', document);
+    if (!document.documentId) {
+      this.notificationService.error('Error', 'Document ID not found');
+      return;
+    }
+
+    // Open the application document using the correct workflow endpoint
+    const documentUrl = `${environment.apiURL}/workflow/view-receipt/${document.documentId}`;
+    window.open(documentUrl, '_blank');
+  }
+
+  viewBoardMinutes(document: any) {
+    console.log('Document data:', document);
+    if (!document.application?.boardMinutesDocument) {
+      this.notificationService.coreWarning('No Board Minutes', 'No board minutes document found for this application');
+      return;
+    }
+
+    // Get token from localStorage
+    const token = localStorage.getItem('token');
+    if (!token) {
+      this.notificationService.error('Error', 'Authentication token not found. Please login again.');
+      return;
+    }
+
+    // Remove 'Bearer ' prefix if it exists
+    const cleanToken = token.replace('Bearer ', '');
+
+    // Use the correct endpoint to download board minutes with token
+    const boardMinutesUrl = `${environment.apiURL}/workflow/download-board-minutes/${document.application.id}/${cleanToken}`;
+    window.open(boardMinutesUrl, '_blank');
+  }
+
+  async viewApplicationDetails(document: any) {
+    console.log('Full document data:', document);
+    if (!document.application?.id) {
+      this.notificationService.error('Error', 'Application ID not found');
+      return;
+    }
+
+    // Open dialog immediately with loading state
+    const dialogRef = this.dialog.open(DocumentPreviewDialogComponent, {
+      width: '95vw',
+      maxWidth: '1400px',
+      height: '95vh',
+      data: {
+        title: 'Application Details',
+        fullApplication: null, // Initially null to show loading
+        document: document,
+        isLoading: true
+      }
+    });
+
+    try {
+      // Fetch full application details
+      const fullApplication = await this.applicationDocumentService.getFullApplication(document.application.id);
+      console.log('Full application details:', fullApplication);
+
+      // Update dialog data with loaded application
+      dialogRef.componentInstance.data.fullApplication = fullApplication;
+      dialogRef.componentInstance.data.isLoading = false;
+      dialogRef.componentInstance.parseApplicationData();
+    } catch (error) {
+      console.error('Error loading full application:', error);
+      this.notificationService.error('Error', 'Failed to load application details');
+      dialogRef.close();
+    }
+  }
+
+  getCategoryColor(category: string): string {
+    switch (category?.toLowerCase()) {
+      case 'payment receipt':
+        return '#10b981'; // green
+      case 'application document':
+        return '#3b82f6'; // blue
+      case 'board minutes':
+        return '#8b5cf6'; // purple
+      default:
+        return '#6b7280'; // gray
+    }
+  }
+
+  getPaymentStatusColor(status: string): string {
+    switch (status?.toUpperCase()) {
+      case 'PAID':
+        return '#10b981'; // green
+      case 'PENDING':
+        return '#f59e0b'; // orange
+      case 'REJECTED':
+        return '#ef4444'; // red
+      case 'AWAITING_APPROVAL':
+        return '#3b82f6'; // blue
+      default:
+        return '#6b7280'; // gray
+    }
   }
 
   clearFilters() {

@@ -910,45 +910,53 @@ export class ApplicationFormComponent implements OnInit, CanComponentDeactivate,
     const applicationDate = application.applicationDate ? new Date(application.applicationDate).toLocaleDateString() : new Date().toLocaleDateString();
     const status = application.status || 'SUBMITTED';
     
-    const completionHtml = `
-      <div style="max-width: 600px; margin: 0 auto; padding: 20px; font-family: Arial, sans-serif;">
-        <div style="text-align: center; margin-bottom: 30px;">
-          <h2 style="color: #28a745; margin-bottom: 10px;">✅ Application Submitted Successfully!</h2>
-          <p style="color: #6c757d;">Application ID: <strong>${application.id}</strong></p>
-        </div>
-        
-        <div style="background-color: #f8f9fa; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
-          <h3 style="color: #333; margin-top: 0;">Application Details</h3>
-          <p><strong>Applicant:</strong> ${applicantName}</p>
-          <p><strong>Email:</strong> ${applicantEmail}</p>
-          <p><strong>License Type:</strong> ${licenseType}</p>
-          <p><strong>Submitted:</strong> ${applicationDate}</p>
-          <p><strong>Status:</strong> <span style="color: #28a745;">${status}</span></p>
-        </div>
-        
-        <div style="background-color: #fff3cd; padding: 20px; border-radius: 8px; border-left: 4px solid #ffc107;">
-          <h3 style="color: #856404; margin-top: 0;">📧 Invoice Sent</h3>
-          <p style="color: #856404;">
-            An invoice has been sent to <strong>${applicantEmail}</strong>
-          </p>
-          <p style="color: #856404;">
-            Please check your email and complete the payment to proceed with your application.
-          </p>
-        </div>
-        
-        <div style="text-align: center; margin-top: 30px;">
-          <p style="color: #6c757d;">
-            You can view your application status and make payments in the 
-            <strong>"My Applications"</strong> section.
-          </p>
-          <button
-            onclick="window.location.href='/e-services/my-applications'"
-            style="background-color: #007bff; color: white; border: none; padding: 12px 24px; border-radius: 4px; cursor: pointer; font-size: 16px; margin-top: 10px;">
-            View My Applications
-          </button>
-        </div>
-      </div>
-    `;
+  const completionHtml = `
+  <div style="max-width: 600px; margin: 0 auto; padding: 20px; font-family: Arial, sans-serif;">
+    <div style="text-align: center; margin-bottom: 30px;">
+      <h1 style="color: #28a745; margin-bottom: 15px;">✅ Application Submitted Successfully!</h1>
+      
+      <p style="color: #333; margin-bottom: 8px;">
+        A confirmation message has been sent to your email with next steps.
+      </p>
+      <p style="color: #333; margin-bottom: 15px;">
+        <strong>You can now proceed to your applications and initiate payment.</strong>
+      </p>
+      
+      <p style="color: #666;">Application ID: <strong>${application.id}</strong></p>
+    </div>
+    
+    <div style="background-color: #f8f9fa; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
+      <h3 style="color: #333; margin-top: 0;">Application Details</h3>
+      <p style="color: #333;"><strong>Applicant:</strong> ${applicantName}</p>
+      <p style="color: #333;"><strong>Email:</strong> ${applicantEmail}</p>
+      <p style="color: #333;"><strong>License Type:</strong> ${licenseType}</p>
+      <p style="color: #333;"><strong>Submitted:</strong> ${applicationDate}</p>
+      <p style="color: #333;"><strong>Status:</strong> ${status}</p>
+    </div>
+    
+    <div style="background-color: #f8f9fa; padding: 20px; border-radius: 8px; border-left: 4px solid #007bff; margin-bottom: 20px;">
+      <h3 style="color: #333; margin-top: 0;">📧 Invoice Sent</h3>
+      <p style="color: #333;">
+        An invoice has been sent to <strong>${applicantEmail}</strong>
+      </p>
+      <p style="color: #333;">
+        Please check your email and complete the payment through the system to proceed with your application.
+      </p>
+    </div>
+    
+    <div style="text-align: center; margin-top: 30px;">
+      <p style="color: #666; margin-bottom: 15px;">
+        You can view your application status and make payments in the 
+        <strong>"My Applications"</strong> section.
+      </p>
+      <button
+        onclick="window.location.href='/e-services/my-applications'"
+        style="background-color: #007bff; color: white; border: none; padding: 12px 24px; border-radius: 4px; cursor: pointer; font-size: 16px;">
+        View My Applications
+      </button>
+    </div>
+  </div>
+`;
     
     this.surveyModel.completedHtml = completionHtml;
     this.surveyModel.render();

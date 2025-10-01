@@ -10,17 +10,17 @@
         </mat-form-field>
         <mat-form-field appearance="outline" fxFlex="40%" fxFlex.lt-sm="100%">
           <mat-label>{{ "First name" }}</mat-label>
-          <input matInput type="text" placeholder="First name" formControlName="firstName">
+          <input matInput type="text" placeholder="e.g., John (min 3 characters)" formControlName="firstName">
         </mat-form-field>
       </div>
       <div fxLayout="row" fxFlexFill fxLayout.lt-sm="column" fxLayoutGap="16px">
         <mat-form-field appearance="outline" fxFlex>
           <mat-label>{{ "Last name" }}</mat-label>
-          <input matInput type="text" placeholder="Last name" formControlName="lastName">
+          <input matInput type="text" placeholder="e.g., Albert (min 3 characters)" formControlName="lastName">
         </mat-form-field>
         <mat-form-field appearance="outline" fxFlex>
           <mat-label>{{ "E-mail" }}</mat-label>
-          <input matInput type="text" placeholder="User E-mail address" formControlName="emailAddress">
+          <input matInput type="text" placeholder="e.g., johnAlbert@example.com" formControlName="emailAddress">
           <mat-error *ngIf="form['emailAddress'].dirty && form['emailAddress'].invalid" class="alert alert-danger alert-dismissible">
             <mat-error *ngIf="form['emailAddress'].errors['required']">Email is required.</mat-error>
             <mat-error *ngIf="form['emailAddress'].errors['pattern']">Please, Enter a valid email.</mat-error>
@@ -37,7 +37,7 @@
       <div fxLayout="row" fxLayout.lt-sm="column" fxLayoutGap="16px">
         <mat-form-field appearance="outline" fxFlex>
           <mat-label>{{ "Phone number" }}</mat-label>
-          <input matInput type="text" placeholder="User phone number" formControlName="phoneNumber">
+          <input matInput type="text" placeholder="e.g., +265991234567 (7-15 digits)" formControlName="phoneNumber">
           <mat-error *ngIf="form['phoneNumber'].dirty && form['phoneNumber'].invalid" class="alert alert-danger alert-dismissible">
             <mat-error *ngIf="form['phoneNumber'].errors['required']">Phone Number is required.</mat-error>
             <mat-error *ngIf="form['phoneNumber'].errors['pattern']">Please enter a valid phone number (7-15 digits, + optional).</mat-error>
@@ -53,13 +53,13 @@
       <div fxLayout="row" fxFlexFill fxLayout.lt-sm="column" fxLayoutGap="16px">
         <mat-form-field appearance="outline" fxFlex="40%" fxFlex.lt-sm="100%">
           <mat-label>{{ "Username" }}</mat-label>
-          <input matInput placeholder="username" formControlName="username">
+          <input matInput placeholder="e.g., johnAlbert123 (min 3 characters)" formControlName="username">
         </mat-form-field>
       </div>
       <div fxLayout="row" fxFlexFill fxLayout.lt-sm="column" fxLayoutGap="16px">
         <mat-form-field appearance="outline" fxFlex>
           <mat-label>{{ "Password" }}</mat-label>
-          <input matInput placeholder="Password" formControlName="password" [type]="hidePassword ? 'password' : 'text'" autocomplete="new-password">
+          <input matInput placeholder="e.g., Pass123word (alphanumeric, uppercase, min 6 chars)" formControlName="password" [type]="hidePassword ? 'password' : 'text'" autocomplete="new-password">
           <mat-icon matSuffix (click)="hidePassword = !hidePassword">
             {{hidePassword ? 'visibility' : 'visibility_off'}}
           </mat-icon>
@@ -72,7 +72,7 @@
         </mat-form-field>
         <mat-form-field appearance="outline" fxFlex>
           <mat-label>{{ "Confirm password" }}</mat-label>
-          <input matInput placeholder="Confirm password" formControlName="confirmPassword" [type]="hideConfirmPassword ? 'password' : 'text'"
+          <input matInput placeholder="Re-enter password to confirm" formControlName="confirmPassword" [type]="hideConfirmPassword ? 'password' : 'text'"
                  autocomplete="new-password">
           <mat-icon matSuffix (click)="hideConfirmPassword = !hideConfirmPassword">
             {{hideConfirmPassword ? 'visibility' : 'visibility_off'}}

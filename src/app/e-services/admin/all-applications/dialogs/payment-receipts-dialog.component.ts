@@ -449,12 +449,30 @@ export class PaymentReceiptsDialogComponent implements OnInit {
 
                             // if (payment.applicationId) {
                             try {
-                                // Fetch document details from document table
-                                const docResponse = await this.apiService.get(`/application-documents/application/${payment.applicationId}`);
-                                console.log("doc ", docResponse)
+                                // Fetch document details from document table using receiptDocumentId
+                                let docResponse;
+                                if (payment.receiptDocumentId) {
+                                    // Fetch specific document using receiptDocumentId parameter
+                                    docResponse = await this.apiService.get(`/application-documents/application/${payment.applicationId}?receiptDocumentId=${payment.receiptDocumentId}`);
+                                    console.log("doc fetched by receiptDocumentId:", docResponse)
+                                } else {
+                                    // Fallback: fetch all documents and pick the latest
+                                    docResponse = await this.apiService.get(`/application-documents/application/${payment.applicationId}`);
+                                    console.log("doc fetched all:", docResponse)
+                                }
 
-                                if (docResponse) {
-                                    documentDetails = docResponse?.[0];
+                                if (docResponse && Array.isArray(docResponse) && docResponse.length > 0) {
+                                    // If we filtered by receiptDocumentId, take the first result
+                                    // Otherwise, sort by dateCreated and get the latest
+                                    if (payment.receiptDocumentId) {
+                                        documentDetails = docResponse[0];
+                                    } else {
+                                        const sorted = docResponse.sort((a: any, b: any) =>
+                                            new Date(b.dateCreated).getTime() - new Date(a.dateCreated).getTime()
+                                        );
+                                        documentDetails = sorted[0];
+                                    }
+                                    console.log("Final document selected:", documentDetails);
                                 }
                             } catch (docError) {
                                 console.warn('Could not fetch document details for:', payment.receiptDocumentId);

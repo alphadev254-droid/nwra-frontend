@@ -48,7 +48,7 @@ export class WaterPermitsDistributionComponent implements OnInit, OnDestroy {
   private cacheSubscription: Subscription;
   private refreshTimer: any;
   private lastFetchTime: number = 0;
-  private readonly REFRESH_INTERVAL = 20 * 60 * 1000; // 20 minutes
+  private readonly REFRESH_INTERVAL = 3 * 60 * 60 * 1000; // 3 hours
 
   displayedColumns: string[] = ['areaName', 'approvedLicenses', 'percentageOfTotal', 'unitsCount', 'distributionStatus'];
 
@@ -181,7 +181,7 @@ export class WaterPermitsDistributionComponent implements OnInit, OnDestroy {
     if (shouldFetch) {
       try {
         const newData = await this.apiService.get<any[]>("/e-reports/high-distribution-areas");
-        this.cacheService.set(this.cacheKey, newData, 25); // Cache for 25 minutes
+        this.cacheService.set(this.cacheKey, newData, 200); // Cache for 200 minutes
         this.lastFetchTime = now;
 
         if (!cachedData) {
@@ -209,11 +209,11 @@ export class WaterPermitsDistributionComponent implements OnInit, OnDestroy {
       clearInterval(this.refreshTimer);
     }
 
-    // Set up new timer for 20-minute refresh
+    // Set up new timer for 3-hour refresh
     this.refreshTimer = setInterval(async () => {
       try {
         const newData = await this.apiService.get<any[]>("/e-reports/high-distribution-areas");
-        this.cacheService.set(this.cacheKey, newData, 25);
+        this.cacheService.set(this.cacheKey, newData, 200);
         this.lastFetchTime = Date.now();
         console.log('Auto-refreshed high distribution areas');
       } catch (error) {

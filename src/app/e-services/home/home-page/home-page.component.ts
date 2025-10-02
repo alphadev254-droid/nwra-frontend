@@ -342,6 +342,40 @@ export class HomePageComponent implements OnInit, OnDestroy {
     return name.replace(/^Renewal\s*(of)?\s*/i, '').trim();
   }
 
+  formatLicenseName(name: string): string {
+    // Remove prefixes like "New", "Renewal of", "Transfer", "variation"
+    let cleanName = name
+      .replace(/^New\s*/i, '')
+      .replace(/^Renewal\s*(of)?\s*/i, '')
+      .replace(/^Transfer\s*/i, '')
+      .replace(/\s*variation$/i, '')
+      .trim();
+
+    const lowerName = cleanName.toLowerCase();
+
+    // Apply specific formatting rules
+    if (lowerName.includes('surface water')) {
+      return 'Abstract Surface Water Permit';
+    }
+
+    if (lowerName.includes('ground water') || lowerName.includes('groundwater')) {
+      return 'Abstract Ground Water Permit';
+    }
+
+    // Check for borehole first (more specific)
+    if (lowerName.includes('borehole')) {
+      return 'Borehole Drilling Permit';
+    }
+
+    // Check for drilling permit (matches "Drilling Permit", "Drilling and Construction", etc.)
+    if (lowerName.includes('drilling')) {
+      return 'Drilling, Borehole and Constructors Permit';
+    }
+
+    // Return the cleaned name if no specific rule applies
+    return cleanName;
+  }
+
   private setupCacheSubscriptions(): void {
     const subscription = this.cacheService.subscribeToAll<CoreLicenseType[]>(this.componentId)
       .subscribe((event: CacheEvent<CoreLicenseType[]>) => {

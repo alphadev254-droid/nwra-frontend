@@ -46,7 +46,7 @@
                 class="block max-w-sm p-2 bg-white border border-gray-200 rounded-sm shadow-sm hover:bg-gray-100 dark:!bg-gray-800 dark:!border-gray-700 dark:!hover:bg-gray-700">
                 <!-- Card Header -->
                 <h6
-                  class="!text-md font-semibold text-gray-900 dark:!text-white text-oneline mb-3">{{ license.name.replace('New', '').trim() }}</h6>
+                  class="!text-md font-semibold text-gray-900 dark:!text-white text-oneline mb-3">{{ formatLicenseName(license.name) }}</h6>
 
                 <!-- Card Image -->
                 <img src="/{{getImage(license.name)}}" alt="App Icon" class="w-full h-48 object-cover rounded-sm mb-4">
@@ -84,7 +84,7 @@
               class="block h-full max-w-sm p-2 bg-white border border-gray-200 rounded-sm shadow-sm hover:bg-gray-100 dark:!bg-gray-800 dark:!border-gray-700 dark:!hover:bg-gray-700">
               <!-- Card Header -->
               <h6 class="text-md font-semibold text-gray-900 dark:!text-white text-oneline mb-3">
-                {{ cleanLicenseName(license.name) }}
+                {{ formatLicenseName(license.name) }}
               </h6>
 
               <!-- Card Image -->
@@ -122,7 +122,7 @@
                 class="block max-w-sm p-2 bg-white border border-gray-200 rounded-sm shadow-sm hover:bg-gray-100 dark:!bg-gray-800 dark:!border-gray-700 dark:!hover:bg-gray-700">
                 <!-- Card Header -->
                 <h6
-                  class="text-md font-semibold text-gray-900 dark:!text-white text-oneline mb-3">{{ license.name }}</h6>
+                  class="text-md font-semibold text-gray-900 dark:!text-white text-oneline mb-3">{{ formatLicenseName(license.name) }}</h6>
 
                 <!-- Card Image -->
                 <img src="/{{getImage(license.name)}}" alt="App Icon" class="w-full h-48 object-cover rounded-sm mb-4">
@@ -161,7 +161,7 @@
                 class="block max-w-sm p-2 bg-white border border-gray-200 rounded-sm shadow-sm hover:bg-gray-100 dark:!bg-gray-800 dark:!border-gray-700 dark:!hover:bg-gray-700">
                 <!-- Card Header -->
                 <h6
-                  class="text-md font-semibold text-gray-900 dark:!text-white text-oneline mb-3">{{ license.name }}</h6>
+                  class="text-md font-semibold text-gray-900 dark:!text-white text-oneline mb-3">{{ formatLicenseName(license.name) }}</h6>
 
                 <!-- Card Image -->
                 <img src="/{{getImage(license.name)}}" alt="App Icon" class="w-full h-48 object-cover rounded-sm mb-4">

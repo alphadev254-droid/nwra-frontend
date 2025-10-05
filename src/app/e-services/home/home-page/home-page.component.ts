@@ -70,7 +70,23 @@ export class HomePageComponent implements OnInit, OnDestroy {
   }
 
   private loadFromCache(data: CoreLicenseType[]) {
-    this.newLicenses = data.filter(it => it.name.startsWith("New"));
+    console.log('=== ALL LICENSE TYPES FROM BACKEND ===');
+    console.log('Total licenses:', data.length);
+    data.forEach(lic => {
+      console.log('License:', lic.name, '| ID:', lic.id);
+    });
+
+    this.newLicenses = data.filter(it =>
+      it.name.startsWith("New") ||
+      it.name === "Borehole Rehabilitation Permit"
+    );
+
+    console.log('=== NEW LICENSES FILTERED ===');
+    console.log('Count:', this.newLicenses.length);
+    this.newLicenses.forEach(lic => {
+      console.log('New License:', lic.name, '| Fees:', lic.applicationFees, lic.licenseFees);
+    });
+
     this.renewLicenses = data.filter(it => it.name.startsWith("Renewal"));
     this.variationLicense = data.filter(it => it.name.endsWith("variation"));
     this.transferLicense = data.filter(it => it.name.startsWith("Transfer"));
@@ -78,6 +94,14 @@ export class HomePageComponent implements OnInit, OnDestroy {
   }
 
   onLicenseTypeSelect(typ: CoreLicenseType) {
+    console.log('=== LICENSE SELECTED ===');
+    console.log('License Name:', typ.name);
+    console.log('License ID:', typ.id);
+    console.log('Description:', typ.description);
+    console.log('Application Fees:', typ.applicationFees);
+    console.log('License Fees:', typ.licenseFees);
+    console.log('=======================');
+
     this.notificationService.coreConfirm(typ.name, typ.description + "<br>You are expected to pay application fees of MWK "
       + new FormatMoneyPipe().transform(typ.applicationFees) + " and license fees of " + new FormatMoneyPipe().transform(typ.licenseFees) + " if successful", ["Continue", "Cancel"])
       .then(res => {
@@ -353,7 +377,13 @@ export class HomePageComponent implements OnInit, OnDestroy {
 
     const lowerName = cleanName.toLowerCase();
 
-    // Apply specific formatting rules
+    // Apply specific formatting rules - CHECK MOST SPECIFIC FIRST
+
+    // Check for rehabilitation FIRST (most specific)
+    if (lowerName.includes('rehabilitation')) {
+      return cleanName; // Return as-is: "Borehole Rehabilitation Permit"
+    }
+
     if (lowerName.includes('surface water')) {
       return 'Abstract Surface Water Permit';
     }
@@ -362,8 +392,8 @@ export class HomePageComponent implements OnInit, OnDestroy {
       return 'Abstract Ground Water Permit';
     }
 
-    // Check for borehole first (more specific)
-    if (lowerName.includes('borehole')) {
+    // Check for borehole drilling/construction (specific)
+    if (lowerName.includes('borehole') && (lowerName.includes('drilling') || lowerName.includes('construction'))) {
       return 'Borehole Drilling Permit';
     }
 

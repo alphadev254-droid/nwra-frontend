@@ -494,6 +494,58 @@ export const GROUND_WATER_APPLICATION_FORM = {
                     html: "<div style='margin-top: 20px;'><p>Note: When you have completed this form and the appropriate attachments, you must attach a copy of a bank cash deposit slip or cheque for the processing fee and send them to:</p><p>The Executive Director,<br>National Water Resources Authority,<br>Private Bag,<br>Lilongwe</p></div>"
                 }
             ]
+        },
+        {
+            name: "emergencyApplicationPage",
+            title: "Application Priority",
+            elements: [
+                {
+                    type: "html",
+                    name: "emergencyInfo",
+                    html: "<div style='background: #fff3cd; padding: 15px; border-radius: 5px; border-left: 4px solid #ffc107; margin-bottom: 20px;'>" +
+                        "<h4 style='margin-top: 0; color: #856404;'>⚠️ Emergency Application</h4>" +
+                        "<p style='margin-bottom: 0; color: #856404;'>If this is an emergency application (e.g., drought relief, critical water shortage, public health emergency), " +
+                        "please select 'EMERGENCY' and provide justification documentation. Emergency applications receive expedited processing.</p></div>"
+                },
+                {
+                    type: "radiogroup",
+                    name: "applicationPriority",
+                    title: "Application Priority",
+                    isRequired: true,
+                    choices: [
+                        {value: "NORMAL", text: "Normal Application"},
+                        {value: "EMERGENCY", text: "Emergency Application"}
+                    ],
+                    defaultValue: "NORMAL"
+                },
+                {
+                    type: "comment",
+                    name: "emergencyReason",
+                    title: "Emergency Justification",
+                    description: "Please explain the nature of the emergency and why expedited processing is required",
+                    isRequired: true,
+                    visibleIf: "{applicationPriority} = 'EMERGENCY'",
+                    validators: [
+                        {
+                            type: "text",
+                            minLength: 50,
+                            text: "Please provide detailed justification (minimum 50 characters)"
+                        }
+                    ]
+                },
+                {
+                    type: "file",
+                    name: "emergencyJustificationDocument",
+                    title: "Emergency Supporting Document",
+                    description: "Upload documentation supporting your emergency application (e.g., drought declarations, water shortage assessments, health department notices)",
+                    isRequired: true,
+                    visibleIf: "{applicationPriority} = 'EMERGENCY'",
+                    acceptedTypes: "image/*,.pdf,.doc,.docx",
+                    maxSize: 10485760,
+                    storeDataAsText: false,
+                    waitForUpload: true
+                }
+            ]
         }
     ],
     showQuestionNumbers: "off",

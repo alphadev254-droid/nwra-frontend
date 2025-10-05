@@ -377,6 +377,34 @@
 }
 
 // Status chip styling
+.priority-badge {
+  font-size: 0.65rem;
+  font-weight: 600;
+  border-radius: 14px;
+  min-height: 28px;
+  padding: 4px 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+  transition: all 0.2s ease;
+  cursor: default;
+
+  .priority-icon {
+    font-size: 16px;
+    width: 16px;
+    height: 16px;
+  }
+
+  &:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 3px 6px rgba(0, 0, 0, 0.2);
+  }
+}
+
 .status-chip {
   font-size: 0.6rem;
   font-weight: 600;

@@ -45,7 +45,7 @@ export class MyApplicationsComponent implements OnInit, OnDestroy {
     selectedFilterTab: number = 0;
 
     // Table configuration
-    displayedColumns: string[] = ['select', 'type', 'status', 'payment', 'date', 'actions'];
+    displayedColumns: string[] = ['select', 'type', 'priority', 'status', 'payment', 'date', 'actions'];
 
     // Filter configuration
 filters = {

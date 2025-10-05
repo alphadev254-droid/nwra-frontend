@@ -18,6 +18,7 @@ import { EFFLUENT_DISCHARGE_PERMIT_FORM } from "../../../shared/schema/form-sche
 import { BOREHORE_COMPLETION_FORM } from "../../../shared/schema/form-schema/bore_completion_form";
 import { DRILLING_APPLICATION_FORM } from "../../../shared/schema/form-schema/drilling_app_form";
 import { CHANGE_OWNERSHIP_FORM } from "../../../shared/schema/form-schema/change_ownership_form";
+import { BOREHOLE_REHABILITATION_FORM } from "../../../shared/schema/form-schema/borehole_rehabilitation";
 import {COMMON_MODULES} from "../../../custom-material/custom-material.module";
 import {CoreLicenseRequirementService} from "../../../shared/services/core-license-requirement.service";
 import {CoreLicenseApplicationService} from "../../../shared/services/core-license-application.service";
@@ -28,6 +29,7 @@ import {EffluentDischargePermitService} from "../../../shared/services/effluent-
 import {BoreCompletionService} from "../../../shared/services/bore-completion.service";
 import {DrillingApplicationService} from "../../../shared/services/drilling-application.service";
 import {LicenseTransferService} from "../../../shared/services/license-transfer.service";
+import {BoreholeRehabilitationService} from "../../../shared/services/borehole-rehabilitation.service";
 import { environment } from "../../../../environments/environment";
 import { AuthService } from "../../../shared/services/auth.service";
 import {GROUND_WATER_APPLICATION_FORM} from "../../../shared/schema/form-schema/ground_water_form";
@@ -66,7 +68,7 @@ export class ApplicationFormComponent implements OnInit, CanComponentDeactivate,
   applicationId: string | null = null;
   revisionDetails: any = null;
 
-  constructor(private route: ActivatedRoute, 
+  constructor(private route: ActivatedRoute,
               private router: Router,
               private licenseTypeService: CoreLicenseTypeService,
               private licenseRequirementService: CoreLicenseRequirementService,
@@ -79,6 +81,7 @@ export class ApplicationFormComponent implements OnInit, CanComponentDeactivate,
               private boreCompletionService: BoreCompletionService,
               private drillingApplicationService: DrillingApplicationService,
               private licenseTransferService: LicenseTransferService,
+              private boreholeRehabilitationService: BoreholeRehabilitationService,
               private authService: AuthService
   ) {
   }
@@ -233,11 +236,17 @@ export class ApplicationFormComponent implements OnInit, CanComponentDeactivate,
     console.log('=== SELECTING FORM SCHEMA ===');
     console.log('Application Type:', this.applicationType);
     console.log('License type name:', this.licenseType.name);
-    
+    console.log('License type name (lowercase):', this.licenseType.name?.toLowerCase());
+    console.log('Contains rehabilitation?', this.licenseType.name?.toLowerCase().includes('rehabilitation'));
+
     // Use transfer form for all transfer applications regardless of license type
     if (this.isTransfer) {
       this.selectedSchema = CHANGE_OWNERSHIP_FORM;
       console.log('Using CHANGE_OWNERSHIP_FORM for transfer');
+    } else if (this.licenseType.name && (this.licenseType.name.toLowerCase().includes('rehabilitation') || this.licenseType.name === 'Borehole Rehabilitation Permit')) {
+      this.selectedSchema = BOREHOLE_REHABILITATION_FORM;
+      console.log('Using BOREHOLE_REHABILITATION_FORM');
+      console.log('Form title:', BOREHOLE_REHABILITATION_FORM.title);
     } else if (this.licenseType.name && this.licenseType.name.toLowerCase().includes('surface water')) {
       this.selectedSchema = SURFACE_WATER_APPLICATION_FORM;
       console.log('Using SURFACE_WATER_APPLICATION_FORM');
@@ -647,9 +656,25 @@ export class ApplicationFormComponent implements OnInit, CanComponentDeactivate,
           lastHandledByUserId: currentUser?.id || null,
           applicationType: this.applicationType,
           originalLicenseId: queryParams['originalLicenseId'] || null,
-          recipientEmail: queryParams['recipientEmail'] || null
+          recipientEmail: queryParams['recipientEmail'] || null,
+
+          // Emergency application fields
+          applicationPriority: formData.applicationPriority || 'NORMAL',
+          emergencyReason: formData.emergencyReason || null,
+          emergencyJustificationDocument: formData.emergencyJustificationDocument?.[0]?.content || null
         };
-        
+
+        // Log emergency data for debugging
+        console.log('=== EMERGENCY APPLICATION DATA ===');
+        console.log('Application Priority:', applicationData.applicationPriority);
+        console.log('Emergency Reason:', applicationData.emergencyReason);
+        console.log('Emergency Document Present:', !!applicationData.emergencyJustificationDocument);
+        if (applicationData.emergencyJustificationDocument) {
+          console.log('Emergency Document Length:', applicationData.emergencyJustificationDocument.length);
+          console.log('Emergency Document Type:', applicationData.emergencyJustificationDocument.substring(0, 50) + '...');
+        }
+        console.log('==================================');
+
         let submittedApplication;
         
         // Handle edit mode (revision submissions) - use license-type specific endpoints
@@ -706,6 +731,15 @@ export class ApplicationFormComponent implements OnInit, CanComponentDeactivate,
         else if (this.isTransfer) {
           console.log('Submitting license transfer application:', applicationData);
           submittedApplication = await this.licenseTransferService.submitTransferApplication(applicationData);
+        } else if (this.licenseType.name && this.licenseType.name.toLowerCase().includes('rehabilitation')) {
+          console.log('Submitting borehole rehabilitation application:', applicationData);
+          if (this.isRenewal) {
+            submittedApplication = await this.boreholeRehabilitationService.renewPermit(applicationData);
+          } else if (this.isVariation) {
+            submittedApplication = await this.boreholeRehabilitationService.varyPermit(applicationData);
+          } else {
+            submittedApplication = await this.boreholeRehabilitationService.applyForPermit(applicationData);
+          }
         } else if (this.licenseType.name && this.licenseType.name.toLowerCase().includes('surface water')) {
           if (this.isRenewal) {
             submittedApplication = await this.surfaceWaterPermitService.renewPermit(applicationData);
@@ -819,6 +853,11 @@ export class ApplicationFormComponent implements OnInit, CanComponentDeactivate,
     survey.locale = 'en';
     survey['showLoadingIndicator'] = false;
     survey.applyTheme(BorderlessLight);
+
+    // Override SurveyJS default completion text
+    survey.completedHtml = "<h3>Thank you for completing the application</h3><p>Your application is being processed...</p>";
+    survey.completeText = "Submit Application"; // Change button text from "Complete"
+
     this.surveyModel = survey;
 
     // Stop loading once everything is ready
@@ -913,42 +952,27 @@ export class ApplicationFormComponent implements OnInit, CanComponentDeactivate,
   const completionHtml = `
   <div style="max-width: 600px; margin: 0 auto; padding: 20px; font-family: Arial, sans-serif;">
     <div style="text-align: center; margin-bottom: 30px;">
-      <h1 style="color: #28a745; margin-bottom: 15px;">✅ Application Submitted Successfully!</h1>
-      
-      <p style="color: #333; margin-bottom: 8px;">
-        A confirmation message has been sent to your email with next steps.
-      </p>
-      <p style="color: #333; margin-bottom: 15px;">
-        <strong>You can now proceed to your applications and initiate payment.</strong>
-      </p>
-      
-      <p style="color: #666;">Application ID: <strong>${application.id}</strong></p>
+      <h2 style="color: #28a745; margin-bottom: 10px;">✅ Application Submitted Successfully!</h2>
+      <p style="color: #6c757d;">Application ID: <strong>${application.id}</strong></p>
     </div>
-    
+
     <div style="background-color: #f8f9fa; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
       <h3 style="color: #333; margin-top: 0;">Application Details</h3>
-      <p style="color: #333;"><strong>Applicant:</strong> ${applicantName}</p>
-      <p style="color: #333;"><strong>Email:</strong> ${applicantEmail}</p>
-      <p style="color: #333;"><strong>License Type:</strong> ${licenseType}</p>
-      <p style="color: #333;"><strong>Submitted:</strong> ${applicationDate}</p>
-      <p style="color: #333;"><strong>Status:</strong> ${status}</p>
+      <p><strong>Applicant:</strong> ${applicantName}</p>
+      <p><strong>Email:</strong> ${applicantEmail}</p>
+      <p><strong>License Type:</strong> ${licenseType}</p>
+      <p><strong>Submitted:</strong> ${applicationDate}</p>
+      <p><strong>Status:</strong> <span style="color: #28a745;">${status}</span></p>
     </div>
-    
-    <div style="background-color: #f8f9fa; padding: 20px; border-radius: 8px; border-left: 4px solid #007bff; margin-bottom: 20px;">
-      <h3 style="color: #333; margin-top: 0;">📧 Invoice Sent</h3>
-      <p style="color: #333;">
-        An invoice has been sent to <strong>${applicantEmail}</strong>
-      </p>
-      <p style="color: #333;">
-        Please check your email and complete the payment through the system to proceed with your application.
+
+    <div style="background-color: #e8f5e9; padding: 15px; border-radius: 6px; border-left: 3px solid #4caf50; margin-bottom: 25px;">
+      <p style="color: #2e7d32; margin: 0; font-size: 14px; line-height: 1.6;">
+        A confirmation email has been sent to <strong>${applicantEmail}</strong>.
+        Track your application status in <strong>"My Applications"</strong> and receive email updates at each review stage.
       </p>
     </div>
-    
+
     <div style="text-align: center; margin-top: 30px;">
-      <p style="color: #666; margin-bottom: 15px;">
-        You can view your application status and make payments in the 
-        <strong>"My Applications"</strong> section.
-      </p>
       <button
         onclick="window.location.href='/e-services/my-applications'"
         style="background-color: #007bff; color: white; border: none; padding: 12px 24px; border-radius: 4px; cursor: pointer; font-size: 16px;">
@@ -975,7 +999,7 @@ export class ApplicationFormComponent implements OnInit, CanComponentDeactivate,
           <h2 style="color: #28a745; margin-bottom: 10px;">✅ Application Submitted Successfully!</h2>
           <p style="color: #6c757d;">Application ID: <strong>${application.id}</strong></p>
         </div>
-        
+
         <div style="background-color: #f8f9fa; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
           <h3 style="color: #333; margin-top: 0;">Application Details</h3>
           <p><strong>Applicant:</strong> ${applicantName}</p>
@@ -984,7 +1008,14 @@ export class ApplicationFormComponent implements OnInit, CanComponentDeactivate,
           <p><strong>Submitted:</strong> ${applicationDate}</p>
           <p><strong>Status:</strong> <span style="color: #28a745;">${status}</span></p>
         </div>
-        
+
+        <div style="background-color: #e8f5e9; padding: 15px; border-radius: 6px; border-left: 3px solid #4caf50; margin-bottom: 25px;">
+          <p style="color: #2e7d32; margin: 0; font-size: 14px; line-height: 1.6;">
+            A confirmation email has been sent to <strong>${applicantEmail}</strong>.
+            Track your application status in <strong>"My Applications"</strong> and receive email updates at each review stage.
+          </p>
+        </div>
+
         <div style="text-align: center; margin-top: 30px;">
           <button onclick="window.location.href='/e-services/my-applications'"
             style="background-color: #007bff; color: white; border: none; padding: 12px 24px; border-radius: 4px; cursor: pointer; font-size: 16px;">

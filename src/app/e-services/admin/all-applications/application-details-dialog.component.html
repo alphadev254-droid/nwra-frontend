@@ -68,9 +68,46 @@
                                 <span class="label">Submitted:</span>
                                 <span class="value">{{ formatDate(selectedApplication.applicationDate) }}</span>
                             </div>
+                            <div class="detail-row" *ngIf="selectedApplication.applicationPriority">
+                                <span class="label">Priority:</span>
+                                <span class="value">
+                                    <span class="priority-badge"
+                                          [style.background-color]="selectedApplication.applicationPriority === 'EMERGENCY' ? '#dc2626' : '#16a34a'"
+                                          [style.color]="'white'"
+                                          [style.padding]="'4px 12px'"
+                                          [style.border-radius]="'12px'"
+                                          [style.font-size]="'12px'"
+                                          [style.font-weight]="'600'">
+                                        {{ selectedApplication.applicationPriority }}
+                                    </span>
+                                </span>
+                            </div>
                         </div>
 
-                        <div *ngIf="selectedApplication.metadata.applicationType.toLowerCase()!=='variation' && selectedApplication.metadata.applicationType.toLowerCase()!=='transfer'"
+                        <!-- Emergency Application Details Section -->
+                        <div *ngIf="selectedApplication.applicationPriority === 'EMERGENCY'" class="detail-section" style="border-left: 4px solid #dc2626; background-color: #fef2f2; padding: 16px;">
+                            <h4 style="color: #dc2626; margin-bottom: 12px;">⚠️ Emergency Application</h4>
+                            <div class="detail-row" *ngIf="selectedApplication.emergencyReason">
+                                <span class="label">Emergency Reason:</span>
+                                <span class="value">{{ selectedApplication.emergencyReason }}</span>
+                            </div>
+                            <div class="detail-row" *ngIf="selectedApplication.emergencyJustificationFile">
+                                <span class="label">Supporting Document:</span>
+                                <span class="value">
+                                    <a [href]="getEmergencyFileUrl(selectedApplication.emergencyJustificationFile)"
+                                       target="_blank"
+                                       style="color: #2563eb; text-decoration: underline; cursor: pointer;">
+                                        📎 View Emergency Document
+                                    </a>
+                                </span>
+                            </div>
+                            <div class="detail-row" *ngIf="selectedApplication.emergencySubmittedDate">
+                                <span class="label">Emergency Submitted:</span>
+                                <span class="value">{{ formatDate(selectedApplication.emergencySubmittedDate) }}</span>
+                            </div>
+                        </div>
+
+                        <div *ngIf="applicationMetadata?.applicationType && applicationMetadata.applicationType.toLowerCase()!=='variation' && applicationMetadata.applicationType.toLowerCase()!=='transfer'"
                              class="detail-section">
                             <h4>Payment Information</h4>
                             <div class="grid sm:grid-cols-2 gap-2" *ngIf="selectedApplication.payments && selectedApplication.payments.length > 0; else noPayments">

@@ -5,6 +5,7 @@ import { MatDialogModule } from '@angular/material/dialog';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTabsModule } from '@angular/material/tabs';
+import { environment } from '../../../../environments/environment';
 
 @Component({
   selector: 'app-application-details-dialog',
@@ -44,9 +45,46 @@ import { MatTabsModule } from '@angular/material/tabs';
                   <span class="label">Application Date:</span>
                   <span class="value">{{ formatDate(data.application.applicationDate) }}</span>
                 </div>
+                <div class="detail-row" *ngIf="data.application.applicationPriority">
+                  <span class="label">Priority:</span>
+                  <span class="value">
+                    <span class="priority-badge"
+                          [style.background-color]="data.application.applicationPriority === 'EMERGENCY' ? '#dc2626' : '#16a34a'"
+                          [style.color]="'white'"
+                          [style.padding]="'4px 12px'"
+                          [style.border-radius]="'12px'"
+                          [style.font-size]="'12px'"
+                          [style.font-weight]="'600'">
+                      {{ data.application.applicationPriority }}
+                    </span>
+                  </span>
+                </div>
               </div>
-              
-              <div *ngIf="data.application.applicationMetadata.applicationType.toLowerCase()!=='variation' && data.application.applicationMetadata.applicationType.toLowerCase()!=='transfer'" class="detail-section">
+
+              <!-- Emergency Application Details Section -->
+              <div *ngIf="data.application.applicationPriority === 'EMERGENCY'" class="detail-section" style="border-left: 4px solid #dc2626; background-color: #fef2f2; padding: 16px;">
+                <h4 style="color: #dc2626; margin-bottom: 12px;">⚠️ Emergency Application</h4>
+                <div class="detail-row" *ngIf="data.application.emergencyReason">
+                  <span class="label">Emergency Reason:</span>
+                  <span class="value">{{ data.application.emergencyReason }}</span>
+                </div>
+                <div class="detail-row" *ngIf="data.application.emergencyJustificationFile">
+                  <span class="label">Supporting Document:</span>
+                  <span class="value">
+                    <a [href]="getEmergencyFileUrl(data.application.emergencyJustificationFile)"
+                       target="_blank"
+                       style="color: #2563eb; text-decoration: underline; cursor: pointer;">
+                      📎 View Emergency Document
+                    </a>
+                  </span>
+                </div>
+                <div class="detail-row" *ngIf="data.application.emergencySubmittedDate">
+                  <span class="label">Emergency Submitted:</span>
+                  <span class="value">{{ formatDate(data.application.emergencySubmittedDate) }}</span>
+                </div>
+              </div>
+
+              <div *ngIf="data.application.applicationMetadata?.applicationType && data.application.applicationMetadata.applicationType.toLowerCase()!=='variation' && data.application.applicationMetadata.applicationType.toLowerCase()!=='transfer'" class="detail-section">
                 <h4>Payment Information</h4>
                 <h6>Application Payment</h6>
                 <div class="detail-row">
@@ -403,6 +441,22 @@ export class ApplicationDetailsDialogComponent implements OnInit {
 
   onClose(): void {
     this.dialogRef.close();
+  }
+
+  getEmergencyFileUrl(filePath: string): string {
+    if (!filePath) return '';
+
+    // If it's already a full URL, return it
+    if (filePath.startsWith('http://') || filePath.startsWith('https://')) {
+      return filePath;
+    }
+
+    // Normalize path - replace backslashes with forward slashes (Windows compatibility)
+    const normalizedPath = filePath.replace(/\\/g, '/');
+
+    // Construct URL: environment.apiURL + normalized file path
+    // Example: http://localhost:8080/api/nwra-apis/ewaterpermit-ws/v1/uploads/emergency/{id}/file.pdf
+    return `${environment.apiURL}/${normalizedPath}`;
   }
 
   getStatusColor(status: string): string {

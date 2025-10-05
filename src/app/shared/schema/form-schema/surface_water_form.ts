@@ -1259,6 +1259,58 @@ export const SURFACE_WATER_APPLICATION_FORM = {
                                 {}]
                         }]
                 }]
+        },
+        {
+            name: "emergencyApplicationPage",
+            title: "Application Priority",
+            elements: [
+                {
+                    type: "html",
+                    name: "emergencyInfo",
+                    html: "<div style='background: #fff3cd; padding: 15px; border-radius: 5px; border-left: 4px solid #ffc107; margin-bottom: 20px;'>" +
+                        "<h4 style='margin-top: 0; color: #856404;'>⚠️ Emergency Application</h4>" +
+                        "<p style='margin-bottom: 0; color: #856404;'>If this is an emergency application (e.g., public health emergency, disaster relief, critical water shortage), " +
+                        "please select 'EMERGENCY' and provide justification documentation. Emergency applications receive expedited processing.</p></div>"
+                },
+                {
+                    type: "radiogroup",
+                    name: "applicationPriority",
+                    title: "Application Priority",
+                    isRequired: true,
+                    choices: [
+                        {value: "NORMAL", text: "Normal Application"},
+                        {value: "EMERGENCY", text: "Emergency Application"}
+                    ],
+                    defaultValue: "NORMAL"
+                },
+                {
+                    type: "comment",
+                    name: "emergencyReason",
+                    title: "Emergency Justification",
+                    description: "Please explain the nature of the emergency and why expedited processing is required",
+                    isRequired: true,
+                    visibleIf: "{applicationPriority} = 'EMERGENCY'",
+                    validators: [
+                        {
+                            type: "text",
+                            minLength: 50,
+                            text: "Please provide detailed justification (minimum 50 characters)"
+                        }
+                    ]
+                },
+                {
+                    type: "file",
+                    name: "emergencyJustificationDocument",
+                    title: "Emergency Supporting Document",
+                    description: "Upload documentation supporting your emergency application (e.g., official letters, disaster declarations, medical reports, urgent water needs assessment)",
+                    isRequired: true,
+                    visibleIf: "{applicationPriority} = 'EMERGENCY'",
+                    acceptedTypes: "image/*,.pdf,.doc,.docx",
+                    maxSize: 10485760,
+                    storeDataAsText: false,
+                    waitForUpload: true
+                }
+            ]
         }]
 }
 

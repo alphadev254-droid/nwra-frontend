@@ -49,6 +49,23 @@ export const routes: Routes = [
         }
       },
       {
+        path: 'applications/history',
+        loadComponent: () => import('./e-services/admin/application-history/application-history.component').then(m => m.ApplicationHistoryComponent),
+        data: {
+          title: 'Application History',
+          breadcrumb: [
+            {
+              label: 'Applications',
+              url: '/applications'
+            },
+            {
+              label: 'History',
+              url: ''
+            }
+          ]
+        }
+      },
+      {
         path: 'approvals/new-approvals',
         loadComponent: () => import('./e-services/new-approvals/new-approvals.component').then(m => m.NewApprovalsComponent),
         canActivate: [AuthGuard]

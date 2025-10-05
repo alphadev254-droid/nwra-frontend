@@ -24,6 +24,23 @@ export const ADMIN_ROUTES: Routes = [
     }
   },
   {
+    path: 'history',
+    loadComponent: () => import('./application-history/application-history.component').then(m => m.ApplicationHistoryComponent),
+    data: {
+      title: 'Application History',
+      breadcrumb: [
+        {
+          label: 'Applications',
+          url: '/applications'
+        },
+        {
+          label: 'History',
+          url: ''
+        }
+      ]
+    }
+  },
+  {
     path: 'license-pricing',
     loadComponent: () => import('./license-pricing/license-pricing.component').then(m => m.LicensePricingComponent),
     data: {

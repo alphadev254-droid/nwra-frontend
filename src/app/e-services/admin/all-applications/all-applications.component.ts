@@ -37,7 +37,7 @@ export class AllApplicationsComponent implements OnInit {
     pageSizeOptions: number[] = [10, 25, 50, 100];
 
     // Table configuration
-    displayedColumns: string[] = ['select', 'applicant', 'type', 'status', 'payment', 'date', 'actions'];
+    displayedColumns: string[] = ['select', 'applicant', 'type', 'priority', 'status', 'payment', 'date', 'actions'];
     selection = new SelectionModel<any>(true, []);
 
     // Filters

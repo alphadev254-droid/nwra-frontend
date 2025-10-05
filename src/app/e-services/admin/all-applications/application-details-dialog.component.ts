@@ -359,6 +359,13 @@ export class ApplicationDetailsDialogComponent implements OnInit {
 
     getFormSpecificTabLabel(): string {
         const applicationType = this.applicationMetadata?.applicationType || '';
+        const licenseType = this.selectedApplication?.licenseType?.toLowerCase() || '';
+
+        // Check license type first for specific cases
+        if (licenseType.includes('rehabilitation')) {
+            return 'Borehole Rehabilitation Details';
+        }
+
         switch (applicationType.toLowerCase()) {
             case 'surface_water':
                 return 'Surface Water Details';
@@ -370,6 +377,9 @@ export class ApplicationDetailsDialogComponent implements OnInit {
                 return 'Drilling Details';
             case 'bore_completion':
                 return 'Borehole Details';
+            case 'borehole_rehabilitation':
+            case 'rehabilitation':
+                return 'Borehole Rehabilitation Details';
             case 'transfer':
                 return 'Transfer Details';
             case 'renewal':
@@ -387,6 +397,22 @@ export class ApplicationDetailsDialogComponent implements OnInit {
 
     canNavigatePrev(): boolean {
         return this.currentApplicationIndex > 0;
+    }
+
+    getEmergencyFileUrl(filePath: string): string {
+        if (!filePath) return '';
+
+        // If it's already a full URL, return it
+        if (filePath.startsWith('http://') || filePath.startsWith('https://')) {
+            return filePath;
+        }
+
+        // Normalize path - replace backslashes with forward slashes (Windows compatibility)
+        const normalizedPath = filePath.replace(/\\/g, '/');
+
+        // Construct URL: environment.apiURL + normalized file path
+        // Example: http://localhost:8080/api/nwra-apis/ewaterpermit-ws/v1/uploads/emergency/{id}/file.pdf
+        return `${environment.apiURL}/${normalizedPath}`;
     }
 
     openLicenseOfficerActions() {

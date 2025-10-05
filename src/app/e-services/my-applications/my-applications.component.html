@@ -130,7 +130,7 @@
                 <mat-icon>add</mat-icon>
                 New Application
             </button>
-        </div>
+        </div>l
     </div>
 
     <!-- Loading State -->
@@ -184,6 +184,25 @@
             </ng-container>
 
 
+            <!-- Priority Column -->
+            <ng-container matColumnDef="priority">
+                <mat-header-cell *matHeaderCellDef>
+                    <mat-icon class="column-icon">flag</mat-icon>
+                    Priority
+                </mat-header-cell>
+                <mat-cell *matCellDef="let app">
+                    <div class="priority-badge"
+                         [style.background-color]="app.applicationPriority === 'EMERGENCY' ? '#dc2626' : '#16a34a'"
+                         [style.color]="'white'"
+                         [matTooltip]="app.applicationPriority === 'EMERGENCY' ? 'Emergency Application - Expedited Processing' : 'Normal Application'">
+                        <mat-icon class="priority-icon" style="font-size: 16px; width: 16px; height: 16px;">
+                            {{ app.applicationPriority === 'EMERGENCY' ? 'priority_high' : 'schedule' }}
+                        </mat-icon>
+                        <span>{{ app.applicationPriority || 'NORMAL' }}</span>
+                    </div>
+                </mat-cell>
+            </ng-container>
+
             <!-- Status Column -->
             <ng-container matColumnDef="status">
                 <mat-header-cell *matHeaderCellDef>
@@ -208,7 +227,7 @@
                     Payment
                 </mat-header-cell>
                 <mat-cell *matCellDef="let app">
-                    <div *ngIf="getApplicationType(app)?.toLowerCase() !== 'variation' && getApplicationType(app)?.toLowerCase() !== 'transfer'" class="payment-cell">
+                    <div *ngIf="getApplicationType(app)?.toLowerCase() !== 'transfer'" class="payment-cell">
                         <div class="payment-amount">{{ app.status=="APPROVED" ? ( formatCurrency(app.licenseFeeStatus?.amount || 0 )):(formatCurrency(app.paymentStatus?.amount || app.applicationFees || 5000) )}}</div>
                         <div class="payment-chip"
                              [style.background-color]="getPaymentStatusColor((app.status == 'APPROVED') ? app.licenseFeeStatus?.status : app.paymentStatus?.status)"
@@ -218,7 +237,7 @@
                             <span>{{ getPaymentStatusText(app.status=="APPROVED" ? (app.licenseFeeStatus?.status) : (app.paymentStatus?.status) ) }}</span>
                         </div>
                     </div>
-                    <div *ngIf="getApplicationType(app)?.toLowerCase() === 'variation' || getApplicationType(app)?.toLowerCase() === 'transfer'">
+                    <div *ngIf="getApplicationType(app)?.toLowerCase() === 'transfer'">
                         <span>Not Payable</span>
                     </div>
                 </mat-cell>
@@ -295,8 +314,7 @@
 <!--    </button>-->
     <mat-divider *ngIf="selectedApp?.paymentStatus?.status === 'PENDING' || selectedApp?.paymentStatus?.status === 'REJECTED' || selectedApp?.status?.toLowerCase() === 'approved'"></mat-divider>
     <div
-            *ngIf="getApplicationType(selectedApp)?.toLowerCase() !== 'variation' &&
-          getApplicationType(selectedApp)?.toLowerCase() !== 'transfer'"
+            *ngIf="getApplicationType(selectedApp)?.toLowerCase() !== 'transfer'"
             class="payment-cell">
       <button
         *ngIf="(selectedApp?.licenseFeeStatus?.status?.toLowerCase() !== 'paid' && selectedApp?.licenseFeeStatus?.status?.toLowerCase() !== 'awaiting_approval' &&

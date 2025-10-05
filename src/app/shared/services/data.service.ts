@@ -74,6 +74,12 @@ export class DataService {
           link: '/applications'
         },
         {
+          id: 'application-history',
+          text: 'Application History',
+          icon: 'history',
+          link: '/applications/history'
+        },
+        {
           id: 'drafts',
           text: 'Drafts',
           icon: 'drafts',

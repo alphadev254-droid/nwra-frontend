@@ -72,8 +72,8 @@ export interface PaymentDetailsData {
                 <p class="fee-description">{{ data.licenseFee.description }}</p>
               </div>
             </div>
-            <div class="fee-amount">
-              {{ formatCurrency(data.licenseFee.amount) }}
+            <div class="fee-amount" [ngClass]="{'fee-not-set': data.licenseFee.amount == null}">
+              {{ formatLicenseFee(data.licenseFee.amount) }}
             </div>
           </div>
           <div class="fee-status">
@@ -224,6 +224,12 @@ export interface PaymentDetailsData {
       font-family: 'Courier New', monospace;
     }
 
+    .fee-amount.fee-not-set {
+      color: #6b7280;
+      font-style: italic;
+      font-family: inherit;
+    }
+
     .fee-status {
       display: flex;
       justify-content: flex-end;
@@ -355,6 +361,19 @@ export class PaymentDetailsDialogComponent {
 
   formatCurrency(amount: number): string {
     if (!amount) return 'MWK 0.00';
+    return `MWK ${new Intl.NumberFormat('en-US', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    }).format(amount)}`;
+  }
+
+  formatLicenseFee(amount: number | null): string {
+    if (amount == null || amount === undefined) {
+      return 'Not yet set';
+    }
+    if (amount === 0) {
+      return 'Not yet set';
+    }
     return `MWK ${new Intl.NumberFormat('en-US', {
       minimumFractionDigits: 2,
       maximumFractionDigits: 2

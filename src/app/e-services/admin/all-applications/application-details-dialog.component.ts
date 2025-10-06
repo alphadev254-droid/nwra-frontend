@@ -42,6 +42,8 @@ export class ApplicationDetailsDialogComponent implements OnInit {
     selectedFile: File | null = null;
     predefinedComments: string[] = [];
     commentSuggestions: string[] = [];
+    customLicenseFee: number | null = null;
+    isSavingFee: boolean = false;
     selectedAction: string = 'review';
     backAction: string = '';
     referBack: boolean = false; // previous approver to refer back to
@@ -99,6 +101,9 @@ export class ApplicationDetailsDialogComponent implements OnInit {
         // Parse JSON fields immediately with the initial data
         console.log('🚀 Constructor: Parsing JSON fields immediately with initial data');
         this.parseJsonFields();
+        
+        // Load assessment data immediately in constructor
+        this.loadAssessmentDataSync();
 
         // Force change detection to update the UI immediately
         setTimeout(() => {
@@ -115,10 +120,23 @@ export class ApplicationDetailsDialogComponent implements OnInit {
         await this.loadAvailableSteps();
         await this.loadCurrentUserRole();
         await this.loadApplicationActivities();
-        await this.loadAssessmentData();
+        // Assessment data already loaded in constructor
         await this.loadNextSteps();
         await this.loadApplicationDocuments();
         await this.loadReferralInfo();
+
+        // Initialize license fee if already set
+        console.log('License Fee Data:', {
+            licenseFee: this.selectedApplication?.licenseFee,
+            licenseFeeSetByUserId: this.selectedApplication?.licenseFeeSetByUserId,
+            licenseFeeSetDate: this.selectedApplication?.licenseFeeSetDate
+        });
+
+        if (this.selectedApplication?.licenseFee != null) {
+            this.customLicenseFee = this.selectedApplication.licenseFee;
+        } else {
+            this.customLicenseFee = null;
+        }
 
         // Add delay and explicit call for board minutes
         console.log('About to load existing board minutes...');
@@ -160,8 +178,23 @@ export class ApplicationDetailsDialogComponent implements OnInit {
             this.currentApplicationIndex--;
         }
         this.selectedApplication = this.filteredApplications[this.currentApplicationIndex];
+
+        // Initialize license fee if already set
+        console.log('License Fee Data:', {
+            licenseFee: this.selectedApplication?.licenseFee,
+            licenseFeeSetByUserId: this.selectedApplication?.licenseFeeSetByUserId,
+            licenseFeeSetDate: this.selectedApplication?.licenseFeeSetDate
+        });
+
+        if (this.selectedApplication?.licenseFee != null) {
+            this.customLicenseFee = this.selectedApplication.licenseFee;
+        } else {
+            this.customLicenseFee = null;
+        }
+
         this.parseJsonFields(); // Re-parse JSON fields for the new application
-        // this.loadExistingBoardMinutes(); // Load board minutes for the new application
+        this.loadAssessmentDataSync(); // Reload assessment data for the new application
+        this.cdr.detectChanges(); // Force UI update
     }
 
     parseJsonFields() {
@@ -1146,6 +1179,33 @@ export class ApplicationDetailsDialogComponent implements OnInit {
         }
     }
 
+    async saveLicenseFee() {
+        if (!this.customLicenseFee || this.customLicenseFee <= 0) {
+            this.notificationService.error('Invalid Amount', 'Please enter a valid license fee amount');
+            return;
+        }
+
+        try {
+            this.isSavingFee = true;
+
+            await this.apiService.post(`/workflow/set-license-fee/${this.selectedApplication.id}`, {
+                licenseFee: this.customLicenseFee
+            });
+
+            // Update the selected application with the new fee
+            this.selectedApplication.licenseFee = this.customLicenseFee;
+
+            this.notificationService.success('Success', `License fee set to ${this.formatCurrency(this.customLicenseFee)}`);
+
+            // Reset the input field
+            this.customLicenseFee = null;
+        } catch (error: any) {
+            console.error('Error saving license fee:', error);
+            this.notificationService.error('Error', error.error?.error || 'Failed to save license fee');
+        } finally {
+            this.isSavingFee = false;
+        }
+    }
 
     async handleProceed(referBack: boolean = false) {
         if (this.isProcessingAction) return;
@@ -1309,17 +1369,22 @@ export class ApplicationDetailsDialogComponent implements OnInit {
         }
     }
 
-    async loadAssessmentData() {
+    loadAssessmentDataSync() {
         if (!this.selectedApplication?.id) return;
 
-        try {
-            const response = await this.apiService.get<any>(`/workflow/assessment/${this.selectedApplication.id}`);
-            console.log("assesment", response)
-            this.assessmentData = response;
-        } catch (error) {
-            console.error('Error loading assessment data:', error);
+        // Use assessment data that's already included with the application
+        if (this.selectedApplication.assessmentData && Object.keys(this.selectedApplication.assessmentData).length > 0) {
+            this.assessmentData = this.selectedApplication.assessmentData;
+            console.log("Using assessment data from application:", this.assessmentData);
+        } else {
             this.assessmentData = null;
+            console.log("No assessment data available for this application");
         }
+    }
+
+    async loadAssessmentData() {
+        // This method is kept for compatibility but now just calls the sync version
+        this.loadAssessmentDataSync();
     }
 
     async forwardToDRS(actionData: any) {

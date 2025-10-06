@@ -299,8 +299,32 @@
   margin-bottom: 2rem;
 }
 
+.table-scroll-wrapper {
+  overflow-x: auto;
+  overflow-y: visible;
+  
+  &::-webkit-scrollbar {
+    height: 8px;
+  }
+  
+  &::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 4px;
+  }
+  
+  &::-webkit-scrollbar-thumb {
+    background: #c1c1c1;
+    border-radius: 4px;
+    
+    &:hover {
+      background: #a8a8a8;
+    }
+  }
+}
+
 .applications-table {
   width: 100%;
+  min-width: 1200px;
   border-collapse: collapse;
   
   .mat-mdc-header-row {
@@ -388,6 +412,21 @@
 
 .date-column {
   width: 120px;
+}
+
+.assessment-notes-column {
+  width: 200px;
+  min-width: 200px;
+}
+
+.rental-quantity-column {
+  width: 120px;
+  min-width: 120px;
+}
+
+.rental-rate-column {
+  width: 120px;
+  min-width: 120px;
 }
 
 .actions-column {

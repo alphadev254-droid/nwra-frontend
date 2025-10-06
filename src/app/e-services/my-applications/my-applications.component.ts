@@ -368,14 +368,15 @@ filters = {
             description: 'Fee for processing your water permit application'
         };
 
-        // Determine license fee details
+        // Determine license fee details - use application-specific license fee
         const licenseFee = {
-            amount: application.licenseFeeStatus.amount || application.licenseFees ,
-            status: application.licenseFeeStatus.status,
+            amount: application.licenseFee, // Use manager-set license fee (can be null)
+            status: application.licenseFeeStatus?.status || 'PENDING',
             description: 'Fee for issuing your water permit license upon approval'
         };
 
-        const totalAmount = applicationFee.amount + licenseFee.amount;
+        // Calculate total, excluding license fee if not yet set
+        const totalAmount = applicationFee.amount + (licenseFee.amount || 0);
 
         const dialogRef = this.dialog.open(PaymentDetailsDialogComponent, {
             width: '600px',

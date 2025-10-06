@@ -37,7 +37,7 @@ export class AllApplicationsComponent implements OnInit {
     pageSizeOptions: number[] = [10, 25, 50, 100];
 
     // Table configuration
-    displayedColumns: string[] = ['select', 'applicant', 'type', 'priority', 'status', 'payment', 'date', 'actions'];
+    displayedColumns: string[] = ['select', 'applicant', 'type', 'priority', 'status', 'payment', 'assessmentNotes', 'rentalQuantity', 'rentalRate', 'calculatedAnnualRental', 'date', 'actions'];
     selection = new SelectionModel<any>(true, []);
 
     // Filters
@@ -370,12 +370,21 @@ export class AllApplicationsComponent implements OnInit {
                     // Only update clientInfo and locationInfo if backend returns non-null values
                     clientInfo: details.clientInfo || application.clientInfo,
                     locationInfo: details.locationInfo || application.locationInfo,
-                    applicationMetadata: details.applicationMetadata || application.applicationMetadata
+                    applicationMetadata: details.applicationMetadata || application.applicationMetadata,
+                    // Add license fee fields
+                    licenseFee: details.licenseFee !== undefined ? details.licenseFee : application.licenseFee,
+                    licenseFeeSetByUserId: details.licenseFeeSetByUserId || application.licenseFeeSetByUserId,
+                    licenseFeeSetDate: details.licenseFeeSetDate || application.licenseFeeSetDate
                 };
                 
                 // Re-parse JSON fields to update the display
                 dialogRef.componentInstance.parseJsonFields();
                 console.log('FormSpecificData updated in admin dialog');
+                console.log('License Fee Data loaded:', {
+                    licenseFee: dialogRef.componentInstance.selectedApplication.licenseFee,
+                    licenseFeeSetByUserId: dialogRef.componentInstance.selectedApplication.licenseFeeSetByUserId,
+                    licenseFeeSetDate: dialogRef.componentInstance.selectedApplication.licenseFeeSetDate
+                });
             }
         } catch (error) {
             console.warn('Could not load additional details:', error);
@@ -738,7 +747,7 @@ export class AllApplicationsComponent implements OnInit {
 
     // Export to CSV functionality
     exportToCsv() {
-        const headers = ['Application ID', 'Applicant Name', 'Email', 'License Type', 'Application Type', 'Status', 'Payment Status', 'Application Date'];
+        const headers = ['Application ID', 'Applicant Name', 'Email', 'License Type', 'Application Type', 'Status', 'Payment Status', 'Assessment Notes', 'Rental Quantity', 'Rental Rate', 'Annual Rental', 'Application Date'];
         const csvData = this.filteredApplications.map(app => [
             app.id || 'N/A',
             app.applicantName || 'N/A',
@@ -747,6 +756,10 @@ export class AllApplicationsComponent implements OnInit {
             app.type || 'N/A',
             app.status || 'N/A',
             this.getOverallPaymentStatus(app),
+            app.assessmentData?.assessmentNotes || 'N/A',
+            app.assessmentData?.rentalQuantity || 'N/A',
+            app.assessmentData?.rentalRate || 'N/A',
+            app.assessmentData?.calculatedAnnualRental || 'N/A',
             this.formatDate(app.applicationDate)
         ]);
 
@@ -815,6 +828,10 @@ export class AllApplicationsComponent implements OnInit {
                                 <th>App Type</th>
                                 <th>Status</th>
                                 <th>Payment Status</th>
+                                <th>Assessment Notes</th>
+                                <th>Rental Quantity</th>
+                                <th>Rental Rate</th>
+                                <th>Annual Rental</th>
                                 <th>Date</th>
                             </tr>
                         </thead>
@@ -828,6 +845,10 @@ export class AllApplicationsComponent implements OnInit {
                                     <td>${app.type || 'N/A'}</td>
                                     <td>${app.status || 'N/A'}</td>
                                     <td>${this.getOverallPaymentStatus(app)}</td>
+                                    <td>${(app.assessmentData?.assessmentNotes || 'N/A').substring(0, 50)}${(app.assessmentData?.assessmentNotes?.length > 50) ? '...' : ''}</td>
+                                    <td>${app.assessmentData?.rentalQuantity || 'N/A'}</td>
+                                    <td>${app.assessmentData?.rentalRate || 'N/A'}</td>
+                                    <td>${app.assessmentData?.calculatedAnnualRental || 'N/A'}</td>
                                     <td>${this.formatDate(app.applicationDate)}</td>
                                 </tr>
                             `).join('')}
@@ -869,6 +890,10 @@ export class AllApplicationsComponent implements OnInit {
                             <th>App Type</th>
                             <th>Status</th>
                             <th>Payment Status</th>
+                            <th>Assessment Notes</th>
+                            <th>Rental Quantity</th>
+                            <th>Rental Rate</th>
+                            <th>Annual Rental</th>
                             <th>Application Date</th>
                         </tr>
                     </thead>
@@ -882,6 +907,10 @@ export class AllApplicationsComponent implements OnInit {
                                 <td>${app.type || 'N/A'}</td>
                                 <td>${app.status || 'N/A'}</td>
                                 <td>${this.getOverallPaymentStatus(app)}</td>
+                                <td>${(app.assessmentData?.assessmentNotes || 'N/A').substring(0, 50)}${(app.assessmentData?.assessmentNotes?.length > 50) ? '...' : ''}</td>
+                                <td>${app.assessmentData?.rentalQuantity || 'N/A'}</td>
+                                <td>${app.assessmentData?.rentalRate || 'N/A'}</td>
+                                <td>${app.assessmentData?.calculatedAnnualRental || 'N/A'}</td>
                                 <td>${this.formatDate(app.applicationDate)}</td>
                             </tr>
                         `).join('')}

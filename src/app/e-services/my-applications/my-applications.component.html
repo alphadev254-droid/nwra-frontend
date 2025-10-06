@@ -317,8 +317,9 @@
             *ngIf="getApplicationType(selectedApp)?.toLowerCase() !== 'transfer'"
             class="payment-cell">
       <button
-        *ngIf="(selectedApp?.licenseFeeStatus?.status?.toLowerCase() !== 'paid' && selectedApp?.licenseFeeStatus?.status?.toLowerCase() !== 'awaiting_approval' &&
-         selectedApp?.paymentStatus?.status !== 'AWAITING_APPROVAL') || selectedApp?.paymentStatus?.status === 'REJECTED'"
+        *ngIf="selectedApp?.status?.toLowerCase() !== 'awaiting_manager_review' &&
+               ((selectedApp?.licenseFeeStatus?.status?.toLowerCase() !== 'paid' && selectedApp?.licenseFeeStatus?.status?.toLowerCase() !== 'awaiting_approval' &&
+               selectedApp?.paymentStatus?.status !== 'AWAITING_APPROVAL') || selectedApp?.paymentStatus?.status === 'REJECTED')"
         mat-menu-item
         (click)="payNow(selectedApp)">
 

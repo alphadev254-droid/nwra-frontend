@@ -60,7 +60,8 @@ import { PaymentHistoryDialogComponent } from './payment-history-dialog.componen
               </div>
               <div class="detail-content">
                 <span class="detail-label">{{ isLicenseFeePayment() ? 'License Fee' : 'Application Fee' }}</span>
-                <span class="detail-value amount" *ngIf="!loading">{{ formatCurrency(getPaymentAmount()) }}</span>
+                <span class="detail-value amount" *ngIf="!loading && (getPaymentAmount() > 0 || !isLicenseFeePayment())">{{ formatCurrency(getPaymentAmount()) }}</span>
+                <span class="detail-value text-gray-500 italic" *ngIf="!loading && isLicenseFeePayment() && getPaymentAmount() === 0">Fee not set yet</span>
                 <span class="detail-value loading-text" *ngIf="loading">Loading...</span>
               </div>
             </div>
@@ -452,13 +453,12 @@ export class PaymentDialogComponent implements OnInit {
 
   getPaymentAmount(): number {
     if (this.isLicenseFeePayment()) {
-      // For license fee: Priority is invoice amount > license type fees > default
+      // For license fee: Priority is invoice amount > application-specific license fee > 0
       if (this.invoiceData && this.invoiceData.amount) {
         return this.invoiceData.amount;
       }
-      return this.data.application.licenseType?.licenseFees ||
-             this.data.application.licenseFees ||
-             10000; // Default license fee amount
+      // Use application-specific license fee set by manager (directly from application object)
+      return this.data.application.licenseFee || 0;
     } else {
       // For application fee: Use existing logic from application data
       return this.data.application.paymentStatus?.amount ||

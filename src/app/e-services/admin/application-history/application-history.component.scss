@@ -1,6 +1,34 @@
 // Inherits styles from all-applications.component.scss
 // Add any application-history specific styles here if needed
 
+// Horizontal scrolling for table
+.table-scroll-wrapper {
+  overflow-x: auto;
+  overflow-y: visible;
+  
+  &::-webkit-scrollbar {
+    height: 8px;
+  }
+  
+  &::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 4px;
+  }
+  
+  &::-webkit-scrollbar-thumb {
+    background: #c1c1c1;
+    border-radius: 4px;
+    
+    &:hover {
+      background: #a8a8a8;
+    }
+  }
+}
+
+.applications-table {
+  min-width: 1000px;
+}
+
 // Payment badge styles
 .payment-badge {
   display: flex;

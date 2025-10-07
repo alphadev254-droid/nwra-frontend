@@ -37,7 +37,7 @@ export class AllApplicationsComponent implements OnInit {
     pageSizeOptions: number[] = [10, 25, 50, 100];
 
     // Table configuration
-    displayedColumns: string[] = ['select', 'applicant', 'type', 'priority', 'status', 'payment', 'assessmentNotes', 'rentalQuantity', 'rentalRate', 'calculatedAnnualRental', 'date', 'actions'];
+    displayedColumns: string[] = ['select', 'applicant', 'sourceLocation', 'coordinates', 'purpose', 'licenseType', 'priority', 'status', 'payment', 'assessmentNotes', 'rentalQuantity', 'rentalRate', 'calculatedAnnualRental', 'date', 'actions'];
     selection = new SelectionModel<any>(true, []);
 
     // Filters
@@ -86,7 +86,8 @@ export class AllApplicationsComponent implements OnInit {
             // Handle paginated response - backend returns data in response.data
             if (response && response.data && Array.isArray(response.data)) {
                 console.log('Processing response.data with', response.data.length, 'applications');
-                this.applications = response.data.map((ap: any) => {
+                this.applications = response.data.map((ap: any, index: number) => {
+                    // Parse metadata
                     if (ap.applicationMetadata) {
                         try {
                             ap.metadata = JSON.parse(ap.applicationMetadata);
@@ -100,6 +101,31 @@ export class AllApplicationsComponent implements OnInit {
                         ap.metadata = {};
                         ap.type = 'unknown';
                     }
+
+                    // Debug logging for first application to see data structure
+                    if (index === 0) {
+                        console.log('=== FIRST APPLICATION DATA STRUCTURE ===');
+                        console.log('Full application object:', ap);
+                        console.log('clientInfo (raw):', ap.clientInfo);
+                        console.log('locationInfo (raw):', ap.locationInfo);
+                        console.log('applicationMetadata (raw):', ap.applicationMetadata);
+                        console.log('metadata (parsed):', ap.metadata);
+
+                        // Try parsing to show what's inside
+                        try {
+                            if (ap.clientInfo) {
+                                const parsed = typeof ap.clientInfo === 'string' ? JSON.parse(ap.clientInfo) : ap.clientInfo;
+                                console.log('clientInfo (parsed):', parsed);
+                            }
+                            if (ap.locationInfo) {
+                                const parsed = typeof ap.locationInfo === 'string' ? JSON.parse(ap.locationInfo) : ap.locationInfo;
+                                console.log('locationInfo (parsed):', parsed);
+                            }
+                        } catch (e) {
+                            console.error('Error parsing JSON fields:', e);
+                        }
+                    }
+
                     return ap;
                 });
                 
@@ -747,23 +773,52 @@ export class AllApplicationsComponent implements OnInit {
 
     // Export to CSV functionality
     exportToCsv() {
-        const headers = ['Application ID', 'Applicant Name', 'Email', 'License Type', 'Application Type', 'Status', 'Payment Status', 'Assessment Notes', 'Rental Quantity', 'Rental Rate', 'Annual Rental', 'Application Date'];
-        const csvData = this.filteredApplications.map(app => [
-            app.id || 'N/A',
-            app.applicantName || 'N/A',
-            app.applicantEmail || 'N/A',
-            app.licenseType || 'N/A',
-            app.type || 'N/A',
-            app.status || 'N/A',
-            this.getOverallPaymentStatus(app),
-            app.assessmentData?.assessmentNotes || 'N/A',
-            app.assessmentData?.rentalQuantity || 'N/A',
-            app.assessmentData?.rentalRate || 'N/A',
-            app.assessmentData?.calculatedAnnualRental || 'N/A',
-            this.formatDate(app.applicationDate)
-        ]);
+        // Determine if license type filter is applied
+        const hasLicenseTypeFilter = this.selectedLicenseType && this.selectedLicenseType !== '';
 
-        const csvContent = [headers, ...csvData]
+        // Build headers based on filter
+        const headers = hasLicenseTypeFilter
+            ? ['Application ID', 'Applicant Name & Address', 'Source & Location', 'Coordinates (UTM)', 'Purpose', 'Priority', 'Rental Quantity (m³/d)', 'Rental Rate (MWK/m³/day)', 'Annual Rental', 'Application Date']
+            : ['Application ID', 'Applicant Name & Address', 'Source & Location', 'Coordinates (UTM)', 'Purpose', 'License Type', 'Priority', 'Rental Quantity (m³/d)', 'Rental Rate (MWK/m³/day)', 'Annual Rental', 'Application Date'];
+
+        // Build data rows based on filter
+        const csvData = this.filteredApplications.map(app => {
+            const baseData = [
+                app.id || 'N/A',
+                this.getApplicantNameAndAddress(app),
+                this.getSourceAndLocation(app),
+                this.getCoordinates(app),
+                this.getPurpose(app)
+            ];
+
+            if (!hasLicenseTypeFilter) {
+                baseData.push(app.licenseType || 'N/A');
+            }
+
+            baseData.push(
+                app.applicationPriority || 'NORMAL',
+                app.assessmentData?.rentalQuantity || 'N/A',
+                app.assessmentData?.rentalRate || 'N/A',
+                app.assessmentData?.calculatedAnnualRental || 'N/A',
+                this.formatDate(app.applicationDate)
+            );
+
+            return baseData;
+        });
+
+        // Add filter info at top if license type filter is applied
+        let csvRows: any[] = [];
+        if (hasLicenseTypeFilter) {
+            const licenseTypeName = this.licenseTypes.find(lt => lt.id === this.selectedLicenseType)?.name || this.selectedLicenseType;
+            const displayName = this.formatLicenseTypeForDisplay(licenseTypeName);
+            csvRows.push([displayName]);
+            csvRows.push([]); // Empty row for spacing
+        }
+
+        csvRows.push(headers);
+        csvRows.push(...csvData);
+
+        const csvContent = csvRows
             .map(row => row.map(field => `"${String(field).replace(/"/g, '""')}"`).join(','))
             .join('\n');
 
@@ -790,6 +845,71 @@ export class AllApplicationsComponent implements OnInit {
                 return;
             }
 
+            // Determine if license type filter is applied
+            const hasLicenseTypeFilter = this.selectedLicenseType && this.selectedLicenseType !== '';
+            const licenseTypeName = hasLicenseTypeFilter
+                ? this.licenseTypes.find(lt => lt.id === this.selectedLicenseType)?.name || this.selectedLicenseType
+                : '';
+            const displayName = hasLicenseTypeFilter ? this.formatLicenseTypeForDisplay(licenseTypeName) : '';
+
+            // Build table headers
+            const tableHeaders = hasLicenseTypeFilter
+                ? `<tr>
+                    <th>ID</th>
+                    <th>Applicant Name & Address</th>
+                    <th>Source & Location</th>
+                    <th>Coordinates (UTM)</th>
+                    <th>Purpose</th>
+                    <th>Priority</th>
+                    <th>Rental Quantity (m³/d)</th>
+                    <th>Rental Rate (MWK/m³/day)</th>
+                    <th>Annual Rental</th>
+                    <th>Date</th>
+                </tr>`
+                : `<tr>
+                    <th>ID</th>
+                    <th>Applicant Name & Address</th>
+                    <th>Source & Location</th>
+                    <th>Coordinates (UTM)</th>
+                    <th>Purpose</th>
+                    <th>License Type</th>
+                    <th>Priority</th>
+                    <th>Rental Quantity (m³/d)</th>
+                    <th>Rental Rate (MWK/m³/day)</th>
+                    <th>Annual Rental</th>
+                    <th>Date</th>
+                </tr>`;
+
+            // Build table rows
+            const tableRows = this.filteredApplications.map(app => {
+                const baseRow = `
+                    <td>${app.id || 'N/A'}</td>
+                    <td>${this.getApplicantNameAndAddressHTML(app)}</td>
+                    <td>${this.getSourceAndLocationHTML(app)}</td>
+                    <td>${this.getCoordinates(app)}</td>
+                    <td>${this.getPurpose(app)}</td>`;
+
+                const licenseTypeCell = hasLicenseTypeFilter
+                    ? ''
+                    : `<td>${app.licenseType || 'N/A'}</td>`;
+
+                const remainingRow = `
+                    <td>${app.applicationPriority || 'NORMAL'}</td>
+                    <td>${app.assessmentData?.rentalQuantity || 'N/A'}</td>
+                    <td>${app.assessmentData?.rentalRate || 'N/A'}</td>
+                    <td>${app.assessmentData?.calculatedAnnualRental || 'N/A'}</td>
+                    <td>${this.formatDate(app.applicationDate)}</td>`;
+
+                return `<tr>${baseRow}${licenseTypeCell}${remainingRow}</tr>`;
+            }).join('');
+
+            // Build filter info section
+            const filterInfo = hasLicenseTypeFilter
+                ? `<div class="filter-info" style="background-color: #e3f2fd; padding: 15px; margin-bottom: 20px; border-radius: 4px; border-left: 4px solid #2196F3; font-size: 16px; font-weight: 500;">
+                    ${displayName}
+                </div>`
+                : '';
+
             const htmlContent = `
                 <html>
                 <head>
@@ -803,8 +923,8 @@ export class AllApplicationsComponent implements OnInit {
                         h1 { text-align: center; color: #2c3e50; margin-bottom: 20px; }
                         .info { text-align: center; margin-bottom: 20px; color: #666; }
                         table { width: 100%; border-collapse: collapse; }
-                        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
-                        th { background-color: #f2f2f2; font-weight: bold; }
+                        th { border: 1px solid #ddd; padding: 8px; text-align: left; background-color: #f2f2f2; font-weight: bold; font-size: 13px; }
+                        td { border: 1px solid #ddd; padding: 8px; text-align: left; font-weight: 300; font-size: 12px; }
                         tr:nth-child(even) { background-color: #f9f9f9; }
                         .print-btn { margin: 20px 0; text-align: center; }
                     </style>
@@ -818,40 +938,13 @@ export class AllApplicationsComponent implements OnInit {
                     <div class="info">
                         <p>Export Date: ${new Date().toLocaleDateString()} | Records: ${this.filteredApplications.length}</p>
                     </div>
+                    ${filterInfo}
                     <table>
                         <thead>
-                            <tr>
-                                <th>ID</th>
-                                <th>Applicant Name</th>
-                                <th>Email</th>
-                                <th>License Type</th>
-                                <th>App Type</th>
-                                <th>Status</th>
-                                <th>Payment Status</th>
-                                <th>Assessment Notes</th>
-                                <th>Rental Quantity</th>
-                                <th>Rental Rate</th>
-                                <th>Annual Rental</th>
-                                <th>Date</th>
-                            </tr>
+                            ${tableHeaders}
                         </thead>
                         <tbody>
-                            ${this.filteredApplications.map(app => `
-                                <tr>
-                                    <td>${app.id || 'N/A'}</td>
-                                    <td>${app.applicantName || 'N/A'}</td>
-                                    <td>${app.applicantEmail || 'N/A'}</td>
-                                    <td>${app.licenseType || 'N/A'}</td>
-                                    <td>${app.type || 'N/A'}</td>
-                                    <td>${app.status || 'N/A'}</td>
-                                    <td>${this.getOverallPaymentStatus(app)}</td>
-                                    <td>${(app.assessmentData?.assessmentNotes || 'N/A').substring(0, 50)}${(app.assessmentData?.assessmentNotes?.length > 50) ? '...' : ''}</td>
-                                    <td>${app.assessmentData?.rentalQuantity || 'N/A'}</td>
-                                    <td>${app.assessmentData?.rentalRate || 'N/A'}</td>
-                                    <td>${app.assessmentData?.calculatedAnnualRental || 'N/A'}</td>
-                                    <td>${this.formatDate(app.applicationDate)}</td>
-                                </tr>
-                            `).join('')}
+                            ${tableRows}
                         </tbody>
                     </table>
                 </body>
@@ -884,12 +977,11 @@ export class AllApplicationsComponent implements OnInit {
                     <thead>
                         <tr>
                             <th>ID</th>
-                            <th>Applicant Name</th>
-                            <th>Email</th>
-                            <th>License Type</th>
-                            <th>App Type</th>
-                            <th>Status</th>
-                            <th>Payment Status</th>
+                            <th>Applicant Name & Address</th>
+                            <th>Source & Location</th>
+                            <th>Coordinates (UTM)</th>
+                            <th>Purpose</th>
+                            <th>Priority</th>
                             <th>Assessment Notes</th>
                             <th>Rental Quantity</th>
                             <th>Rental Rate</th>
@@ -901,13 +993,12 @@ export class AllApplicationsComponent implements OnInit {
                         ${this.filteredApplications.map(app => `
                             <tr>
                                 <td>${app.id || 'N/A'}</td>
-                                <td>${app.applicantName || 'N/A'}</td>
-                                <td>${app.applicantEmail || 'N/A'}</td>
-                                <td>${app.licenseType || 'N/A'}</td>
-                                <td>${app.type || 'N/A'}</td>
-                                <td>${app.status || 'N/A'}</td>
-                                <td>${this.getOverallPaymentStatus(app)}</td>
-                                <td>${(app.assessmentData?.assessmentNotes || 'N/A').substring(0, 50)}${(app.assessmentData?.assessmentNotes?.length > 50) ? '...' : ''}</td>
+                                <td>${this.getApplicantNameAndAddress(app)}</td>
+                                <td>${this.getSourceAndLocation(app)}</td>
+                                <td>${this.getCoordinates(app)}</td>
+                                <td>${this.getPurpose(app)}</td>
+                                <td>${app.applicationPriority || 'NORMAL'}</td>
+                                <td>${(app.assessmentData?.assessmentNotes || 'N/A').substring(0, 30)}${(app.assessmentData?.assessmentNotes?.length > 30) ? '...' : ''}</td>
                                 <td>${app.assessmentData?.rentalQuantity || 'N/A'}</td>
                                 <td>${app.assessmentData?.rentalRate || 'N/A'}</td>
                                 <td>${app.assessmentData?.calculatedAnnualRental || 'N/A'}</td>
@@ -918,6 +1009,298 @@ export class AllApplicationsComponent implements OnInit {
                 </table>
             </div>
         `;
+    }
+
+    // Helper methods for new columns - Comprehensive field mapping across all form schemas
+    getApplicantNameAndAddress(app: any): string {
+        const name = app.applicantName || 'N/A';
+        const email = app.applicantEmail || '';
+
+        // Parse clientInfo JSON to get address - handles multiple field names across different forms
+        let address = '';
+        try {
+            if (app.clientInfo) {
+                const clientInfo = typeof app.clientInfo === 'string' ? JSON.parse(app.clientInfo) : app.clientInfo;
+                // Field variations: address, clientAddress, physicalAddress, postalAddress, correspondenceAddress, companyAddress
+                address = clientInfo.address ||
+                         clientInfo.clientAddress ||
+                         clientInfo.physicalAddress ||
+                         clientInfo.postalAddress ||
+                         clientInfo.correspondenceAddress ||
+                         clientInfo.companyAddress || '';
+            }
+        } catch (e) {
+            console.warn('Failed to parse clientInfo for address:', e);
+        }
+
+        // Build result with labels
+        let result = `Name: ${name}`;
+        if (email) result += `\nEmail: ${email}`;
+        if (address) result += `\nAddress: ${address}`;
+
+        return result;
+    }
+
+    getSourceAndLocation(app: any): string {
+        let source = 'N/A';
+        let village = 'N/A';
+        let district = 'N/A';
+
+        try {
+            // Parse locationInfo for location details - handles source/dest variations
+            if (app.locationInfo) {
+                const locationInfo = typeof app.locationInfo === 'string' ? JSON.parse(app.locationInfo) : app.locationInfo;
+                // Village variations: village, sourceVillage, destVillage, villageSource
+                village = locationInfo.village ||
+                         locationInfo.sourceVillage ||
+                         locationInfo.destVillage ||
+                         locationInfo.villageSource || 'N/A';
+
+                // District variations: district, clientDistrict, landDistrict, districtSource, coreDistrict
+                district = locationInfo.district ||
+                          locationInfo.clientDistrict ||
+                          locationInfo.landDistrict ||
+                          locationInfo.districtSource ||
+                          locationInfo.coreDistrict || 'N/A';
+            }
+
+            // Parse applicationMetadata for water source name - handles multiple variations
+            if (app.applicationMetadata) {
+                const metadata = typeof app.applicationMetadata === 'string' ? JSON.parse(app.applicationMetadata) : app.applicationMetadata;
+                // Water source variations: waterSourceName, coreWaterSource, waterSource, otherWaterSource, waterSourceDetail
+                source = metadata.waterSourceName ||
+                        metadata.coreWaterSource ||
+                        metadata.waterSource ||
+                        metadata.otherWaterSource ||
+                        metadata.waterSourceDetail || 'N/A';
+            }
+
+            // Fallback to clientInfo for some form types
+            if (app.clientInfo && source === 'N/A') {
+                const clientInfo = typeof app.clientInfo === 'string' ? JSON.parse(app.clientInfo) : app.clientInfo;
+                source = clientInfo.waterSourceName ||
+                        clientInfo.coreWaterSource ||
+                        clientInfo.waterSource || source;
+            }
+        } catch (e) {
+            console.warn('Failed to parse location data:', e);
+        }
+
+        return `Source: ${source}\nVillage: ${village}\nDistrict: ${district}`;
+    }
+
+    getCoordinates(app: any): string {
+        try {
+            // Check locationInfo first - handles all coordinate field variations
+            if (app.locationInfo) {
+                const locationInfo = typeof app.locationInfo === 'string' ? JSON.parse(app.locationInfo) : app.locationInfo;
+
+                // Coordinate variations: gpsCoordinates, waterSourceCoordinates, dischargePointCoordinates, locationCoordinates
+                const coords = locationInfo.gpsCoordinates ||
+                              locationInfo.waterSourceCoordinates ||
+                              locationInfo.dischargePointCoordinates ||
+                              locationInfo.locationCoordinates ||
+                              locationInfo.coordinates;
+                if (coords) return coords;
+
+                // Try to construct from separate easting/northing fields
+                // Variations: eastingSource/northingSource, sourceEasting/sourceNorthing, destEasting/destNorthing, easting/northing
+                const easting = locationInfo.eastingSource ||
+                               locationInfo.sourceEasting ||
+                               locationInfo.destEasting ||
+                               locationInfo.easting;
+                const northing = locationInfo.northingSource ||
+                                locationInfo.sourceNorthing ||
+                                locationInfo.destNorthing ||
+                                locationInfo.northing;
+                if (easting && northing) {
+                    return `${easting}, ${northing}`;
+                }
+            }
+
+            // Fallback to applicationMetadata
+            if (app.applicationMetadata) {
+                const metadata = typeof app.applicationMetadata === 'string' ? JSON.parse(app.applicationMetadata) : app.applicationMetadata;
+                const coords = metadata.gpsCoordinates ||
+                              metadata.waterSourceCoordinates ||
+                              metadata.dischargePointCoordinates ||
+                              metadata.locationCoordinates ||
+                              metadata.coordinates;
+                if (coords) return coords;
+
+                // Try separate fields in metadata
+                const easting = metadata.eastingSource || metadata.sourceEasting || metadata.destEasting || metadata.easting;
+                const northing = metadata.northingSource || metadata.sourceNorthing || metadata.destNorthing || metadata.northing;
+                if (easting && northing) {
+                    return `${easting}, ${northing}`;
+                }
+            }
+        } catch (e) {
+            console.warn('Failed to parse coordinates:', e);
+        }
+
+        return 'N/A';
+    }
+
+    getPurpose(app: any): string {
+        try {
+            // Check applicationMetadata for water uses - handles all purpose field variations
+            if (app.applicationMetadata) {
+                const metadata = typeof app.applicationMetadata === 'string' ? JSON.parse(app.applicationMetadata) : app.applicationMetadata;
+
+                // Check for waterUses array variations: waterUses, coreLicenseWaterUses
+                if (metadata.waterUses && Array.isArray(metadata.waterUses)) {
+                    const purposes = metadata.waterUses.map((use: any) =>
+                        use.useType || use.use || use.coreWaterUse || use.purpose || use
+                    ).filter(Boolean);
+                    if (purposes.length > 0) return purposes.join(', ');
+                }
+
+                if (metadata.coreLicenseWaterUses && Array.isArray(metadata.coreLicenseWaterUses)) {
+                    const purposes = metadata.coreLicenseWaterUses.map((use: any) =>
+                        use.useType || use.use || use.coreWaterUse || use.purpose || use
+                    ).filter(Boolean);
+                    if (purposes.length > 0) return purposes.join(', ');
+                }
+
+                // Check for single purpose field variations: purposeType, purpose, waterUseType, coreWaterUse
+                if (metadata.purposeType) return metadata.purposeType;
+                if (metadata.purpose) return metadata.purpose;
+                if (metadata.waterUseType) return metadata.waterUseType;
+                if (metadata.coreWaterUse) return metadata.coreWaterUse;
+            }
+        } catch (e) {
+            console.warn('Failed to parse purpose data:', e);
+        }
+
+        return 'N/A';
+    }
+
+    getApplicantAddress(app: any): string {
+        try {
+            if (app.clientInfo) {
+                const clientInfo = typeof app.clientInfo === 'string' ? JSON.parse(app.clientInfo) : app.clientInfo;
+                // Handle all address field variations
+                return clientInfo.address ||
+                       clientInfo.clientAddress ||
+                       clientInfo.physicalAddress ||
+                       clientInfo.postalAddress ||
+                       clientInfo.correspondenceAddress ||
+                       clientInfo.companyAddress || '';
+            }
+        } catch (e) {
+            console.warn('Failed to parse clientInfo for address:', e);
+        }
+        return '';
+    }
+
+    getSourceAndLocationDisplay(app: any): string {
+        let source = 'N/A';
+        let village = 'N/A';
+        let district = 'N/A';
+
+        try {
+            if (app.locationInfo) {
+                const locationInfo = typeof app.locationInfo === 'string' ? JSON.parse(app.locationInfo) : app.locationInfo;
+                // Handle all location field variations
+                village = locationInfo.village ||
+                         locationInfo.sourceVillage ||
+                         locationInfo.destVillage ||
+                         locationInfo.villageSource || 'N/A';
+
+                district = locationInfo.district ||
+                          locationInfo.clientDistrict ||
+                          locationInfo.landDistrict ||
+                          locationInfo.districtSource ||
+                          locationInfo.coreDistrict || 'N/A';
+            }
+
+            if (app.applicationMetadata) {
+                const metadata = typeof app.applicationMetadata === 'string' ? JSON.parse(app.applicationMetadata) : app.applicationMetadata;
+                // Handle all water source field variations
+                source = metadata.waterSourceName ||
+                        metadata.coreWaterSource ||
+                        metadata.waterSource ||
+                        metadata.otherWaterSource ||
+                        metadata.waterSourceDetail || 'N/A';
+            }
+        } catch (e) {
+            console.warn('Failed to parse location display data:', e);
+        }
+
+        return `${source} | ${village}, ${district}`;
+    }
+
+    getApplicantNameAndAddressHTML(app: any): string {
+        const name = app.applicantName || 'N/A';
+        const email = app.applicantEmail || '';
+
+        // Parse clientInfo JSON to get address
+        let address = '';
+        try {
+            if (app.clientInfo) {
+                const clientInfo = typeof app.clientInfo === 'string' ? JSON.parse(app.clientInfo) : app.clientInfo;
+                address = clientInfo.address ||
+                         clientInfo.clientAddress ||
+                         clientInfo.physicalAddress ||
+                         clientInfo.postalAddress ||
+                         clientInfo.correspondenceAddress ||
+                         clientInfo.companyAddress || '';
+            }
+        } catch (e) {
+            console.warn('Failed to parse clientInfo for address:', e);
+        }
+
+        // Build HTML result with labels
+        let result = `<div><strong>Name:</strong> ${name}</div>`;
+        if (email) result += `<div><strong>Email:</strong> ${email}</div>`;
+        if (address) result += `<div><strong>Address:</strong> ${address}</div>`;
+
+        return result;
+    }
+
+    getSourceAndLocationHTML(app: any): string {
+        let source = 'N/A';
+        let village = 'N/A';
+        let district = 'N/A';
+
+        try {
+            if (app.locationInfo) {
+                const locationInfo = typeof app.locationInfo === 'string' ? JSON.parse(app.locationInfo) : app.locationInfo;
+                village = locationInfo.village ||
+                         locationInfo.sourceVillage ||
+                         locationInfo.destVillage ||
+                         locationInfo.villageSource || 'N/A';
+
+                district = locationInfo.district ||
+                          locationInfo.clientDistrict ||
+                          locationInfo.landDistrict ||
+                          locationInfo.districtSource ||
+                          locationInfo.coreDistrict || 'N/A';
+            }
+
+            if (app.applicationMetadata) {
+                const metadata = typeof app.applicationMetadata === 'string' ? JSON.parse(app.applicationMetadata) : app.applicationMetadata;
+                source = metadata.waterSourceName ||
+                        metadata.coreWaterSource ||
+                        metadata.waterSource ||
+                        metadata.otherWaterSource ||
+                        metadata.waterSourceDetail || 'N/A';
+            }
+        } catch (e) {
+            console.warn('Failed to parse location display data:', e);
+        }
+
+        return `<div><strong>Source:</strong> ${source}</div>
+                <div><strong>Village:</strong> ${village}</div>
+r                <div><strong>District:</strong> ${district}</div>`;
+    }
+
+    // Helper method to format license type for display (e.g., "New Borehole Construction Permit" -> "Borehole Construction Application")
+    private formatLicenseTypeForDisplay(licenseTypeName: string): string {
+        return licenseTypeName
+            .replace(/^New\s+/i, '')  // Remove "New " prefix
+            .replace(/Permit$/i, 'Application');  // Replace "Permit" suffix with "Application"
     }
 
     // Helper method to get overall payment status

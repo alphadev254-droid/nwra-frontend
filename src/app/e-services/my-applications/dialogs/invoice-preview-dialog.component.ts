@@ -354,7 +354,23 @@ export class InvoicePreviewDialogComponent implements OnInit {
                 }
             }
 
-            this.permitData = {...response, license: this.data.license};
+            // Merge assessment data from the license passed in (from licenses page)
+            // This preserves the coreLicenseApplication.coreLicenseAssessment data
+            console.log('=== DIALOG PERMIT DATA MERGE ===');
+            console.log('Data passed to dialog:', this.data);
+            console.log('License from dialog data:', this.data.license);
+            console.log('Assessment in license:', this.data.license?.coreLicenseApplication?.coreLicenseAssessment);
+            console.log('Response from backend:', response);
+
+            this.permitData = {
+                ...response,
+                license: this.data.license,
+                coreLicenseApplication: this.data.license?.coreLicenseApplication || response.coreLicenseApplication
+            };
+
+            console.log('Final permitData:', this.permitData);
+            console.log('Assessment in final permitData:', this.permitData?.coreLicenseApplication?.coreLicenseAssessment);
+            console.log('Assessment in permitData.license:', this.permitData?.license?.coreLicenseApplication?.coreLicenseAssessment);
         } catch (error: any) {
             console.error('Error loading permit data:', error);
             if (error.status === 404) {

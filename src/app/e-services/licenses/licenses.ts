@@ -6,6 +6,7 @@ import {NotificationService} from '../../shared/services/notification.service';
 import {AuthService} from '../../shared/services/auth.service';
 import {MatDialog} from '@angular/material/dialog';
 import {TransferInfoDialogComponent} from './transfer-info-dialog.component';
+import {InvoicePreviewDialogComponent} from '../my-applications/dialogs/invoice-preview-dialog.component';
 
 @Component({
   selector: 'app-licenses',
@@ -103,9 +104,16 @@ export class Licenses implements OnInit {
         this.notificationService.coreError('Error', 'Failed to load transfer information.');
       }
     } else {
-      // Normal license view logic (existing behavior)
-      // Add your existing view license logic here
-      console.log('Viewing normal license:', license);
+      // Normal license view - open license preview dialog
+      const dialogRef = this.dialog.open(InvoicePreviewDialogComponent, {
+        width: '900px',
+        maxWidth: '95vw',
+        data: {
+          application: license.coreLicenseApplication,
+          license: license,
+          invoiceType: 'license'
+        }
+      });
     }
   }
 

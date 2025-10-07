@@ -34,7 +34,7 @@ import {ApiService} from "../../../../shared/services/api.service";
                     </div>
                     <div class="info-row">
                         <span class="label">{{ isLicenseFeePayment() ? 'License Fee' : 'Application Fee' }}:</span>
-                        <span class="value">{{ formatCurrency(getPaymentAmount()) }}</span>
+                        <span class="value">{{ getPaymentAmount() !== null ? formatCurrency(getPaymentAmount()) : 'Fetching...' }}</span>
                     </div>
                     <div class="info-row" *ngIf="isLicenseFeePayment()">
                         <span class="label">Payment Type:</span>
@@ -344,18 +344,22 @@ export class PaymentReceiptsDialogComponent implements OnInit {
         return this.data.paymentType === 'LICENSE_FEE';
     }
 
-    getPaymentAmount(): number {
+    getPaymentAmount(): number | null {
+        if (this.loadingReceipts) {
+            return null; // Return null while loading to show "Fetching..."
+        }
+
         if (this.isLicenseFeePayment()) {
             // For license fees, get amount from the actual payment record
             return this.licensePaymentData?.amountPaid ||
                 this.paymentReceipts[0]?.amountPaid ||
                 this.data.application.licenseType?.licenseFees ||
-                10000; // Default license fee
+                null;
         } else {
             // For application fees, use existing logic
             return this.data.application.paymentStatus?.amount ||
                 this.data.application.applicationFees ||
-                5000; // Default application fee
+                null;
         }
     }
 
@@ -388,17 +392,35 @@ export class PaymentReceiptsDialogComponent implements OnInit {
                             try {
                                 // Fetch document details from document table
                                 const docResponse = await this.apiService.get(`/application-documents/application/${payment.applicationId}`);
-                                console.log("doc ", docResponse)
+                                console.log("=== LICENSE FEE DOCUMENT FETCH ===");
+                                console.log("Full doc response:", docResponse);
+                                console.log("Is array?", Array.isArray(docResponse));
 
-                                if (docResponse) {
-                                    documentDetails = docResponse?.[1];
+                                if (docResponse && Array.isArray(docResponse) && docResponse.length > 0) {
+                                    // Log all documents
+                                    docResponse.forEach((doc: any, index: number) => {
+                                        console.log(`Document [${index}]:`, doc);
+                                        console.log(`  - id field:`, doc.id);
+                                        console.log(`  - documentId field:`, doc.documentId);
+                                        console.log(`  - category:`, doc.category);
+                                    });
+
+                                    // Take the last document (most recent)
+                                    documentDetails = docResponse[docResponse.length - 1];
+                                    console.log("Selected document (last):", documentDetails);
+                                    console.log("Selected document ID:", documentDetails?.id);
+                                    console.log("Selected documentId:", documentDetails?.documentId);
                                 }
                             } catch (docError) {
-                                console.warn('Could not fetch document details for:', payment.receiptDocumentId);
+                                console.error('Error fetching document details:', docError);
                             }
+
+                            const finalDocId = documentDetails?.id || documentDetails?.documentId;
+                            console.log("Final documentId to use:", finalDocId);
+
                             return {
                                 id: payment.id,
-                                documentId: documentDetails?.id,
+                                documentId: finalDocId,
                                 paymentMethod: payment.paymentMethod,
                                 amountPaid: payment.amountPaid,
                                 uploadedAt: payment.dateCreated,
@@ -516,8 +538,21 @@ export class PaymentReceiptsDialogComponent implements OnInit {
     }
 
     viewReceiptDocument(documentId: string) {
+        console.log("=== VIEW RECEIPT CLICKED ===");
+        console.log("1. Document ID received:", documentId);
+        console.log("2. Document ID type:", typeof documentId);
+        console.log("3. Is undefined?", documentId === undefined);
+        console.log("4. Is null?", documentId === null);
+        console.log("5. Current payment receipts:", this.paymentReceipts);
+
         const receiptUrl = `${environment.apiURL}/workflow/view-receipt/${documentId}`;
+        console.log("6. Constructed URL:", receiptUrl);
+        console.log("7. Opening window in new tab...");
+
         window.open(receiptUrl, '_blank');
+
+        console.log("8. Window.open called");
+        console.log("=== VIEW RECEIPT PROCESS COMPLETE ===");
     }
 
     async approvePayment() {

@@ -24,6 +24,9 @@ export class PermitComponent implements OnInit {
 
   conditions: string[] = [];
 
+  // Assessment data
+  assessmentData: any = null;
+
   // Error handling
   hasError = false;
   errorMessage = '';
@@ -32,6 +35,21 @@ export class PermitComponent implements OnInit {
   ngOnInit() {
     console.log("ppp0",this.permitDataInput)
     this.initializePermitData();
+    console.log('=== AFTER INIT ===');
+    console.log('Final conditions array:', this.conditions);
+    console.log('Conditions length:', this.conditions?.length);
+    console.log('Has error?', this.hasError);
+  }
+
+  getLicenseTypeName(): string {
+    if (this.permitDataInput?.coreLicenseType?.name) {
+      return this.permitDataInput.coreLicenseType.name;
+    } else if (this.permitDataInput?.coreLicenseApplication?.coreLicenseType?.name) {
+      return this.permitDataInput.coreLicenseApplication.coreLicenseType.name;
+    } else if (this.permitDataInput?.license?.coreLicenseApplication?.coreLicenseType?.name) {
+      return this.permitDataInput.license.coreLicenseApplication.coreLicenseType.name;
+    }
+    return '';
   }
 
   getFormTitle(): string {
@@ -39,16 +57,7 @@ export class PermitComponent implements OnInit {
       return 'LICENSE FORM - DATA ERROR';
     }
 
-    // Handle different data structure possibilities
-    let licenseTypeName = '';
-
-    if (this.permitDataInput?.coreLicenseType?.name) {
-      licenseTypeName = this.permitDataInput.coreLicenseType.name;
-    } else if (this.permitDataInput?.coreLicenseApplication?.coreLicenseType?.name) {
-      licenseTypeName = this.permitDataInput.coreLicenseApplication.coreLicenseType.name;
-    } else if (this.permitDataInput?.license?.coreLicenseApplication?.coreLicenseType?.name) {
-      licenseTypeName = this.permitDataInput.license.coreLicenseApplication.coreLicenseType.name;
-    }
+    const licenseTypeName = this.getLicenseTypeName();
 
     if (!licenseTypeName) {
       throw new Error('License type information is missing');
@@ -81,16 +90,236 @@ export class PermitComponent implements OnInit {
     throw new Error('Unrecognized license type');
   }
 
+  getAuthorizationText(): string {
+    const licenseTypeName = this.getLicenseTypeName();
+    const licenseType = licenseTypeName.toLowerCase();
+
+    // Ground Water Abstraction Permit
+    if (licenseType.includes('ground water')) {
+      return 'You are granted a licence in respect of abstraction of groundwater using submersible pump';
+    }
+
+    // Surface Water Abstraction Permit
+    if (licenseType.includes('surface water')) {
+      return 'You are granted a licence in respect of extraction of surface water using centrifugal pump';
+    }
+
+    // Effluent Discharge Permit
+    if (licenseType.includes('effluent discharge')) {
+      return ''; // Statutory notice is now displayed at the top, before permit number
+    }
+
+    // Borehole Drilling Permit
+    if (licenseType.includes('drilling')) {
+      return 'You are authorized to operate the business of drilling boreholes in Malawi.';
+    }
+
+    // Borehole Construction Permit
+    if (licenseType.includes('borehole')) {
+      return 'You are authorized to carry out the following works:';
+    }
+
+    // Default fallback
+    return 'You are authorized to undertake the activities specified in this permit.';
+  }
+
+  getConstructionWorks(): string[] {
+    return [
+      'Pump installation',
+      'Washing slab',
+      'Apron',
+      'Bucket stand',
+      'Soak way and soak pit'
+    ];
+  }
+
+  getPurposeText(): string {
+    try {
+      // Check formSpecificData first (contains waterUses array)
+      const formData = this.permitDataInput?.coreLicenseApplication?.formSpecificData ||
+                      this.permitDataInput?.license?.coreLicenseApplication?.formSpecificData;
+
+      if (formData) {
+        const formDataObj = typeof formData === 'string' ? JSON.parse(formData) : formData;
+
+        if (formDataObj.waterUses && Array.isArray(formDataObj.waterUses)) {
+          const purposes = formDataObj.waterUses.flatMap((item: any) => {
+            if (Array.isArray(item.use)) {
+              return item.use;
+            } else if (item.use) {
+              return [item.use];
+            } else if (item.useType) {
+              return [item.useType];
+            }
+            return [];
+          }).filter(Boolean);
+
+          if (purposes.length > 0) {
+            return purposes.join(', ');
+          }
+        }
+      }
+
+      // Fallback to applicationMetadata
+      const metadata = this.permitDataInput?.coreLicenseApplication?.applicationMetadata ||
+                      this.permitDataInput?.license?.coreLicenseApplication?.applicationMetadata;
+
+      if (metadata) {
+        const metadataObj = typeof metadata === 'string' ? JSON.parse(metadata) : metadata;
+
+        if (metadataObj.waterUses && Array.isArray(metadataObj.waterUses)) {
+          const purposes = metadataObj.waterUses.map((use: any) =>
+            use.useType || use.use || use.coreWaterUse || use.purpose || use
+          ).filter(Boolean);
+
+          if (purposes.length > 0) {
+            return purposes.join(', ');
+          }
+        }
+      }
+    } catch (e) {
+      console.error('Error parsing purpose:', e);
+    }
+    return 'Purpose not specified';
+  }
+
+  getLocationText(): string {
+    try {
+      // Check formSpecificData first
+      const formData = this.permitDataInput?.coreLicenseApplication?.formSpecificData ||
+                      this.permitDataInput?.license?.coreLicenseApplication?.formSpecificData;
+
+      if (formData) {
+        const formDataObj = typeof formData === 'string' ? JSON.parse(formData) : formData;
+
+        const village = formDataObj.village || formDataObj.sourceVillage || formDataObj.destVillage;
+        const ta = formDataObj.traditionalAuthority || formDataObj.ta || formDataObj.sourceTa;
+        const district = formDataObj.district || formDataObj.sourceDistrict || formDataObj.destDistrict;
+
+        if (village || ta || district) {
+          return `Village: ${village || 'N/A'}, T/A: ${ta || 'N/A'}, District: ${district || 'N/A'}`;
+        }
+      }
+
+      // Fallback to locationInfo
+      const locationInfo = this.permitDataInput?.coreLicenseApplication?.locationInfo ||
+                          this.permitDataInput?.license?.coreLicenseApplication?.locationInfo;
+
+      if (locationInfo) {
+        const locationObj = typeof locationInfo === 'string' ? JSON.parse(locationInfo) : locationInfo;
+
+        const village = locationObj.village || locationObj.sourceVillage || locationObj.destVillage || 'N/A';
+        const ta = locationObj.traditionalAuthority || locationObj.ta || locationObj.sourceTa || 'N/A';
+        const district = locationObj.district || locationObj.sourceDistrict || locationObj.destDistrict || 'N/A';
+
+        return `Village: ${village}, T/A: ${ta}, District: ${district}`;
+      }
+    } catch (e) {
+      console.error('Error parsing location:', e);
+    }
+    return 'Location not specified';
+  }
+
+  getCoordinatesText(): string {
+    try {
+      // Check formSpecificData first
+      const formData = this.permitDataInput?.coreLicenseApplication?.formSpecificData ||
+                      this.permitDataInput?.license?.coreLicenseApplication?.formSpecificData;
+
+      if (formData) {
+        const formDataObj = typeof formData === 'string' ? JSON.parse(formData) : formData;
+
+        const coords = formDataObj.gpsCoordinates ||
+                      formDataObj.coordinates ||
+                      formDataObj.waterSourceCoordinates ||
+                      formDataObj.dischargePointCoordinates ||
+                      formDataObj.locationCoordinates;
+
+        if (coords) {
+          return coords;
+        }
+      }
+
+      // Fallback to locationInfo
+      const locationInfo = this.permitDataInput?.coreLicenseApplication?.locationInfo ||
+                          this.permitDataInput?.license?.coreLicenseApplication?.locationInfo;
+
+      if (locationInfo) {
+        const locationObj = typeof locationInfo === 'string' ? JSON.parse(locationInfo) : locationInfo;
+
+        const coords = locationObj.gpsCoordinates ||
+                      locationObj.waterSourceCoordinates ||
+                      locationObj.dischargePointCoordinates ||
+                      locationObj.locationCoordinates ||
+                      locationObj.coordinates;
+
+        if (coords) {
+          return coords;
+        }
+      }
+    } catch (e) {
+      console.error('Error parsing coordinates:', e);
+    }
+    return 'Coordinates not specified';
+  }
+
+  getAbstractionDetails(): string {
+    // TODO: Get from application data - for surface water
+    return 'from Nthondo Kaunemo Dam';
+  }
+
+  getConditionIntroText(): string {
+    const licenseTypeName = this.getLicenseTypeName();
+    const licenseType = licenseTypeName.toLowerCase();
+
+    if (licenseType.includes('ground water') || licenseType.includes('surface water')) {
+      return 'In addition to the conditions specified in the Act and any other law in force, this licence is subject to the following conditions—';
+    }
+
+    if (licenseType.includes('drilling')) {
+      return 'In addition to the conditions specified in Regulation 70 of the Water Resources Regulations, this permit is subject to the following conditions:';
+    }
+
+    if (licenseType.includes('borehole')) {
+      return 'In addition to the extra conditions specified in the Water Resources Regulations and other laws in force, this permit is subject to the following conditions:';
+    }
+
+    return 'This permit is subject to the following conditions:';
+  }
+
   getValidityDuration(): string {
     if (this.hasError) {
       return 'DURATION UNAVAILABLE';
     }
 
-    // Handle different data structure possibilities for dates
+    const licenseTypeName = this.getLicenseTypeName();
+    const licenseType = licenseTypeName.toLowerCase();
+
+    // Return specific duration text based on license type as per official samples
+    if (licenseType.includes('ground water')) {
+      return 'five years';
+    }
+
+    if (licenseType.includes('surface water')) {
+      return 'five years';
+    }
+
+    if (licenseType.includes('effluent discharge')) {
+      return 'two years';
+    }
+
+    if (licenseType.includes('drilling')) {
+      return 'one year';
+    }
+
+    if (licenseType.includes('borehole')) {
+      return 'one year';
+    }
+
+    // Fallback: calculate if needed
     let issueDate = null;
     let expiryDate = null;
 
-    // Try to get dates from different possible locations
     if (this.permitDataInput?.issueDate && this.permitDataInput?.expiryDate) {
       issueDate = this.permitDataInput.issueDate;
       expiryDate = this.permitDataInput.expiryDate;
@@ -103,7 +332,7 @@ export class PermitComponent implements OnInit {
     }
 
     if (!issueDate || !expiryDate) {
-      throw new Error('License issue date or expiration date is missing');
+      return 'period specified';
     }
 
     try {
@@ -111,19 +340,19 @@ export class PermitComponent implements OnInit {
       const expiryDateObj = new Date(expiryDate);
 
       if (isNaN(issueDateObj.getTime()) || isNaN(expiryDateObj.getTime())) {
-        throw new Error('Invalid date format');
+        return 'period specified';
       }
 
       const timeDifference = expiryDateObj.getTime() - issueDateObj.getTime();
       const totalDays = Math.ceil(timeDifference / (1000 * 3600 * 24));
 
       if (totalDays <= 0) {
-        throw new Error('Invalid date range - expiry date must be after issue date');
+        return 'period specified';
       }
 
       return this.formatDurationText(totalDays);
     } catch (error) {
-      throw error;
+      return 'period specified';
     }
   }
 
@@ -255,11 +484,54 @@ export class PermitComponent implements OnInit {
       // Generate QR code data
       this.qrData = this.permitDataInput.qrCodeData || this.generateDefaultQRData();
 
-      // Set conditions
-      if (this.permitDataInput.conditionsText) {
+      // Extract assessment data
+      if (this.permitDataInput?.coreLicenseApplication?.coreLicenseAssessment) {
+        this.assessmentData = this.permitDataInput.coreLicenseApplication.coreLicenseAssessment;
+      } else if (this.permitDataInput?.license?.coreLicenseApplication?.coreLicenseAssessment) {
+        this.assessmentData = this.permitDataInput.license.coreLicenseApplication.coreLicenseAssessment;
+      }
+      console.log('=== ASSESSMENT DATA ===');
+      console.log('Assessment Data:', this.assessmentData);
+
+      console.log('=== SETTING CONDITIONS ===');
+      console.log('permitDataInput.conditionsText:', this.permitDataInput.conditionsText);
+
+      // Set conditions based on license type
+      // Ignore generic placeholder text from backend
+      const hasRealConditions = this.permitDataInput.conditionsText &&
+                                !this.permitDataInput.conditionsText.startsWith('License conditions and terms for permit');
+
+      if (hasRealConditions) {
+        console.log('Using conditionsText from permitDataInput');
         this.conditions = this.permitDataInput.conditionsText.split('\n').filter((c: string) => c.trim());
       } else {
-        this.conditions = this.getDefaultConditions();
+        console.log('Generating default conditions...');
+        // Get license type to determine appropriate conditions
+        let licenseTypeName = '';
+        console.log('Checking for license type in permitDataInput...');
+        console.log('permitDataInput structure:', {
+          hasCoreLicenseType: !!this.permitDataInput?.coreLicenseType,
+          hasCoreLicenseApplication: !!this.permitDataInput?.coreLicenseApplication,
+          hasLicense: !!this.permitDataInput?.license
+        });
+
+        if (this.permitDataInput?.coreLicenseType?.name) {
+          licenseTypeName = this.permitDataInput.coreLicenseType.name;
+          console.log('Found license type in coreLicenseType');
+        } else if (this.permitDataInput?.coreLicenseApplication?.coreLicenseType?.name) {
+          licenseTypeName = this.permitDataInput.coreLicenseApplication.coreLicenseType.name;
+          console.log('Found license type in coreLicenseApplication.coreLicenseType');
+        } else if (this.permitDataInput?.license?.coreLicenseApplication?.coreLicenseType?.name) {
+          licenseTypeName = this.permitDataInput.license.coreLicenseApplication.coreLicenseType.name;
+          console.log('Found license type in license.coreLicenseApplication.coreLicenseType');
+        }
+        console.log('=== LICENSE TYPE ===');
+        console.log('License Type Name:', licenseTypeName);
+        console.log('About to call getDefaultConditions...');
+        this.conditions = this.getDefaultConditions(licenseTypeName);
+        console.log('=== CONDITIONS AFTER getDefaultConditions ===');
+        console.log('Generated Conditions:', this.conditions);
+        console.log('Conditions length:', this.conditions?.length);
       }
 
     } catch (error: any) {
@@ -273,14 +545,83 @@ export class PermitComponent implements OnInit {
     if (!dateString) return '';
     try {
       const date = new Date(dateString);
-      return date.toLocaleDateString('en-GB', {
-        day: 'numeric',
-        month: 'long',
-        year: 'numeric'
-      });
+      const day = date.getDate();
+      const month = date.toLocaleDateString('en-GB', { month: 'long' });
+      const year = date.getFullYear();
+
+      // Add ordinal suffix (1st, 2nd, 3rd, 4th, etc.)
+      const ordinal = this.getOrdinalSuffix(day);
+
+      return `${day}${ordinal} ${month} ${year}`;
     } catch {
       return dateString;
     }
+  }
+
+  private getOrdinalSuffix(day: number): string {
+    if (day > 3 && day < 21) return 'th';
+    switch (day % 10) {
+      case 1: return 'st';
+      case 2: return 'nd';
+      case 3: return 'rd';
+      default: return 'th';
+    }
+  }
+
+  private formatCurrency(amount: number): string {
+    if (!amount || amount === 0) return 'Zero Kwacha (MK0.00)';
+
+    // Convert number to words (basic implementation)
+    const amountStr = amount.toFixed(2);
+    const formattedAmount = `MK ${amount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+    // For display, we'll show both text and numeric format
+    return `${this.numberToWords(amount)} (${formattedAmount})`;
+  }
+
+  private numberToWords(num: number): string {
+    if (num === 0) return 'Zero Kwacha';
+
+    const ones = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine'];
+    const tens = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
+    const teens = ['Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen'];
+
+    const convertLessThanThousand = (n: number): string => {
+      if (n === 0) return '';
+      if (n < 10) return ones[n];
+      if (n < 20) return teens[n - 10];
+      if (n < 100) return tens[Math.floor(n / 10)] + (n % 10 !== 0 ? ' ' + ones[n % 10] : '');
+      return ones[Math.floor(n / 100)] + ' Hundred' + (n % 100 !== 0 ? ' and ' + convertLessThanThousand(n % 100) : '');
+    };
+
+    let wholePart = Math.floor(num);
+    const decimalPart = Math.round((num - wholePart) * 100);
+
+    let result = '';
+
+    if (wholePart >= 1000000) {
+      const millions = Math.floor(wholePart / 1000000);
+      result += convertLessThanThousand(millions) + ' Million ';
+      wholePart %= 1000000;
+    }
+
+    if (wholePart >= 1000) {
+      const thousands = Math.floor(wholePart / 1000);
+      result += convertLessThanThousand(thousands) + ' Thousand ';
+      wholePart %= 1000;
+    }
+
+    if (wholePart > 0) {
+      result += convertLessThanThousand(wholePart) + ' ';
+    }
+
+    result = result.trim() + ' Kwacha';
+
+    if (decimalPart > 0) {
+      result += ' and ' + convertLessThanThousand(decimalPart) + ' Tambala';
+    }
+
+    return result;
   }
 
   private generateDefaultQRData(): string {
@@ -290,13 +631,119 @@ Holder: ${this.permitData.companyName}
 Valid: ${this.permitData.issueDate} to ${this.permitData.expiryDate}`;
   }
 
-  private getDefaultConditions(): string[] {
+  private getDefaultConditions(licenseTypeName: string = ''): string[] {
+    console.log('=== GET DEFAULT CONDITIONS ===');
+    console.log('License Type Name Input:', licenseTypeName);
+    const licenseType = licenseTypeName.toLowerCase();
+    console.log('License Type Lowercase:', licenseType);
+    console.log('Assessment Data in getDefaultConditions:', this.assessmentData);
+
+    // Ground Water Abstraction Permit
+    if (licenseType.includes('ground water')) {
+      console.log('MATCHED: Ground Water License');
+      const waterVolume = this.assessmentData?.rentalQuantity
+        ? `${this.assessmentData.rentalQuantity} m³ per day`
+        : '30 m³/day';
+
+      const annualCharges = this.assessmentData?.calculatedAnnualRental
+        ? this.formatCurrency(this.assessmentData.calculatedAnnualRental)
+        : 'Ten Thousand Kwacha (MK10,000.00)';
+
+      console.log('Water Volume:', waterVolume);
+      console.log('Annual Charges:', annualCharges);
+
+      const conditions = [
+        'the licence is granted for a period not exceeding 5 years',
+        `the maximum amount of water which may be taken is ${waterVolume}`,
+        `annual water charges to be paid is: ${annualCharges}`,
+        'the installation and use of water level measuring device'
+      ];
+      console.log('Generated Conditions:', conditions);
+      return conditions;
+    }
+
+    // Surface Water Abstraction Permit
+    if (licenseType.includes('surface water')) {
+      console.log('MATCHED: Surface Water License');
+      const waterVolume = this.assessmentData?.rentalQuantity
+        ? `${this.assessmentData.rentalQuantity} m³ per day`
+        : '5 m³/day';
+
+      const annualCharges = this.assessmentData?.calculatedAnnualRental
+        ? this.formatCurrency(this.assessmentData.calculatedAnnualRental)
+        : 'Ten thousand kwacha (MK10,000.00)';
+
+      console.log('Water Volume:', waterVolume);
+      console.log('Annual Charges:', annualCharges);
+
+      const conditions = [
+        'the licence is granted for a period not exceeding 5 years.',
+        `the maximum amount of water which may be taken is ${waterVolume}`,
+        `annual water charges to be paid: ${annualCharges}`,
+        'the installation and use of water flow measuring devices',
+        'contributing to management and conservation of catchment area(s) through afforestation programme'
+      ];
+      console.log('Generated Conditions:', conditions);
+      return conditions;
+    }
+
+    // Effluent Discharge Permit
+    if (licenseType.includes('effluent discharge')) {
+      console.log('MATCHED: Effluent Discharge Permit');
+      const dischargeRate = this.assessmentData?.rentalQuantity
+        ? `${this.assessmentData.rentalQuantity} m³ per day`
+        : '100 m³ per day';
+
+      const annualCharges = this.assessmentData?.calculatedAnnualRental
+        ? this.formatCurrency(this.assessmentData.calculatedAnnualRental)
+        : 'One hundred forty-three thousand seven hundred eighteen kwacha and seventy-five tambala (MK 143,718.75)';
+
+      console.log('Discharge Rate:', dischargeRate);
+      console.log('Annual Charges:', annualCharges);
+
+      const conditions = [
+        'The discharger shall provide and maintain facilities which will enable the Authority\'s representatives to take flow measurements of the final waste effluent, which is discharged to the outlet',
+        'The permit holder shall identify the waste stream(s) that shall be treated and/or discharged from any other and provide a visible notch, mark, or device indicating the level equivalent to the maximum instantaneous permitted flow',
+        'The permit holder shall provide and maintain facilities which shall enable the Authority\'s representatives to take discrete or composite samples of final waste effluent which is discharged at the outlet',
+        'The permit holder shall provide to the Authority\'s satisfaction a drawing showing the precise location of the facilities provided to meet discharge monitoring conditions (2) and (3) and the conditions above',
+        'Facilities shall be provided for the safe and convenient access to enable the Authority\'s representatives at any time to take samples, carry out flow measurements and ensure compliance with the conditions this permit are complied with',
+        `The effluent discharge rate shall not exceed ${dischargeRate}`,
+        'Effluent wastewater, raw or treated shall not be allowed to spill at any point in the course of conveyance and shall only be disposed of in the manner prescribed in this permit',
+        'Prior to discharge into the environment, the discharge composition (effluent concentration) shall be within Malawi Standard limits - within tolerance limits for Industrial effluent (see attached separate sheet)',
+        'The client shall facilitate and fund quarterly monitoring exercise for this and all other discharge licences that have been granted in their favour.',
+        `Annual effluent discharge charges to be paid: ${annualCharges}`
+      ];
+      console.log('Generated Conditions:', conditions);
+      return conditions;
+    }
+
+    // Borehole Drilling Permit
+    if (licenseType.includes('drilling')) {
+      return [
+        'Backfill dry boreholes when encountered',
+        'Compile and submit all drilling data to the National Water Resources Authority',
+        'Adhere to all standard borehole specifications',
+        'Share all strange hydrogeological encounters with the National Water Resources Authority',
+        'Do not drill boreholes for clients who do not have a groundwater abstraction permit duly granted by the National Water Resources Authority'
+      ];
+    }
+
+    // Borehole Construction Permit
+    if (licenseType.includes('borehole')) {
+      return [
+        'Follow the standard specifications unless the respective project has its own recommended specifications',
+        'Compile and submit all construction and installation data to the National Water Resources Authority',
+        'Share information on all new pump types installed under this permit other than the standardized pumps',
+        'Ensure that the clients fit all motorised pumps with flow meters as required by law'
+      ];
+    }
+
+    // Default fallback
     return [
-      'Backfill dry boreholes when encountered',
-      'Compile and submit all drilling data to NWRA',
-      'Adhere to standard borehole specifications',
-      'Report unusual hydrogeological findings',
-      'Only drill for clients with valid abstraction permits'
+      'Comply with all conditions specified in the Water Resources Act',
+      'Submit required reports to NWRA as stipulated',
+      'Allow NWRA officers access for inspection',
+      'Notify NWRA of any changes to operations'
     ];
   }
 

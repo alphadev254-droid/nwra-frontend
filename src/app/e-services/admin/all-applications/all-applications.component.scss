@@ -391,11 +391,22 @@
 }
 
 .applicant-column {
-  min-width: 200px;
+  min-width: 220px;
 }
 
-.type-column {
+.source-location-column {
+  width: 250px;
+  min-width: 250px;
+}
+
+.coordinates-column {
+  width: 150px;
+  min-width: 150px;
+}
+
+.purpose-column {
   width: 180px;
+  min-width: 180px;
 }
 
 .priority-column {
@@ -450,6 +461,12 @@
 .applicant-email {
   color: #6b7280;
   font-size: 0.75rem;
+}
+
+.applicant-address {
+  color: #6b7280;
+  font-size: 0.7rem;
+  margin-top: 0.25rem;
 }
 
 // Type info container
@@ -689,6 +706,30 @@
   color: #6b7280;
   text-transform: uppercase;
   letter-spacing: 0.025em;
+}
+
+// New column styles
+.source-location-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.source-location-text {
+  font-size: 0.75rem;
+  color: #374151;
+  line-height: 1.2;
+}
+
+.coordinates-text {
+  font-size: 0.75rem;
+  color: #374151;
+  font-family: monospace;
+}
+
+.purpose-text {
+  font-size: 0.75rem;
+  color: #374151;
+  line-height: 1.2;
 }
 
 // Empty state

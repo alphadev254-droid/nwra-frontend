@@ -201,25 +201,47 @@
                 </td>
             </ng-container>
 
-            <!-- Applicant Column -->
+            <!-- Applicant Name & Address Column -->
             <ng-container matColumnDef="applicant">
-                <th mat-header-cell *matHeaderCellDef class="applicant-column">Applicant</th>
+                <th mat-header-cell *matHeaderCellDef class="applicant-column">Applicant Name & Address</th>
                 <td mat-cell *matCellDef="let app" class="applicant-column">
                     <div class="applicant-info">
-                        <div class="applicant-name">{{ app.applicantName }}</div>
-                        <div class="applicant-email">{{ app.applicantEmail }}</div>
+                        <div class="applicant-name"><strong>Name:</strong> {{ app.applicantName || 'N/A' }}</div>
+                        <div class="applicant-email" *ngIf="app.applicantEmail"><strong>Email:</strong> {{ app.applicantEmail }}</div>
+                        <div class="applicant-address" *ngIf="getApplicantAddress(app)"><strong>Address:</strong> {{ getApplicantAddress(app) }}</div>
                     </div>
                 </td>
             </ng-container>
 
-            <!-- Type Column -->
-            <ng-container matColumnDef="type">
-                <th mat-header-cell *matHeaderCellDef class="type-column">Type </th>
-                <td mat-cell *matCellDef="let app" class="type-column">
-                    <div class="type-info">
+            <!-- Source & Location Column -->
+            <ng-container matColumnDef="sourceLocation">
+                <th mat-header-cell *matHeaderCellDef class="source-location-column">Source & Location</th>
+                <td mat-cell *matCellDef="let app" class="source-location-column">
+                    <div class="source-location-info" [innerHTML]="getSourceAndLocationHTML(app)"></div>
+                </td>
+            </ng-container>
 
-                        <div class="license-type">{{ app.licenseType }}</div>
-                    </div>
+            <!-- Coordinates Column -->
+            <ng-container matColumnDef="coordinates">
+                <th mat-header-cell *matHeaderCellDef class="coordinates-column">Coordinates (UTM)</th>
+                <td mat-cell *matCellDef="let app" class="coordinates-column">
+                    <div class="coordinates-text">{{ getCoordinates(app) }}</div>
+                </td>
+            </ng-container>
+
+            <!-- Purpose Column -->
+            <ng-container matColumnDef="purpose">
+                <th mat-header-cell *matHeaderCellDef class="purpose-column">Purpose</th>
+                <td mat-cell *matCellDef="let app" class="purpose-column">
+                    <div class="purpose-text">{{ getPurpose(app) }}</div>
+                </td>
+            </ng-container>
+
+            <!-- License Type Column -->
+            <ng-container matColumnDef="licenseType">
+                <th mat-header-cell *matHeaderCellDef class="license-type-column">License Type</th>
+                <td mat-cell *matCellDef="let app" class="license-type-column">
+                    <div class="license-type-text">{{ app.licenseType || 'N/A' }}</div>
                 </td>
             </ng-container>
 

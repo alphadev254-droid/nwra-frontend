@@ -82,6 +82,10 @@ export class PermitComponent implements OnInit {
       return 'FORM C3 - BOREHOLE DRILLING PERMIT';
     }
 
+    if (licenseType.includes('rehabilitation')) {
+      return 'FORM C4 - BOREHOLE REHABILITATION PERMIT';
+    }
+
     if (licenseType.includes('borehole')) {
       return 'FORM C2 - BOREHOLE CONSTRUCTION PERMIT';
     }
@@ -112,6 +116,11 @@ export class PermitComponent implements OnInit {
     // Borehole Drilling Permit
     if (licenseType.includes('drilling')) {
       return 'You are authorized to operate the business of drilling boreholes in Malawi.';
+    }
+
+    // Borehole Rehabilitation Permit
+    if (licenseType.includes('rehabilitation')) {
+      return 'You are authorized to carry out borehole rehabilitation works.';
     }
 
     // Borehole Construction Permit
@@ -725,6 +734,17 @@ Valid: ${this.permitData.issueDate} to ${this.permitData.expiryDate}`;
         'Adhere to all standard borehole specifications',
         'Share all strange hydrogeological encounters with the National Water Resources Authority',
         'Do not drill boreholes for clients who do not have a groundwater abstraction permit duly granted by the National Water Resources Authority'
+      ];
+    }
+
+    // Borehole Rehabilitation Permit
+    if (licenseType.includes('rehabilitation')) {
+      return [
+        'Follow the standard specifications unless the respective project has its own recommended specifications',
+        'Compile and submit all rehabilitation data to the National Water Resources Authority',
+        'Adhere to all standard borehole rehabilitation specifications',
+        'Report any changes in water quality or yield to the National Water Resources Authority',
+        'Ensure proper sealing and casing during rehabilitation works'
       ];
     }
 

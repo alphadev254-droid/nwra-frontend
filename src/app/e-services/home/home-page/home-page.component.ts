@@ -103,7 +103,7 @@ export class HomePageComponent implements OnInit, OnDestroy {
     console.log('=======================');
 
     this.notificationService.coreConfirm(typ.name, typ.description + "<br>You are expected to pay application fees of MWK "
-      + new FormatMoneyPipe().transform(typ.applicationFees) + " and license fees of " + new FormatMoneyPipe().transform(typ.licenseFees) + " if successful", ["Continue", "Cancel"])
+      + new FormatMoneyPipe().transform(typ.applicationFees) + " and license fees  if successful", ["Continue", "Cancel"])
       .then(res => {
         if (res) {
           this.router.navigateByUrl(`/e-services/home/${typ.id}/apply`).then(() => {

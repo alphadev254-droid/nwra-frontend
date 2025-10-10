@@ -22,7 +22,7 @@ export const USER_GROUPS_ROUTES: Routes = [
       breadcrumb: [
         {
           label: 'User roles',
-          url: '/users/user-roles'
+          url: '/e-services/users/user-roles'
         },
         {
           label: '{{action}} user role',
@@ -38,7 +38,7 @@ export const USER_GROUPS_ROUTES: Routes = [
       breadcrumb: [
         {
           label: 'User roles',
-          url: '/users/user-roles'
+          url: '/e-services/users/user-roles'
         },
         {
           label: '{{action}} user role',

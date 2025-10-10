@@ -38,6 +38,16 @@ export class ConfigService {
     return {} as SysConfig;
   }
 
+  async getConfigurationById(id: string): Promise<SysConfig> {
+    this.apiService = this.injector.get(ApiService);
+    return await this.apiService.api<SysConfig>('GET', `/configs/${id}`);
+  }
+
+  async updateConfiguration(config: SysConfig): Promise<SysConfig> {
+    this.apiService = this.injector.get(ApiService);
+    return await this.apiService.api<SysConfig>('PUT', `/configs/${config.id}`, config);
+  }
+
   async load() {
     this.dataService = this.injector.get(DataService);
     const notificationService: NotificationService = this.injector.get(NotificationService);

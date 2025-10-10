@@ -59,6 +59,10 @@ export class AuthService {
     return await this.apiService.api<SysUserAccount>('GET', `/auth/${email}/reset-password`);
   }
 
+  async verifyResetToken(token: string) {
+    return await this.apiService.api<{valid: boolean, message: string, email?: string, firstName?: string}>('GET', `/auth/verify-reset-token/${token}`);
+  }
+
   setToken(token?: string, remember = true) {
     if (remember) {
       this.dataService.set('token', token);
@@ -94,8 +98,13 @@ export class AuthService {
     return of(true).pipe(delay(1000));
   }
 
-  passwordReset(email: string, token: string, password: string, confirmPassword: string): any {
-    return of(true).pipe(delay(1000));
+  async passwordReset(email: string, token: string, password: string, confirmPassword: string): Promise<any> {
+    return await this.apiService.api<SysUserAccount>('POST', '/auth/reset-password', {
+      email,
+      token,
+      password,
+      confirmPassword
+    });
   }
 
   getCurrentUserSession() {

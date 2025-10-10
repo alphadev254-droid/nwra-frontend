@@ -15,6 +15,7 @@ import {MatMenuModule} from '@angular/material/menu';
 import {CacheStorageService, CacheEvent} from "../../../shared/services/cache-storage.service";
 import {Subscription} from "rxjs";
 import {UserDetailsDialogComponent} from './user-details-dialog.component';
+import Swal from 'sweetalert2';
 
 @Component({
   selector: 'app-overview',
@@ -164,9 +165,22 @@ export class OverviewComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   deleteUser(delete1: string, element: SysUserAccount) {
-    this.notificationService.coreConfirm().then( (res) => {
+    const userName = `${element.firstName || ''} ${element.lastName || ''}`.trim() || element.username;
+    this.notificationService.coreConfirm('Delete User', `Are you sure you want to delete user "${userName}"?`).then(async (res) => {
       if(res) {
-        this.userAccountService.delete(element).then( () => {
+        // Show loading state in the confirmation modal
+        Swal.fire({
+          title: 'Deleting...',
+          html: 'Please wait while we delete the user account',
+          allowOutsideClick: false,
+          allowEscapeKey: false,
+          didOpen: () => {
+            Swal.showLoading();
+          }
+        });
+
+        try {
+          await this.userAccountService.delete(element);
           this.userAccounts = this.userAccounts.filter(it => it.id !== element.id);
           this.cacheService.removeItemFromList(
             this.cacheBaseKey,
@@ -174,9 +188,28 @@ export class OverviewComponent implements OnInit, AfterViewInit, OnDestroy {
             this.paginator?.pageIndex ?? 0,
             this.paginator?.pageSize ?? this.initPageSize
           );
-          this.notificationService.coreSuccess('Success', 'User account deleted successfully');
           this.initialiseDataSource();
-        });
+
+          // Close loading and show success
+          Swal.close();
+          this.notificationService.coreSuccess('Success', 'User account deleted successfully');
+        } catch (error: any) {
+          // Close loading and show error
+          Swal.close();
+
+          // Get error message from backend response
+          const backendMessage = error?.error?.message || error?.message || '';
+
+          console.log('Delete error:', error);
+          console.log('Backend message:', backendMessage);
+
+          // If backend provides a message, use it; otherwise use a generic message
+          if (backendMessage) {
+            this.notificationService.coreError('Delete Failed', backendMessage);
+          } else {
+            this.notificationService.coreError('Error', 'Failed to delete user account. Please try again.');
+          }
+        }
       }
     });
   }

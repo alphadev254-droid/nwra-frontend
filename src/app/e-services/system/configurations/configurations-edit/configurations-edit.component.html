@@ -1,0 +1,226 @@
+<div class="p-4">
+  <mat-card>
+    <mat-card-header>
+      <mat-card-title>Edit System Configuration</mat-card-title>
+    </mat-card-header>
+
+    <mat-card-content *ngIf="isLoading" class="text-center p-4">
+      <mat-spinner></mat-spinner>
+      <p class="mt-2">Loading configuration...</p>
+    </mat-card-content>
+
+    <form [formGroup]="configForm" *ngIf="!isLoading">
+      <mat-card-content>
+
+        <!-- URL Configuration Section -->
+        <div class="mb-4">
+          <h3 class="text-lg font-semibold mb-2">URL Configuration</h3>
+          <div fxLayout="row" fxLayout.lt-sm="column" fxLayoutGap="16px">
+            <mat-form-field appearance="outline" fxFlex>
+              <mat-label>Frontend URL</mat-label>
+              <input matInput type="url" placeholder="e.g., https://nwra.lomtechnology.com" formControlName="frontendUrl">
+              <mat-hint>The URL where your frontend application is hosted</mat-hint>
+              <mat-error *ngIf="form['frontendUrl'].hasError('pattern')">
+                Please enter a valid URL (http:// or https://)
+              </mat-error>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" fxFlex>
+              <mat-label>Backend URL</mat-label>
+              <input matInput type="url" placeholder="e.g., https://api.malawi.lomtechnology.com/api/nwra-apis/ewaterpermit-ws" formControlName="backendUrl">
+              <mat-hint>The URL where your backend API is hosted</mat-hint>
+              <mat-error *ngIf="form['backendUrl'].hasError('pattern')">
+                Please enter a valid URL (http:// or https://)
+              </mat-error>
+            </mat-form-field>
+          </div>
+        </div>
+
+        <mat-divider class="my-4"></mat-divider>
+
+        <!-- Basic Information -->
+        <div class="mb-4">
+          <h3 class="text-lg font-semibold mb-2">Basic Information</h3>
+          <div fxLayout="row" fxLayout.lt-sm="column" fxLayoutGap="16px">
+            <mat-form-field appearance="outline" fxFlex>
+              <mat-label>System Name *</mat-label>
+              <input matInput type="text" placeholder="e.g., NWRA eWater Permit" formControlName="systemName">
+              <mat-error *ngIf="form['systemName'].hasError('required')">System name is required</mat-error>
+              <mat-error *ngIf="form['systemName'].hasError('minlength')">Minimum 3 characters required</mat-error>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" fxFlex>
+              <mat-label>System Full Name</mat-label>
+              <input matInput type="text" placeholder="Full system name" formControlName="systemNameFull">
+            </mat-form-field>
+          </div>
+
+          <div fxLayout="row" fxLayout.lt-sm="column" fxLayoutGap="16px">
+            <mat-form-field appearance="outline" fxFlex>
+              <mat-label>System URL</mat-label>
+              <input matInput type="url" placeholder="e.g., https://nwra.lomtechnology.com" formControlName="systemUrl">
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" fxFlex>
+              <mat-label>System Logo URL</mat-label>
+              <input matInput type="text" placeholder="Logo URL" formControlName="systemLogoUrl">
+            </mat-form-field>
+          </div>
+
+          <div fxLayout="row" fxLayout.lt-sm="column" fxLayoutGap="16px">
+            <mat-form-field appearance="outline" fxFlex>
+              <mat-label>System Description</mat-label>
+              <textarea matInput rows="3" placeholder="Brief description" formControlName="systemDescription"></textarea>
+            </mat-form-field>
+          </div>
+        </div>
+
+        <mat-divider class="my-4"></mat-divider>
+
+        <!-- Contact Information -->
+        <div class="mb-4">
+          <h3 class="text-lg font-semibold mb-2">Contact Information</h3>
+          <div fxLayout="row" fxLayout.lt-sm="column" fxLayoutGap="16px">
+            <mat-form-field appearance="outline" fxFlex>
+              <mat-label>Contact Email</mat-label>
+              <input matInput type="email" placeholder="contact@example.com" formControlName="contactEmailAddress">
+              <mat-error *ngIf="form['contactEmailAddress'].hasError('email')">Please enter a valid email</mat-error>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" fxFlex>
+              <mat-label>Contact Phone</mat-label>
+              <input matInput type="tel" placeholder="+265..." formControlName="contactPhone">
+            </mat-form-field>
+          </div>
+
+          <div fxLayout="row" fxLayout.lt-sm="column" fxLayoutGap="16px">
+            <mat-form-field appearance="outline" fxFlex>
+              <mat-label>Postal Address</mat-label>
+              <input matInput type="text" placeholder="P.O. Box..." formControlName="contactPostalAddress">
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" fxFlex>
+              <mat-label>Physical Address</mat-label>
+              <input matInput type="text" placeholder="Street address" formControlName="contactPhysicalAddress">
+            </mat-form-field>
+          </div>
+        </div>
+
+        <mat-divider class="my-4"></mat-divider>
+
+        <!-- Email Configuration -->
+        <div class="mb-4">
+          <h3 class="text-lg font-semibold mb-2">Email Configuration</h3>
+          <div fxLayout="row" fxLayout.lt-sm="column" fxLayoutGap="16px">
+            <mat-form-field appearance="outline" fxFlex>
+              <mat-label>System Email Address</mat-label>
+              <input matInput type="email" placeholder="noreply@example.com" formControlName="systemEmailAddress">
+              <mat-hint>Email address used for sending system emails</mat-hint>
+              <mat-error *ngIf="form['systemEmailAddress'].hasError('email')">Please enter a valid email</mat-error>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" fxFlex>
+              <mat-label>Email Password / App Password</mat-label>
+              <input matInput type="password" placeholder="••••••••" formControlName="systemEmailAuth">
+              <mat-hint>SMTP authentication password or app-specific password</mat-hint>
+            </mat-form-field>
+          </div>
+
+          <div fxLayout="row" fxLayout.lt-sm="column" fxLayoutGap="16px">
+            <mat-form-field appearance="outline" fxFlex>
+              <mat-label>SMTP Server</mat-label>
+              <input matInput type="text" placeholder="smtp.gmail.com" formControlName="systemEmailSmtp">
+              <mat-hint>SMTP host address (e.g., smtp.gmail.com)</mat-hint>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" fxFlex>
+              <mat-label>SMTP Port</mat-label>
+              <input matInput type="number" placeholder="587" formControlName="systemEmailPort">
+              <mat-hint>Common ports: 587 (TLS), 465 (SSL), 25 (unsecured)</mat-hint>
+            </mat-form-field>
+          </div>
+
+          <div fxLayout="row" fxLayout.lt-sm="column" fxLayoutGap="16px">
+            <mat-form-field appearance="outline" fxFlex>
+              <mat-label>SMTP Security</mat-label>
+              <input matInput type="text" placeholder="TLS" formControlName="systemEmailSmtpSecurity">
+              <mat-hint>Security protocol: TLS, SSL, or NONE</mat-hint>
+            </mat-form-field>
+
+            <div fxFlex></div>
+          </div>
+        </div>
+
+        <mat-divider class="my-4"></mat-divider>
+
+        <!-- Security Settings -->
+        <div class="mb-4">
+          <h3 class="text-lg font-semibold mb-2">Security Settings</h3>
+          <div fxLayout="row" fxLayout.lt-sm="column" fxLayoutGap="16px">
+            <mat-form-field appearance="outline" fxFlex>
+              <mat-label>User Session Timeout (seconds)</mat-label>
+              <input matInput type="number" placeholder="600" formControlName="userSessionTimeout">
+              <mat-hint>Default: 600 seconds (10 minutes)</mat-hint>
+              <mat-error *ngIf="form['userSessionTimeout'].hasError('min')">Minimum 60 seconds</mat-error>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" fxFlex>
+              <mat-label>Lock User Maximum Attempts</mat-label>
+              <input matInput type="number" placeholder="5" formControlName="lockUserMaximumAttempts">
+              <mat-hint>Failed login attempts before account lock</mat-hint>
+              <mat-error *ngIf="form['lockUserMaximumAttempts'].hasError('min')">Minimum 1 attempt</mat-error>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" fxFlex>
+              <mat-label>Lock User Time (seconds)</mat-label>
+              <input matInput type="number" placeholder="600" formControlName="lockUserTime">
+              <mat-hint>Duration of account lock</mat-hint>
+              <mat-error *ngIf="form['lockUserTime'].hasError('min')">Minimum 60 seconds</mat-error>
+            </mat-form-field>
+          </div>
+        </div>
+
+        <mat-divider class="my-4"></mat-divider>
+
+        <!-- Storage & Assets -->
+        <div class="mb-4">
+          <h3 class="text-lg font-semibold mb-2">Storage & Assets</h3>
+          <div fxLayout="row" fxLayout.lt-sm="column" fxLayoutGap="16px">
+            <mat-form-field appearance="outline" fxFlex>
+              <mat-label>Storage URL</mat-label>
+              <input matInput type="text" placeholder="Storage path" formControlName="storageUrl">
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" fxFlex>
+              <mat-label>Upload Directory</mat-label>
+              <input matInput type="text" placeholder="Upload path" formControlName="uploadDirectory">
+            </mat-form-field>
+          </div>
+
+          <div fxLayout="row" fxLayout.lt-sm="column" fxLayoutGap="16px">
+            <mat-form-field appearance="outline" fxFlex>
+              <mat-label>Favicon URL</mat-label>
+              <input matInput type="text" placeholder="Favicon path" formControlName="favicon">
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" fxFlex>
+              <mat-label>Not Found Image</mat-label>
+              <input matInput type="text" placeholder="404 image path" formControlName="notFoundImage">
+            </mat-form-field>
+          </div>
+        </div>
+
+      </mat-card-content>
+
+      <mat-card-actions class="p-4">
+        <button mat-raised-button color="primary" (click)="save()" [disabled]="configForm.invalid || isSaving">
+          <mat-icon *ngIf="isSaving" class="spinning-icon">refresh</mat-icon>
+          {{ isSaving ? 'Saving...' : 'Save Changes' }}
+        </button>
+        <button mat-raised-button type="button" (click)="cancel()" [disabled]="isSaving" class="ml-2">
+          Cancel
+        </button>
+      </mat-card-actions>
+    </form>
+  </mat-card>
+</div>

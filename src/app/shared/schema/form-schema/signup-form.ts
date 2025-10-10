@@ -293,7 +293,8 @@ export const SIGNUP_FORM = {
             }
           ],
           inputType: "password",
-          isRequired: true
+          isRequired: true,
+          "showPasswordToggle": true
         },
         {
           "type": "text",
@@ -304,20 +305,8 @@ export const SIGNUP_FORM = {
           inputType: "password",
           isRequired: true,
           errorMessage: "Passwords do not match",
-          startWithNewLine: false
-        },
-        {
-          "type": "html",
-          "html": "<div style='background: #fff3e0; padding: 1rem; border-radius: 8px; border-left: 4px solid #ff9800; margin: 1rem 0;'><strong>📋 Terms & Conditions:</strong> Please <a href='#' target='_blank' style='color: #ff9800; text-decoration: underline;'>click here to read</a> the terms and conditions before proceeding.</div>"
-        },
-        {
-          "type": "checkbox",
-          "name": "termsAndConditions",
-          "title": "Declaration",
-          "choices": ["I agree to the terms & conditions"],
-          "isRequired": true,
-          "colCount": 1,
-          "separateSpecialChoices": true
+          startWithNewLine: false,
+          "showPasswordToggle": true
         }
       ],
     }

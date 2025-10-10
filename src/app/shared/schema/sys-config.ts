@@ -29,4 +29,6 @@ export interface SysConfig extends BaseEntity {
   systemUrl: string;
   uploadDirectory: string;
   userSessionTimeout: number;
+  frontendUrl: string;
+  backendUrl: string;
 }

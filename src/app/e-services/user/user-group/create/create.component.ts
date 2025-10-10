@@ -21,6 +21,7 @@ export class CreateComponent implements OnInit {
   groupForm!: FormGroup;
   groupId: string;
   group: SysUserGroup;
+  isSaving: boolean = false;
   constructor(private  builder: FormBuilder, private groupService: SysUserGroupService,
               private notificationService: NotificationService,
               private route: ActivatedRoute,
@@ -56,17 +57,25 @@ export class CreateComponent implements OnInit {
     return this.groupForm.controls;
   }
   save() {
+    this.isSaving = true;
     if (this.group) {
       this.groupService.update(this.groupForm.value).then( (pg) => {
         this.afterSave(pg);
+      }).catch((error) => {
+        this.isSaving = false;
+        this.notificationService.error('Error', 'Failed to update group');
       });
     } else {
       this.groupService.create(this.groupForm.value).then( (pg) => {
         this.afterSave(pg);
+      }).catch((error) => {
+        this.isSaving = false;
+        this.notificationService.error('Error', 'Failed to create group');
       });
     }
   }
   private afterSave(pc: SysUserGroup) {
+    this.isSaving = false;
     this.notificationService.success('Success', 'Data saved successfully');
     this.router.navigate(['users', 'user-roles', 'edit', pc.id]).then(() => {});
   }

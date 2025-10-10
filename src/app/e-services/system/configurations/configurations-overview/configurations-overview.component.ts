@@ -4,6 +4,7 @@ import {CustomTableVars} from "../../../../components/ui/custom-table/custom-tab
 import {TableColumn} from "../../../../components/ui/custom-table/TableColumn";
 import {ConfigService} from "../../../../shared/services/config.service";
 import {CustomTableComponent} from "../../../../components/ui/custom-table/custom-table.component";
+import {ActivatedRoute, Router} from "@angular/router";
 
 @Component({
   selector: 'app-configurations-overview',
@@ -19,14 +20,21 @@ export class ConfigurationsOverviewComponent extends CustomTableVars implements 
   cols: TableColumn[] = [
     {name: 'Name', dataKey:'systemName', position:'right', isSortable: true},
     {name: 'URL', dataKey:'systemUrl', position:'right', isSortable: true},
+    {name: 'Frontend URL', dataKey:'frontendUrl', position:'right', isSortable: true},
+    {name: 'Backend URL', dataKey:'backendUrl', position:'right', isSortable: true},
     {name: 'System E-mail', dataKey:'systemEmailAddress', position:'right', isSortable: true},
     {name: 'Contact E-mail', dataKey:'contactEmailAddress', position:'right', isSortable: true},
   ];
   override canAdd = false;
-  override canEdit = false;
+  override canEdit = true;
   override canDelete = false;
   override isFilterable = false;
-  constructor(private configService: ConfigService) {
+
+  constructor(
+    private configService: ConfigService,
+    private router: Router,
+    private route: ActivatedRoute
+  ) {
     super();
   }
 
@@ -40,7 +48,15 @@ export class ConfigurationsOverviewComponent extends CustomTableVars implements 
       this.totalRows = this.data.length;
     });
   }
+
   action(obj:{action: string, row: any}) {
+    if (obj.action === 'edit') {
+      this.editConfig(obj.row);
+    }
+  }
+
+  editConfig(config: SysConfig) {
+    this.router.navigate(['edit', config.id], { relativeTo: this.route });
   }
   override filterData(value: any) {
     this.searchText = value;

@@ -208,6 +208,42 @@ export class SignupComponent implements OnInit {
     });
 
 
+    // Add password visibility toggle functionality
+    survey.onAfterRenderQuestion.add((sender, options) => {
+      const question = options.question;
+      if (question['inputType'] === 'password' && question.getPropertyValue('showPasswordToggle')) {
+        setTimeout(() => {
+          const inputElement = options.htmlElement.querySelector('input[type="password"], input[type="text"]') as HTMLInputElement;
+          if (inputElement && !inputElement.parentElement?.querySelector('.password-toggle')) {
+            // Create toggle button
+            const toggleButton = document.createElement('button');
+            toggleButton.type = 'button';
+            toggleButton.className = 'password-toggle';
+            toggleButton.innerHTML = '👁️';
+            toggleButton.style.cssText = 'position: absolute; right: 10px; top: 50%; transform: translateY(-50%); border: none; background: transparent; cursor: pointer; font-size: 1.2em; padding: 0; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center;';
+
+            // Make input container relative
+            const inputContainer = inputElement.parentElement;
+            if (inputContainer) {
+              inputContainer.style.position = 'relative';
+              inputContainer.appendChild(toggleButton);
+
+              // Add click handler
+              toggleButton.addEventListener('click', () => {
+                if (inputElement.type === 'password') {
+                  inputElement.type = 'text';
+                  toggleButton.innerHTML = '🙈';
+                } else {
+                  inputElement.type = 'password';
+                  toggleButton.innerHTML = '👁️';
+                }
+              });
+            }
+          }
+        }, 100);
+      }
+    });
+
     survey.locale = 'en';
     survey.applyTheme(BorderlessLight);
     this.surveyModel = survey;

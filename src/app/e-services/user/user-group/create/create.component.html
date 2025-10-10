@@ -16,7 +16,10 @@
       </div>
     </mat-card-content>
     <mat-card-actions>
-      <button mat-raised-button  color="primary" (click)="save()" [disabled]="groupForm.invalid">Save</button>
+      <button mat-raised-button color="primary" (click)="save()" [disabled]="groupForm.invalid || isSaving">
+        <mat-spinner *ngIf="isSaving" diameter="20" style="display: inline-block; margin-right: 8px;"></mat-spinner>
+        {{ isSaving ? 'Saving...' : 'Save' }}
+      </button>
     </mat-card-actions>
   </mat-card>
 </form>

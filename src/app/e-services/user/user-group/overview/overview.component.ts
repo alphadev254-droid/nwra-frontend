@@ -12,6 +12,7 @@ import {COMMON_MODULES} from "../../../../custom-material/custom-material.module
 import {CacheStorageService, CacheEvent} from "../../../../shared/services/cache-storage.service";
 import {Subscription} from "rxjs";
 import {SearchComponent} from '../../../../components/ui/search/search.component';
+import Swal from 'sweetalert2';
 
 @Component({
   selector: 'app-overview',
@@ -140,9 +141,21 @@ export class OverviewComponent implements OnInit, AfterViewInit, OnDestroy {
   }
   actionGroup(action: string, element: SysUserGroup) {
     if (action === 'delete') {
-      this.notificationService.coreConfirm().then((res) => {
+      this.notificationService.coreConfirm('Delete User Group', `Are you sure you want to delete "${element.name}"?`).then(async (res) => {
         if (res) {
-          this.userGroupService.delete(element.id).then(() => {
+          // Show loading state in the confirmation modal
+          Swal.fire({
+            title: 'Deleting...',
+            html: 'Please wait while we delete the user group',
+            allowOutsideClick: false,
+            allowEscapeKey: false,
+            didOpen: () => {
+              Swal.showLoading();
+            }
+          });
+
+          try {
+            await this.userGroupService.delete(element.id);
             this.userGroups = this.userGroups.filter(it => it.id !== element.id);
             this.cacheService.removeItemFromList(
               this.cacheBaseKey,
@@ -150,9 +163,28 @@ export class OverviewComponent implements OnInit, AfterViewInit, OnDestroy {
               this.paginator?.pageIndex ?? 0,
               this.paginator?.pageSize ?? this.initPageSize
             );
-            this.notificationService.coreSuccess('Success', 'User group deleted successfully');
             this.initialiseDataSource();
-          });
+
+            // Close loading and show success
+            Swal.close();
+            this.notificationService.coreSuccess('Success', 'User group deleted successfully');
+          } catch (error: any) {
+            // Close loading and show error
+            Swal.close();
+
+            // Get error message from backend response
+            const backendMessage = error?.error?.message || error?.message || '';
+
+            console.log('Delete error:', error);
+            console.log('Backend message:', backendMessage);
+
+            // If backend provides a message, use it; otherwise use a generic message
+            if (backendMessage) {
+              this.notificationService.coreError('Delete Failed', backendMessage);
+            } else {
+              this.notificationService.coreError('Error', 'Failed to delete user group. Please try again.');
+            }
+          }
         }
       });
     } else if (action === 'edit') {

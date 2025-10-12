@@ -73,29 +73,29 @@ Chart.register(...registerables);
           </mat-card-content>
         </mat-card>
 
-        <mat-card class="metric-card warning">
+        <mat-card class="metric-card accent">
           <mat-card-content>
             <div class="metric-content">
               <div class="metric-icon">
-                <mat-icon>cancel</mat-icon>
+                <mat-icon>verified</mat-icon>
               </div>
               <div class="metric-details">
-                <h2>{{ dashboardData.rejectedThisMonth | number }}</h2>
-                <p>Rejected This Month</p>
+                <h2>{{ dashboardData.totalLicenses | number }}</h2>
+                <p>Total Licenses</p>
               </div>
             </div>
           </mat-card-content>
         </mat-card>
 
-        <mat-card class="metric-card accent">
+        <mat-card class="metric-card warning">
           <mat-card-content>
             <div class="metric-content">
               <div class="metric-icon">
-                <mat-icon>pending</mat-icon>
+                <mat-icon>warning</mat-icon>
               </div>
               <div class="metric-details">
-                <h2>{{ dashboardData.pendingManagerApproval | number }}</h2>
-                <p>Pending Manager Approval</p>
+                <h2>{{ dashboardData.expiringIn3Months | number }}</h2>
+                <p>Expiring in 3 Months</p>
               </div>
             </div>
           </mat-card-content>
@@ -210,7 +210,13 @@ export class DashboardLicensingManagerComponent implements OnInit {
     totalApplicationsThisMonth: 0,
     approvedThisMonth: 0,
     rejectedThisMonth: 0,
-    pendingManagerApproval: 0
+    pendingManagerApproval: 0,
+    totalLicenses: 0,
+    activeLicenses: 0,
+    expiredLicenses: 0,
+    expiringIn1Month: 0,
+    expiringIn2Months: 0,
+    expiringIn3Months: 0
   };
 
   constructor(
@@ -251,6 +257,12 @@ export class DashboardLicensingManagerComponent implements OnInit {
       this.dashboardData.approvedThisMonth = data.approvedThisMonth || 0;
       this.dashboardData.rejectedThisMonth = data.rejectedThisMonth || 0;
       this.dashboardData.pendingManagerApproval = data.pendingManagerApproval || 0;
+      this.dashboardData.totalLicenses = data.totalLicenses || 0;
+      this.dashboardData.activeLicenses = data.activeLicenses || 0;
+      this.dashboardData.expiredLicenses = data.expiredLicenses || 0;
+      this.dashboardData.expiringIn1Month = data.expiringIn1Month || 0;
+      this.dashboardData.expiringIn2Months = data.expiringIn2Months || 0;
+      this.dashboardData.expiringIn3Months = data.expiringIn3Months || 0;
       this.officerPerformance = data.officerPerformance || [];
       this.monthlyTrends = data.monthlyTrends || [];
     }
@@ -261,7 +273,13 @@ export class DashboardLicensingManagerComponent implements OnInit {
       totalApplicationsThisMonth: 0,
       approvedThisMonth: 0,
       rejectedThisMonth: 0,
-      pendingManagerApproval: 0
+      pendingManagerApproval: 0,
+      totalLicenses: 0,
+      activeLicenses: 0,
+      expiredLicenses: 0,
+      expiringIn1Month: 0,
+      expiringIn2Months: 0,
+      expiringIn3Months: 0
     };
     this.officerPerformance = [];
     this.monthlyTrends = [];

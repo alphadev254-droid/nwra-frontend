@@ -1,12 +1,12 @@
 /* Base Styles - Fixed A4 Document */
 .permit-container {
   font-family: 'Times New Roman', serif;
-  width: 210mm; /* A4 width */
+  width: 220mm; /* Increased width */
   margin: 0 auto;
   padding: 20px;
   color: #000000; /* Black text */
   overflow-x: auto; /* Allow horizontal scroll if needed */
-  min-width: 210mm; /* Ensure minimum A4 width */
+  min-width: 220mm; /* Ensure minimum width */
 }
 
 /* Error State Styles */
@@ -89,14 +89,14 @@
 /* Override any responsive styles */
 @media screen {
   .permit-container {
-    width: 210mm !important;
-    min-width: 210mm !important;
+    width: 220mm !important;
+    min-width: 220mm !important;
     max-width: none !important;
   }
-  
+
   .permit-content {
-    width: 170mm !important;
-    min-width: 170mm !important;
+    width: 190mm !important;
+    min-width: 190mm !important;
     max-width: none !important;
     min-height: 247mm !important;
   }
@@ -152,17 +152,17 @@
 @media (max-width: 480px),
 @media print {
   .permit-container {
-    width: 210mm !important;
-    min-width: 210mm !important;
+    width: 220mm !important;
+    min-width: 220mm !important;
     padding: 20px !important;
   }
-  
+
   .permit-content {
-    width: 170mm !important;
-    min-width: 170mm !important;
+    width: 190mm !important;
+    min-width: 190mm !important;
     padding: 30px !important;
   }
-  
+
   /* Maintain all font sizes */
   .header h1 { font-size: 18pt !important; }
   .header h2 { font-size: 14pt !important; }
@@ -177,42 +177,25 @@
   padding: 30px;
   background-color: white;
   margin-top: 20px;
-  width: 170mm; /* A4 width minus padding */
+  width: 190mm; /* Increased width */
   min-height: 247mm; /* A4 height minus padding */
   box-sizing: border-box;
 }
 
-/* Watermark Style */
+/* Watermark Style - Single centered watermark */
 .permit-content::before {
   content: "";
   background-image: url('/logo_docs.png');
-  background-size: 300px 300px;
+  background-size: 500px 500px;
   background-repeat: no-repeat;
   background-position: center center;
-  opacity: 0.05;
+  opacity: 0.25;
   position: absolute;
   top: 50%;
   left: 50%;
-  width: 400px;
-  height: 400px;
+  width: 500px;
+  height: 500px;
   transform: translate(-50%, -50%);
-  z-index: 0;
-  pointer-events: none;
-}
-
-/* Additional watermark for better coverage */
-.permit-content::after {
-  content: "";
-  background-image: url('/logo_docs.png');
-  background-size: 200px 200px;
-  background-repeat: repeat;
-  background-position: center center;
-  opacity: 0.02;
-  position: absolute;
-  top: 0;
-  left: 0;
-  bottom: 0;
-  right: 0;
   z-index: 0;
   pointer-events: none;
 }
@@ -237,7 +220,7 @@
 }
 
 .logo-placeholder {
-  width: 120px;
+  width: 150px;
   margin-right: 20px;
   text-align: center;
 }
@@ -245,8 +228,8 @@
 .logo {
   width: 100%;
   height: auto;
-  border: 1px solid #ddd;
-  padding: 5px;
+  border: 2px solid #000;
+  padding: 8px;
 }
 
 .logo-text {

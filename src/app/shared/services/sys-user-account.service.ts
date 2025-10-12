@@ -23,4 +23,18 @@ export class SysUserAccountService extends CrudService<SysUserAccount> {
     const response = await this.apiService.api<{count: number}>('GET', '/sys-user-accounts/count');
     return response.count;
   }
+
+  async changeMyPassword(currentPassword: string, newPassword: string): Promise<SysUserAccount> {
+    return await this.apiService.api<SysUserAccount>('PUT', '/sys-user-accounts/me/change-password', {
+      currentPassword,
+      password: newPassword
+    });
+  }
+
+  async updateMyProfile(username?: string, emailAddress?: string): Promise<SysUserAccount> {
+    return await this.apiService.api<SysUserAccount>('PUT', '/sys-user-accounts/me/update-profile', {
+      username,
+      emailAddress
+    });
+  }
 }

@@ -3,6 +3,7 @@ import {CoreApplicationDocument} from "../../../shared/schema/core-application-d
 import {NotificationService} from "../../../shared/services/notification.service";
 import {CoreApplicationDocumentService} from "../../../shared/services/core-application-document.service";
 import {ActivatedRoute, Router} from "@angular/router";
+import {AuthService} from "../../../shared/services/auth.service";
 import {NgFor, NgIf} from "@angular/common";
 import {MatIcon} from "@angular/material/icon";
 import {MatCard, MatCardActions, MatCardContent, MatCardHeader, MatCardSubtitle, MatCardTitle} from "@angular/material/card";
@@ -79,16 +80,16 @@ export class ApplicationDocumentsComponent  extends CustomTableVars implements O
 
   // Filter properties
   searchTerm: string = '';
-  selectedCategories: string[] = [];
-  selectedFileTypes: string[] = [];
+  selectedLicenseTypes: string[] = [];
+  selectedStatuses: string[] = [];
   selectedDateRanges: string[] = [];
   customStartDate: Date | null = null;
   customEndDate: Date | null = null;
   showFiltersDropdown: boolean = false;
 
   // Filter options
-  categories: string[] = ['Identity', 'Financial', 'Technical', 'Legal', 'Environmental'];
-  fileTypes: string[] = ['Documents', 'Images', 'Videos', 'Archives'];
+  licenseTypes: string[] = [];
+  applicationStatuses: string[] = [];
   dateRanges: string[] = ['Today', 'This Week', 'This Month', 'This Year'];
   cols: TableColumn[] = [
     {name: 'Application ID', dataKey:'application.id', position:'left', isSortable: true},
@@ -106,8 +107,14 @@ export class ApplicationDocumentsComponent  extends CustomTableVars implements O
               private route: ActivatedRoute,
               private router: Router,
               private notificationService: NotificationService,
-              private dialog: MatDialog) {
+              private dialog: MatDialog,
+              private authService: AuthService) {
     super();
+  }
+
+  isApplicant(): boolean {
+    const currentUser = this.authService.getCurrentUser();
+    return currentUser?.sysUserGroup?.name?.toLowerCase() === 'applicant';
   }
   ngOnInit(): void {
     this.loadData();
@@ -119,6 +126,7 @@ export class ApplicationDocumentsComponent  extends CustomTableVars implements O
       this.data = res.data || [];
       this.filteredData = [...this.data];
       this.totalRows = res.count;
+      this.extractFilterOptions();
       this.applyFilters();
     }).catch(error => {
       console.error('Error loading documents:', error);
@@ -126,6 +134,13 @@ export class ApplicationDocumentsComponent  extends CustomTableVars implements O
     }).finally(() => {
       this.isLoading = false;
     });
+  }
+
+  extractFilterOptions() {
+    // Extract unique license types
+    this.licenseTypes = [...new Set(this.data.map(doc => doc.licenseType?.name).filter(Boolean))];
+    // Extract unique application statuses
+    this.applicationStatuses = [...new Set(this.data.map(doc => doc.applicationStatus?.name).filter(Boolean))];
   }
   action(obj:{action: string, row: any}) {
     const element: CoreApplicationDocument = obj.row as CoreApplicationDocument;
@@ -274,23 +289,23 @@ export class ApplicationDocumentsComponent  extends CustomTableVars implements O
     this.filteredData = this.data.filter(document => {
       // Search term filter
       const matchesSearch = !this.searchTerm ||
-        document.documentUrl.toLowerCase().includes(this.searchTerm.toLowerCase()) ||
-        document.coreLicenseApplication?.id.toString().includes(this.searchTerm.toLowerCase());
+        document.licenseType?.name?.toLowerCase().includes(this.searchTerm.toLowerCase()) ||
+        document.application?.id?.toString().includes(this.searchTerm.toLowerCase()) ||
+        document.applicant?.firstName?.toLowerCase().includes(this.searchTerm.toLowerCase()) ||
+        document.applicant?.lastName?.toLowerCase().includes(this.searchTerm.toLowerCase());
 
-      // Category filter
-      const matchesCategory = this.selectedCategories.length === 0 ||
-        this.selectedCategories.some(cat =>
-          document.coreDocumentCategory?.name?.toLowerCase() === cat.toLowerCase()
-        );
+      // License type filter
+      const matchesLicenseType = this.selectedLicenseTypes.length === 0 ||
+        this.selectedLicenseTypes.includes(document.licenseType?.name);
 
-      // File type filter
-      const matchesFileType = this.selectedFileTypes.length === 0 ||
-        this.selectedFileTypes.some(type => this.matchesFileTypeCategory(document.documentUrl, type));
+      // Status filter
+      const matchesStatus = this.selectedStatuses.length === 0 ||
+        this.selectedStatuses.includes(document.applicationStatus?.name);
 
       // Date range filter
       const matchesDateRange = this.matchesDateFilter(document.dateCreated);
 
-      return matchesSearch && matchesCategory && matchesFileType && matchesDateRange;
+      return matchesSearch && matchesLicenseType && matchesStatus && matchesDateRange;
     });
   }
 
@@ -387,22 +402,22 @@ export class ApplicationDocumentsComponent  extends CustomTableVars implements O
   }
 
 
-  toggleCategory(category: string) {
-    const index = this.selectedCategories.indexOf(category);
+  toggleLicenseType(licenseType: string) {
+    const index = this.selectedLicenseTypes.indexOf(licenseType);
     if (index > -1) {
-      this.selectedCategories.splice(index, 1);
+      this.selectedLicenseTypes.splice(index, 1);
     } else {
-      this.selectedCategories.push(category);
+      this.selectedLicenseTypes.push(licenseType);
     }
     this.applyFilters();
   }
 
-  toggleFileType(fileType: string) {
-    const index = this.selectedFileTypes.indexOf(fileType);
+  toggleStatus(status: string) {
+    const index = this.selectedStatuses.indexOf(status);
     if (index > -1) {
-      this.selectedFileTypes.splice(index, 1);
+      this.selectedStatuses.splice(index, 1);
     } else {
-      this.selectedFileTypes.push(fileType);
+      this.selectedStatuses.push(status);
     }
     this.applyFilters();
   }
@@ -417,12 +432,12 @@ export class ApplicationDocumentsComponent  extends CustomTableVars implements O
     this.applyFilters();
   }
 
-  isCategorySelected(category: string): boolean {
-    return this.selectedCategories.includes(category);
+  isLicenseTypeSelected(licenseType: string): boolean {
+    return this.selectedLicenseTypes.includes(licenseType);
   }
 
-  isFileTypeSelected(fileType: string): boolean {
-    return this.selectedFileTypes.includes(fileType);
+  isStatusSelected(status: string): boolean {
+    return this.selectedStatuses.includes(status);
   }
 
   isDateRangeSelected(dateRange: string): boolean {
@@ -546,8 +561,8 @@ export class ApplicationDocumentsComponent  extends CustomTableVars implements O
 
   clearFilters() {
     this.searchTerm = '';
-    this.selectedCategories = [];
-    this.selectedFileTypes = [];
+    this.selectedLicenseTypes = [];
+    this.selectedStatuses = [];
     this.selectedDateRanges = [];
     this.customStartDate = null;
     this.customEndDate = null;
@@ -555,19 +570,19 @@ export class ApplicationDocumentsComponent  extends CustomTableVars implements O
   }
 
   getActiveFiltersCount(): number {
-    let count = this.selectedCategories.length + this.selectedFileTypes.length + this.selectedDateRanges.length;
+    let count = this.selectedLicenseTypes.length + this.selectedStatuses.length + this.selectedDateRanges.length;
     if (this.customStartDate || this.customEndDate) {
       count++;
     }
     return count;
   }
 
-  getCategoryFiltersCount(): number {
-    return this.selectedCategories.length;
+  getLicenseTypeFiltersCount(): number {
+    return this.selectedLicenseTypes.length;
   }
 
-  getFileTypeFiltersCount(): number {
-    return this.selectedFileTypes.length;
+  getStatusFiltersCount(): number {
+    return this.selectedStatuses.length;
   }
 
   getDateFiltersCount(): number {

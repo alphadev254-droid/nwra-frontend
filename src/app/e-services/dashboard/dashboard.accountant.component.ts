@@ -41,7 +41,21 @@ Chart.register(...registerables);
       </div>
 
       <!-- Key Metrics Cards -->
-      <div *ngIf="!loading" class="metrics-grid grid gap-1 md:grid-cols-4">
+      <div *ngIf="!loading" class="metrics-grid grid gap-1 md:grid-cols-5">
+        <mat-card class="metric-card info">
+          <mat-card-content>
+            <div class="metric-content">
+              <div class="metric-icon">
+                <mat-icon>assignment</mat-icon>
+              </div>
+              <div class="metric-details">
+                <h2>{{ totalApplicationsWorkedOn | number }}</h2>
+                <p>Applications Handled</p>
+              </div>
+            </div>
+          </mat-card-content>
+        </mat-card>
+
         <mat-card class="metric-card primary">
           <mat-card-content>
             <div class="metric-content">
@@ -212,6 +226,7 @@ export class DashboardAccountantComponent implements OnInit {
   currentUser: any;
   loading = true;
 
+  totalApplicationsWorkedOn: number = 0;
   monthlyRevenue: number = 0;
   pendingPayments: number = 0;
   pendingPaymentsCount: number = 0;
@@ -269,6 +284,7 @@ export class DashboardAccountantComponent implements OnInit {
     console.log('Processing accountant data:', data);
 
     if (data) {
+      this.totalApplicationsWorkedOn = data.totalApplicationsWorkedOn || 0;
       this.monthlyRevenue = data.monthlyRevenue || 0;
       this.pendingPayments = data.pendingPayments || 0;
       this.pendingPaymentsCount = data.pendingPaymentsCount || 0;

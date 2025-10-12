@@ -424,10 +424,13 @@
                     <div class="schedule-review-header">
                         <h4 class="text-lg font-semibold mb-4">
                             <mat-icon>schedule</mat-icon>
-                            Check Schedule for Recommended Applications
+                            <span *ngIf="currentUserRole === 'senior_licensing_officer'">Review Assessment Data</span>
+                            <span *ngIf="currentUserRole !== 'senior_licensing_officer'">Check Schedule for Recommended Applications</span>
                         </h4>
-                        <p class="text-gray-600 mb-4">Review the recommended schedule and assessment details before
-                            forwarding to DRS.</p>
+                        <p class="text-gray-600 mb-4">
+                            <span *ngIf="currentUserRole === 'senior_licensing_officer'">Review the assessment details before forwarding to Manager.</span>
+                            <span *ngIf="currentUserRole !== 'senior_licensing_officer'">Review the recommended schedule and assessment details before forwarding to DRS.</span>
+                        </p>
                     </div>
 
                     <div class="assessment-summary bg-gray-50 p-3 rounded mb-4">
@@ -464,8 +467,8 @@
                         </div>
                     </div>
 
-                    <!-- License Fee Input Section -->
-                    <div class="license-fee-section bg-blue-50 p-4 rounded mb-4 border border-blue-200">
+                    <!-- License Fee Input Section - Only for Managers -->
+                    <div *ngIf="currentUserRole !== 'senior_licensing_officer'" class="license-fee-section bg-blue-50 p-4 rounded mb-4 border border-blue-200">
                         <h5 class="font-medium mb-3 text-blue-900 flex items-center gap-2">
                             <mat-icon class="text-blue-600">attach_money</mat-icon>
                             Set License Fee
@@ -508,10 +511,13 @@
                     </div>
 
                     <div class="form-group mb-4">
-                        <label class="block text-sm font-medium mb-2">Schedule Review Comments:</label>
+                        <label class="block text-sm font-medium mb-2">
+                            <span *ngIf="currentUserRole === 'senior_licensing_officer'">Assessment Review Comments:</span>
+                            <span *ngIf="currentUserRole !== 'senior_licensing_officer'">Schedule Review Comments:</span>
+                        </label>
                         <textarea
                                 [(ngModel)]="licenseOfficerComment"
-                                placeholder="Enter your schedule review comments..."
+                                [placeholder]="currentUserRole === 'senior_licensing_officer' ? 'Enter your assessment review comments...' : 'Enter your schedule review comments...'"
                                 rows="3"
                                 class="w-full p-2 border rounded">
                         </textarea>
@@ -531,7 +537,8 @@
                                 [disabled]="isProcessingAction"
                                 class="flex-1 bg-green-500 text-white px-4 py-2 rounded hover:bg-green-600 disabled:opacity-50">
                             <mat-icon>check</mat-icon>
-                            <span *ngIf="!isProcessingAction">Approve for DRS Authorisation</span>
+                            <span *ngIf="!isProcessingAction && currentUserRole === 'senior_licensing_officer'">Approve & Forward to Manager</span>
+                            <span *ngIf="!isProcessingAction && currentUserRole !== 'senior_licensing_officer'">Approve for DRS Authorisation</span>
                             <span *ngIf="isProcessingAction">Processing...</span>
                         </button>
                     </div>

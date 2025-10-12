@@ -1,0 +1,54 @@
+<form [formGroup]="profileForm" (ngSubmit)="updateProfile()" class="profile-form">
+  <div class="form-fields">
+    <!-- Username Field -->
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Username</mat-label>
+      <input matInput
+             formControlName="username"
+             placeholder="Enter your username"
+             autocomplete="username">
+      <mat-icon matPrefix>person</mat-icon>
+      <mat-error *ngIf="form['username'].hasError('required')">
+        Username is required
+      </mat-error>
+      <mat-error *ngIf="form['username'].hasError('minlength')">
+        Username must be at least 3 characters
+      </mat-error>
+      <mat-error *ngIf="form['username'].hasError('usernameExists')">
+        Username already exists
+      </mat-error>
+    </mat-form-field>
+
+    <!-- Email Field -->
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Email Address</mat-label>
+      <input matInput
+             type="email"
+             formControlName="emailAddress"
+             placeholder="Enter your email"
+             autocomplete="email">
+      <mat-icon matPrefix>email</mat-icon>
+      <mat-error *ngIf="form['emailAddress'].hasError('required')">
+        Email is required
+      </mat-error>
+      <mat-error *ngIf="form['emailAddress'].hasError('email')">
+        Please enter a valid email address
+      </mat-error>
+      <mat-error *ngIf="form['emailAddress'].hasError('emailExists')">
+        Email already exists
+      </mat-error>
+    </mat-form-field>
+  </div>
+
+  <!-- Submit Button -->
+  <div class="form-actions">
+    <button mat-raised-button
+            color="primary"
+            type="submit"
+            [disabled]="disableSubmit || profileForm.invalid || !profileForm.dirty || isUpdating">
+      <mat-icon *ngIf="!isUpdating">save</mat-icon>
+      <mat-spinner *ngIf="isUpdating" diameter="20" class="button-spinner"></mat-spinner>
+      {{ isUpdating ? 'Updating...' : 'Update Profile' }}
+    </button>
+  </div>
+</form>

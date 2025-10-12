@@ -22,6 +22,7 @@ export class ChangePasswordComponent implements OnInit {
   passwordForm!: FormGroup;
   userAccount: SysUserAccount;
   disableSubmit!: boolean;
+  isUpdating: boolean = false;
   hideCurrentPassword: boolean;
   hideNewPassword: boolean;
   hideConfirmPassword: boolean;
@@ -41,14 +42,7 @@ export class ChangePasswordComponent implements OnInit {
     this.userAccount = this.dataService.get('userAccount');
     // password form
     this.passwordForm = this.builder.group({
-        password: [
-          null,
-          {
-            validators: [Validators.required],
-            asyncValidators: [this.validationService.verifyPassword.bind(this)],
-            updateOn: 'blur'
-          }
-        ],
+        password: [null, [Validators.required]],
         newPassword: [null, [Validators.required, this.validationService.passwordStrengthValidator()]],
         confirmPassword: [null, Validators.required],
       }, {
@@ -70,11 +64,26 @@ export class ChangePasswordComponent implements OnInit {
     if (this.passwordForm.invalid) {
       return;
     }
-    await this.userAccountService.update({id: this.userAccount.id,
-      password: this.form['newPassword'].value}).then( () => {
+
+    // Show spinner/submitting state
+    this.isUpdating = true;
+    this.spinnerService.show();
+
+    await this.userAccountService.changeMyPassword(
+      this.form['password'].value,
+      this.form['newPassword'].value
+    ).then(() => {
+      this.isUpdating = false;
+      this.spinnerService.hide();
       this.notificationService.success('Success', 'Password changed successfully');
-    }, () => {
-      //error
+      // Reset form after successful password change
+      this.passwordForm.reset();
+    }, (error) => {
+      this.isUpdating = false;
+      this.spinnerService.hide();
+      // Show error message to user
+      const errorMessage = error?.error?.message || 'Failed to change password. Please try again.';
+      this.notificationService.error('Error', errorMessage);
     });
   }
 }

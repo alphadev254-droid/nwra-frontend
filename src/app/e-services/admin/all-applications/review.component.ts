@@ -367,17 +367,34 @@ export class RevisionRequestDialogComponent {
           </span>
                 </button>
 
+                <!-- License Officer: Complete Assessment -->
                 <button
-                        *ngIf="applicationData.status == 'FIELD_ASSESSMENT_APPROVED'"
+                        *ngIf="applicationData.status == 'FIELD_ASSESSMENT_APPROVED' && isLicenseOfficer()"
                         mat-stroked-button
                         (click)="openAssessmentDialog()"
                         [disabled]="loadingReview"
                         class="bg-sky-600 !hover:bg-sky-700 disabled:bg-sky-400 text-white cursor-pointer px-6 py-3 rounded-sm font-medium transition-colors duration-200 flex items-center gap-2"
                 >
                     <span class="flex items-center gap-1" *ngIf="!loadingReview">
-                        
                         <mat-icon>assignment</mat-icon>
                         Complete Assessment</span>
+                </button>
+
+                <!-- Senior License Officer: Approve Assessment -->
+                <button
+                        *ngIf="applicationData.status == 'FIELD_ASSESSMENT_APPROVED' && isSeniorLicenseOfficer()"
+                        mat-stroked-button
+                        (click)="startReview()"
+                        [disabled]="loadingReview"
+                        class="bg-green-600 !hover:bg-green-700 disabled:bg-green-400 text-white cursor-pointer px-6 py-3 rounded-sm font-medium transition-colors duration-200 flex items-center gap-2"
+                >
+                    <span class="flex items-center gap-1" *ngIf="!loadingReview">
+                        <mat-icon>check_circle</mat-icon>
+                        Approve Assessment</span>
+                    <span *ngIf="loadingReview" class="flex items-center gap-2">
+            <div class="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent"></div>
+            Starting Review...
+          </span>
                 </button>
             </div>
 
@@ -386,20 +403,68 @@ export class RevisionRequestDialogComponent {
                 <!-- Review Header -->
                 <div class="bg-gradient-to-b from-sky-200 to-transparent text-sky-800 flex justify-between items-center">
                     <h5 class="text-md font-semibold flex items-center gap-2">
-                        🔍 Application Review
+                        <span *ngIf="!isSeniorLicenseOfficer()">🔍 Application Review</span>
+                        <span *ngIf="isSeniorLicenseOfficer()">✅ Assessment Approval</span>
                     </h5>
                 </div>
 
+                <!-- Senior License Officer Assessment Approval UI -->
+                <div *ngIf="isSeniorLicenseOfficer() && applicationData.status == 'FIELD_ASSESSMENT_APPROVED'" class="p-6">
+                    <div class="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6">
+                        <h3 class="text-lg font-semibold text-blue-800 mb-2">Assessment Review</h3>
+                        <p class="text-blue-700 mb-4">
+                            The field assessment has been approved by manager..
+                        </p>
+                        <div class="text-sm text-blue-600">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="font-medium">Application ID:</span>
+                                <span class="font-mono">{{ applicationData?.id }}</span>
+                            </div>
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="font-medium">Applicant:</span>
+                                <span>{{ applicationData?.applicantName }}</span>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="font-medium">Status:</span>
+                                <span class="bg-blue-100 px-2 py-1 rounded-full">{{ applicationData?.status }}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col gap-3">
+                        <button
+                                mat-stroked-button
+                                (click)="continueAnyway()"
+                                [disabled]="loadingContinue"
+                                class="px-4 py-2 border-green-600 text-green-600 hover:bg-green-50 disabled:opacity-50 disabled:cursor-not-allowed font-medium transition-colors duration-200 flex items-center justify-center gap-2"
+                        >
+                            <span class="text-sm">{{ loadingContinue ? 'Processing...' : 'Approve Field Assessment' }}</span>
+                            <div *ngIf="loadingContinue" class="animate-spin rounded-full h-4 w-4 border-2 border-green-600 border-t-transparent"></div>
+                            <mat-icon *ngIf="!loadingContinue" class="text-sm">check_circle</mat-icon>
+                        </button>
+                        <button
+                                mat-stroked-button
+                                (click)="handleReferBack()"
+                                [disabled]="loadingRevision"
+                                class="px-4 py-2 border-orange-500 text-orange-600 hover:bg-orange-50 disabled:opacity-50 disabled:cursor-not-allowed font-medium transition-colors duration-200 flex items-center justify-center gap-2"
+                        >
+                            <div *ngIf="loadingRevision" class="animate-spin rounded-full h-4 w-4 border-2 border-orange-600 border-t-transparent"></div>
+                            <mat-icon *ngIf="!loadingRevision" class="text-sm">assignment_return</mat-icon>
+                            <span class="text-sm">{{ loadingRevision ? 'Referring Back...' : 'Refer Back ' }}</span>
+                        </button>
+                    </div>
+                </div>
+
                 <!-- Loading State -->
-                <div *ngIf="loadingReview" class="pt-3 text-center">
+                <div *ngIf="loadingReview && !(isSeniorLicenseOfficer() && applicationData.status == 'FIELD_ASSESSMENT_APPROVED')" class="pt-3 text-center">
                     <div class="flex flex-col items-center gap-4">
                         <div class="animate-spin rounded-full h-12 w-12 border-4 border-sky-600 border-t-transparent"></div>
                         <span class="text-gray-600 text-lg">Loading application details...</span>
                     </div>
                 </div>
 
-                <!-- Review Content -->
-                <div *ngIf="!loadingReview && applicationReviewData" class="">
+                <!-- Detailed Review Content (for License Officers and Managers) -->
+                <div *ngIf="!loadingReview && applicationReviewData && !(isSeniorLicenseOfficer() && applicationData.status == 'FIELD_ASSESSMENT_APPROVED')" class="">
                     <!-- Validation Summary -->
                     <div class="mb-6 p-3 bg-gray-white rounded-lg border border-gray-200">
                         <div class="flex flex-wrap gap-2 justify-center items-center">
@@ -1328,5 +1393,22 @@ NWRA License Application System`;
         } else {
             return field.isRequired ? 'bg-red-100 text-red-800' : 'bg-yellow-100 text-yellow-800';
         }
+    }
+
+    isLicenseOfficer(): boolean {
+        // Check if current user is a license officer
+        const userAccount = JSON.parse(localStorage.getItem('userAccount')|| '{}');
+        return userAccount.sysUserGroup.name.includes('licensing_officer') && !userAccount.sysUserGroup.name.includes('senior');
+    }
+
+    isSeniorLicenseOfficer(): boolean {
+        // Check if current user is a senior license officer
+        const userAccount = JSON.parse(localStorage.getItem('userAccount')|| '{}');
+        return userAccount.sysUserGroup.name.includes('senior_licensing_officer') || userAccount.sysUserGroup.name.includes('senior licensing officer');
+    }
+
+    handleReferBack(): void {
+        this.loadingRevision = true;
+        this.onReferBack.emit();
     }
 }

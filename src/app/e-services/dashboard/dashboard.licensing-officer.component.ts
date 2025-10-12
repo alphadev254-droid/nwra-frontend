@@ -47,8 +47,8 @@ Chart.register(...registerables);
                 <mat-icon>assignment</mat-icon>
               </div>
               <div class="metric-details">
-                <h2>{{ dashboardData.pendingReview | number }}</h2>
-                <p>Pending Review</p>
+                <h2>{{ dashboardData.totalApplicationsWorkedOn | number }}</h2>
+                <p>Applications Handled</p>
               </div>
             </div>
           </mat-card-content>
@@ -61,8 +61,8 @@ Chart.register(...registerables);
                 <mat-icon>pending</mat-icon>
               </div>
               <div class="metric-details">
-                <h2>{{ dashboardData.pendingTechnicalReview | number }}</h2>
-                <p>Technical Review</p>
+                <h2>{{ dashboardData.submitted | number }}</h2>
+                <p>Submitted</p>
               </div>
             </div>
           </mat-card-content>
@@ -75,8 +75,8 @@ Chart.register(...registerables);
                 <mat-icon>check_circle</mat-icon>
               </div>
               <div class="metric-details">
-                <h2>{{ dashboardData.documentsToVerify | number }}</h2>
-                <p>Documents to Verify</p>
+                <h2>{{ dashboardData.fieldAssessmentApproved | number }}</h2>
+                <p>Field Assessment Approved</p>
               </div>
             </div>
           </mat-card-content>
@@ -136,13 +136,13 @@ export class DashboardLicensingOfficerComponent implements OnInit {
   currentUser: any;
   loading: boolean = true;
   recentApplications: any[] = [];
-  applicationsByType: any[] = [];
-  chart: any;
+  applicationsByType: any = {};
+  charts: any = {};
   
   dashboardData = {
-    pendingReview: 0,
-    pendingTechnicalReview: 0,
-    documentsToVerify: 0
+    totalApplicationsWorkedOn: 0,
+    submitted: 0,
+    fieldAssessmentApproved: 0
   };
 
   constructor(
@@ -179,26 +179,27 @@ export class DashboardLicensingOfficerComponent implements OnInit {
 
   processDashboardData(data: any) {
     if (data) {
-      this.dashboardData.pendingReview = data.pendingReview || 0;
-      this.dashboardData.pendingTechnicalReview = data.pendingTechnicalReview || 0;
-      this.dashboardData.documentsToVerify = data.documentsToVerify || 0;
+      this.dashboardData.totalApplicationsWorkedOn = data.totalApplicationsWorkedOn || 0;
+      this.dashboardData.submitted = data.submitted || 0;
+      this.dashboardData.fieldAssessmentApproved = data.fieldAssessmentApproved || 0;
       this.recentApplications = data.recentApplications || [];
-      this.applicationsByType = data.applicationsByType || [];
+      this.applicationsByType = data.applicationsByType || {};
     }
   }
 
   loadFallbackData() {
     this.dashboardData = {
-      pendingReview: 0,
-      pendingTechnicalReview: 0,
-      documentsToVerify: 0
+      totalApplicationsWorkedOn: 0,
+      submitted: 0,
+      fieldAssessmentApproved: 0
     };
     this.recentApplications = [];
-    this.applicationsByType = [];
+    this.applicationsByType = {};
   }
 
   getTotalApplicationsByType(): number {
-    return this.applicationsByType.reduce((total, item) => total + (item[1] || 0), 0);
+    const values = Object.values(this.applicationsByType) as number[];
+    return values.reduce((total, count) => total + (count || 0), 0);
   }
 
   navigateToTasks() {
@@ -211,12 +212,14 @@ export class DashboardLicensingOfficerComponent implements OnInit {
 
   createChart() {
     const ctx = document.getElementById('applicationsTypeChart') as HTMLCanvasElement;
-    if (!ctx || this.applicationsByType.length === 0) return;
-    
-    const labels = this.applicationsByType.map(item => item[0]);
-    const data = this.applicationsByType.map(item => item[1]);
-    
-    this.chart = new Chart(ctx, {
+    if (!ctx) return;
+
+    const labels = Object.keys(this.applicationsByType);
+    const data = Object.values(this.applicationsByType);
+
+    if (labels.length === 0) return;
+
+    this.charts.type = new Chart(ctx, {
       type: 'doughnut',
       data: {
         labels: labels,
@@ -224,7 +227,7 @@ export class DashboardLicensingOfficerComponent implements OnInit {
           data: data,
           backgroundColor: [
             '#FF6384',
-            '#36A2EB', 
+            '#36A2EB',
             '#FFCE56',
             '#4BC0C0',
             '#9966FF',
@@ -244,8 +247,8 @@ export class DashboardLicensingOfficerComponent implements OnInit {
   }
 
   ngOnDestroy() {
-    if (this.chart) {
-      this.chart.destroy();
-    }
+    Object.values(this.charts).forEach((chart: any) => {
+      if (chart) chart.destroy();
+    });
   }
 }

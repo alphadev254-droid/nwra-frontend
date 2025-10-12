@@ -193,26 +193,7 @@ export class DataService {
         }
       ]
     },
-    {
-      id: 'approvals-core',
-      text: 'Approvals',
-      icon: 'checklist',
-      link: '/approvals',
-      children: [
-        {
-          id: 'new-approvals',
-          text: 'New approvals',
-          icon: 'mark_email_unread',
-          link: '/approvals/new-approvals'
-        },
-        {
-          id: 'recent-approvals',
-          text: 'Recent approvals',
-          icon: 'history',
-          link: '/approvals/recent-approvals'
-        }
-      ]
-    },
+
     {
       id: 'configurations-core',
       text: 'System configurations',

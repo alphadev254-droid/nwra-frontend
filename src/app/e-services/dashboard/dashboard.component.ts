@@ -5,20 +5,22 @@ import { Router } from '@angular/router';
 import {DashboardApplicantComponent} from './dashboard.applicant.component';
 import {DashboardAdminComponent} from './dashboard.admin.component';
 import {DashboardDrsComponent} from './dashboard.drs.component';
+import {DashboardCeoComponent} from './dashboard.ceo.component';
 import {DashboardLicensingManagerComponent} from './dashboard.licensing-manager.component';
 import {DashboardLicensingOfficerComponent} from './dashboard.licensing-officer.component';
 import {DashboardAccountantComponent} from './dashboard.accountant.component';
+import {DashboardSeniorLicensingOfficerComponent} from './dashboard.senior-licensing-officer.component';
 
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [CommonModule, DashboardApplicantComponent, DashboardAdminComponent, DashboardDrsComponent, DashboardLicensingManagerComponent, DashboardLicensingOfficerComponent, DashboardAccountantComponent],
+  imports: [CommonModule, DashboardApplicantComponent, DashboardAdminComponent, DashboardDrsComponent, DashboardCeoComponent, DashboardLicensingManagerComponent, DashboardLicensingOfficerComponent, DashboardAccountantComponent, DashboardSeniorLicensingOfficerComponent],
   template: `
     @if (userRole == 'applicant') {
       <app-dashboard-applicant/>
     }
     @else if (userRole == 'ceo') {
-      <app-dashboard-applicant/>
+      <app-dashboard-ceo/>
     }@else if (userRole == 'drs') {
       <app-dashboard-drs/>
     }@else if (userRole == 'admin') {
@@ -27,6 +29,8 @@ import {DashboardAccountantComponent} from './dashboard.accountant.component';
       <app-dashboard-licensing-manager/>
     }@else if (userRole == 'licensing_officer') {
       <app-dashboard-licensing-officer/>
+    }@else if (userRole == 'senior_licensing_officer') {
+      <app-dashboard-senior-licensing-officer/>
     }@else if (userRole == 'accountant') {
       <app-dashboard-accountant/>
     }

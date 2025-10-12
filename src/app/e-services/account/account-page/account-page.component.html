@@ -24,48 +24,25 @@
       <!-- Content Area -->
       <div class="content-area">
         <div class="content-card">
-          <!-- Change Password Tab -->
+          <!-- Edit Profile Tab -->
           <div *ngIf="activeTab === 0" class="tab-content">
+            <div class="content-header">
+              <h3>Edit Profile</h3>
+              <p>Update your username and email address</p>
+            </div>
+            <div class="content-body">
+              <app-edit-profile></app-edit-profile>
+            </div>
+          </div>
+
+          <!-- Change Password Tab -->
+          <div *ngIf="activeTab === 1" class="tab-content">
             <div class="content-header">
               <h3>Change Password</h3>
               <p>Update your password to keep your account secure</p>
             </div>
             <div class="content-body">
               <app-change-password></app-change-password>
-            </div>
-          </div>
-
-          <!-- Notifications Tab -->
-          <div *ngIf="activeTab === 1" class="tab-content">
-            <div class="content-header">
-              <h3>Notification Settings</h3>
-              <p>Choose what notifications you want to receive</p>
-            </div>
-            <div class="content-body">
-              <div class="settings-group">
-                <h4>Email Notifications</h4>
-                <div class="setting-item">
-                  <div class="setting-info">
-                    <span class="setting-title">Application Updates</span>
-                    <span class="setting-desc">Get notified when your application status changes</span>
-                  </div>
-                  <mat-slide-toggle color="primary"></mat-slide-toggle>
-                </div>
-                <div class="setting-item">
-                  <div class="setting-info">
-                    <span class="setting-title">Payment Notifications</span>
-                    <span class="setting-desc">Receive alerts about payment confirmations and issues</span>
-                  </div>
-                  <mat-slide-toggle color="primary"></mat-slide-toggle>
-                </div>
-                <div class="setting-item">
-                  <div class="setting-info">
-                    <span class="setting-title">System Alerts</span>
-                    <span class="setting-desc">Important system maintenance and updates</span>
-                  </div>
-                  <mat-slide-toggle color="primary"></mat-slide-toggle>
-                </div>
-              </div>
             </div>
           </div>
 
@@ -83,7 +60,6 @@
                     <mat-label>Language</mat-label>
                     <mat-select value="en">
                       <mat-option value="en">English</mat-option>
-                      <mat-option value="ny">Chichewa</mat-option>
                     </mat-select>
                   </mat-form-field>
                   

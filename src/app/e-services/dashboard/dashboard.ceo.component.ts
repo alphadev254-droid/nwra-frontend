@@ -65,8 +65,8 @@ Chart.register(...registerables);
                 <mat-icon>verified</mat-icon>
               </div>
               <div class="metric-details">
-                <h2>{{ dashboardData.totalPermits | number }}</h2>
-                <p>Total Permits</p>
+                <h2>{{ dashboardData.totalLicenses | number }}</h2>
+                <p>Total Licenses</p>
               </div>
             </div>
           </mat-card-content>
@@ -90,11 +90,11 @@ Chart.register(...registerables);
           <mat-card-content>
             <div class="metric-content">
               <div class="metric-icon">
-                <mat-icon>pending</mat-icon>
+                <mat-icon>warning</mat-icon>
               </div>
               <div class="metric-details">
-                <h2>{{ dashboardData.pendingCEOApproval | number }}</h2>
-                <p>Pending CEO Approval</p>
+                <h2>{{ dashboardData.expiringIn3Months | number }}</h2>
+                <p>Expiring in 3 Months</p>
               </div>
             </div>
           </mat-card-content>
@@ -104,6 +104,17 @@ Chart.register(...registerables);
       <!-- Charts Section -->
       <div *ngIf="!loading" class="charts-section">
         <div class="charts-grid">
+          <mat-card class="chart-card" *ngIf="monthlyTrends.length > 0">
+            <mat-card-header>
+              <mat-card-title>Monthly Application Trends</mat-card-title>
+            </mat-card-header>
+            <mat-card-content>
+              <div class="chart-container">
+                <canvas id="monthlyTrendsChart"></canvas>
+              </div>
+            </mat-card-content>
+          </mat-card>
+
           <mat-card class="chart-card" *ngIf="yearlyTrends.length > 0">
             <mat-card-header>
               <mat-card-title>Yearly Application Trends</mat-card-title>
@@ -157,7 +168,29 @@ Chart.register(...registerables);
                         </td>
                       </ng-container>
 
+                      <ng-container matColumnDef="fee">
+                        <th mat-header-cell *matHeaderCellDef>License Fee</th>
+                        <td mat-cell *matCellDef="let app">
+                          {{ app[4] ? formatCurrency(app[4]) : 'Not Set' }}
+                        </td>
+                      </ng-container>
 
+                      <ng-container matColumnDef="reason">
+                        <th mat-header-cell *matHeaderCellDef>High Value Reason</th>
+                        <td mat-cell *matCellDef="let app">
+                          <div class="high-value-reason">
+                            <mat-icon *ngIf="app[5] === 'EMERGENCY'" class="text-red-500">priority_high</mat-icon>
+                            <span [class.font-bold]="app[5] === 'EMERGENCY'">{{ app[7] }}</span>
+                          </div>
+                        </td>
+                      </ng-container>
+
+                      <ng-container matColumnDef="status">
+                        <th mat-header-cell *matHeaderCellDef>Status</th>
+                        <td mat-cell *matCellDef="let app">
+                          <mat-chip [color]="getStatusColor(app[6])" selected>{{ app[6] }}</mat-chip>
+                        </td>
+                      </ng-container>
 
                       <tr mat-header-row *matHeaderRowDef="highValueColumns"></tr>
                       <tr mat-row *matRowDef="let row; columns: highValueColumns;"></tr>
@@ -193,22 +226,41 @@ Chart.register(...registerables);
       </div>
     </div>
   `,
-  styleUrls: ['./dashboard.component.scss']
+  styleUrls: ['./dashboard.component.scss'],
+  styles: [`
+    .high-value-reason {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .high-value-reason mat-icon {
+      font-size: 1.25rem;
+      width: 1.25rem;
+      height: 1.25rem;
+    }
+  `]
 })
 export class DashboardCeoComponent implements OnInit {
   currentUser: any;
   loading: boolean = true;
   highValueApplications: any[] = [];
   yearlyTrends: any[] = [];
+  monthlyTrends: any[] = [];
   revenueByType: any[] = [];
   charts: any = {};
-  highValueColumns = ['number', 'applicant', 'type'];
-  
+  highValueColumns = ['number', 'applicant', 'type', 'fee', 'reason', 'status'];
+
   dashboardData = {
     totalApplications: 0,
     totalPermits: 0,
     totalRevenue: 0,
-    pendingCEOApproval: 0
+    totalApplicationsThisMonth: 0,
+    approvedThisMonth: 0,
+    totalLicenses: 0,
+    activeLicenses: 0,
+    expiredLicenses: 0,
+    expiringIn1Month: 0,
+    expiringIn3Months: 0
   };
 
   constructor(
@@ -248,9 +300,16 @@ export class DashboardCeoComponent implements OnInit {
       this.dashboardData.totalApplications = data.totalApplications || 0;
       this.dashboardData.totalPermits = data.totalPermits || 0;
       this.dashboardData.totalRevenue = data.totalRevenue || 0;
-      this.dashboardData.pendingCEOApproval = data.pendingCEOApproval || 0;
+      this.dashboardData.totalApplicationsThisMonth = data.totalApplicationsThisMonth || 0;
+      this.dashboardData.approvedThisMonth = data.approvedThisMonth || 0;
+      this.dashboardData.totalLicenses = data.totalLicenses || 0;
+      this.dashboardData.activeLicenses = data.activeLicenses || 0;
+      this.dashboardData.expiredLicenses = data.expiredLicenses || 0;
+      this.dashboardData.expiringIn1Month = data.expiringIn1Month || 0;
+      this.dashboardData.expiringIn3Months = data.expiringIn3Months || 0;
       this.highValueApplications = data.highValueApplications || [];
       this.yearlyTrends = data.yearlyTrends || [];
+      this.monthlyTrends = data.monthlyTrends || [];
       this.revenueByType = data.revenueByType || [];
     }
   }
@@ -260,10 +319,17 @@ export class DashboardCeoComponent implements OnInit {
       totalApplications: 0,
       totalPermits: 0,
       totalRevenue: 0,
-      pendingCEOApproval: 0
+      totalApplicationsThisMonth: 0,
+      approvedThisMonth: 0,
+      totalLicenses: 0,
+      activeLicenses: 0,
+      expiredLicenses: 0,
+      expiringIn1Month: 0,
+      expiringIn3Months: 0
     };
     this.highValueApplications = [];
     this.yearlyTrends = [];
+    this.monthlyTrends = [];
     this.revenueByType = [];
   }
 
@@ -275,12 +341,46 @@ export class DashboardCeoComponent implements OnInit {
   }
 
   createCharts() {
+    if (this.monthlyTrends.length > 0) {
+      this.createMonthlyTrendsChart();
+    }
     if (this.yearlyTrends.length > 0) {
       this.createYearlyTrendsChart();
     }
     if (this.revenueByType.length > 0) {
       this.createRevenueByTypeChart();
     }
+  }
+
+  createMonthlyTrendsChart() {
+    const ctx = document.getElementById('monthlyTrendsChart') as HTMLCanvasElement;
+    if (!ctx) return;
+
+    const labels = this.monthlyTrends.map((item, index) => `Month ${item[0] || index + 1}`);
+    const data = this.monthlyTrends.map(item => item[1]);
+
+    this.charts.monthlyTrends = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: labels,
+        datasets: [{
+          label: 'Applications',
+          data: data,
+          borderColor: '#4CAF50',
+          backgroundColor: 'rgba(76, 175, 80, 0.1)',
+          tension: 0.4,
+          fill: true
+        }]
+      },
+      options: {
+        responsive: true,
+        scales: {
+          y: {
+            beginAtZero: true
+          }
+        }
+      }
+    });
   }
 
   createYearlyTrendsChart() {
@@ -354,6 +454,15 @@ export class DashboardCeoComponent implements OnInit {
 
   navigateToReports() {
     this.router.navigate(['/reports']);
+  }
+
+  getStatusColor(status: string): string {
+    if (!status) return 'accent';
+    const upperStatus = status.toUpperCase();
+    if (upperStatus.includes('APPROVED')) return 'primary';
+    if (upperStatus.includes('REJECTED')) return 'warn';
+    if (upperStatus.includes('PENDING') || upperStatus.includes('REVIEW')) return 'accent';
+    return 'accent';
   }
 
   ngOnDestroy() {

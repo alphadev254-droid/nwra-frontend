@@ -53,39 +53,39 @@
         <mat-menu #filtersMenu="matMenu" class="filters-menu" xPosition="after" yPosition="below" [overlapTrigger]="false">
           <div class="filters-menu-content" (click)="$event.stopPropagation()">
             <mat-tab-group class="filter-tabs">
-              <!-- Category Tab -->
+              <!-- License Type Tab -->
               <mat-tab>
                 <ng-template mat-tab-label>
-                  <span>Category</span>
-                  <span *ngIf="getCategoryFiltersCount() > 0" class="tab-badge">{{ getCategoryFiltersCount() }}</span>
+                  <span>License Type</span>
+                  <span *ngIf="getLicenseTypeFiltersCount() > 0" class="tab-badge">{{ getLicenseTypeFiltersCount() }}</span>
                 </ng-template>
                 <div class="filter-tab-content">
                   <div class="filter-options">
                     <mat-checkbox
-                      *ngFor="let category of categories"
-                      [checked]="isCategorySelected(category)"
-                      (change)="toggleCategory(category)"
+                      *ngFor="let licenseType of licenseTypes"
+                      [checked]="isLicenseTypeSelected(licenseType)"
+                      (change)="toggleLicenseType(licenseType)"
                       class="filter-checkbox">
-                      {{ category }}
+                      {{ licenseType }}
                     </mat-checkbox>
                   </div>
                 </div>
               </mat-tab>
 
-              <!-- File Type Tab -->
+              <!-- Status Tab -->
               <mat-tab>
                 <ng-template mat-tab-label>
-                  <span>File Type</span>
-                  <span *ngIf="getFileTypeFiltersCount() > 0" class="tab-badge">{{ getFileTypeFiltersCount() }}</span>
+                  <span>Status</span>
+                  <span *ngIf="getStatusFiltersCount() > 0" class="tab-badge">{{ getStatusFiltersCount() }}</span>
                 </ng-template>
                 <div class="filter-tab-content">
                   <div class="filter-options">
                     <mat-checkbox
-                      *ngFor="let fileType of fileTypes"
-                      [checked]="isFileTypeSelected(fileType)"
-                      (change)="toggleFileType(fileType)"
+                      *ngFor="let status of applicationStatuses"
+                      [checked]="isStatusSelected(status)"
+                      (change)="toggleStatus(status)"
                       class="filter-checkbox">
-                      {{ fileType }}
+                      {{ status }}
                     </mat-checkbox>
                   </div>
                 </div>
@@ -258,7 +258,7 @@
           </button>
         </mat-menu>
 
-        <button mat-button (click)="viewBoardMinutes(document)" *ngIf="document.application?.boardMinutesDocument">
+        <button mat-button (click)="viewBoardMinutes(document)" *ngIf="document.application?.boardMinutesDocument && !isApplicant()">
           <mat-icon>gavel</mat-icon>
           Minutes
         </button>
@@ -322,7 +322,7 @@
                   <mat-icon class="submenu-icon">chevron_right</mat-icon>
                 </button>
                 <button mat-menu-item (click)="viewBoardMinutes(document)"
-                        *ngIf="document.application?.boardMinutesDocument">
+                        *ngIf="document.application?.boardMinutesDocument && !isApplicant()">
                   <mat-icon>gavel</mat-icon>
                   <span>Board Minutes</span>
                 </button>

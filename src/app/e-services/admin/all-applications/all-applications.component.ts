@@ -37,13 +37,14 @@ export class AllApplicationsComponent implements OnInit {
     pageSizeOptions: number[] = [10, 25, 50, 100];
 
     // Table configuration
-    displayedColumns: string[] = ['select', 'applicant', 'sourceLocation', 'coordinates', 'purpose', 'licenseType', 'priority', 'status', 'payment', 'assessmentNotes', 'rentalQuantity', 'rentalRate', 'calculatedAnnualRental', 'date', 'actions'];
+    displayedColumns: string[] = ['select', 'applicant', 'source', 'location', 'coordinates', 'purpose', 'licenseType', 'priority', 'status', 'payment', 'assessmentNotes', 'rentalQuantity', 'rentalRate', 'calculatedAnnualRental', 'date', 'actions'];
     selection = new SelectionModel<any>(true, []);
 
     // Filters
     selectedPaymentStatus: string = '';
     selectedLicenseType: string = '';
     selectedApplicationType: string = '';
+    selectedUserRole: string = '';
     searchTerm: string = '';
     selectedApp: any = null;
 
@@ -531,6 +532,7 @@ export class AllApplicationsComponent implements OnInit {
         if (this.selectedPaymentStatus) count++;
         if (this.selectedLicenseType) count++;
         if (this.selectedApplicationType) count++;
+        if (this.selectedUserRole) count++;
         if (this.searchTerm) count++;
         return count;
     }
@@ -778,15 +780,16 @@ export class AllApplicationsComponent implements OnInit {
 
         // Build headers based on filter
         const headers = hasLicenseTypeFilter
-            ? ['Application ID', 'Applicant Name & Address', 'Source & Location', 'Coordinates (UTM)', 'Purpose', 'Priority', 'Rental Quantity (m³/d)', 'Rental Rate (MWK/m³/day)', 'Annual Rental', 'Application Date']
-            : ['Application ID', 'Applicant Name & Address', 'Source & Location', 'Coordinates (UTM)', 'Purpose', 'License Type', 'Priority', 'Rental Quantity (m³/d)', 'Rental Rate (MWK/m³/day)', 'Annual Rental', 'Application Date'];
+            ? ['Applicant Name', 'Address', 'Source', 'Location', 'Coordinates (UTM)', 'Purpose', 'Priority', 'Rental Quantity (m³/d)', 'Annual Rental', 'Application Date']
+            : ['Applicant Name', 'Address', 'Source', 'Location', 'Coordinates (UTM)', 'Purpose', 'License Type', 'Priority', 'Rental Quantity (m³/d)', 'Annual Rental', 'Application Date'];
 
         // Build data rows based on filter
         const csvData = this.filteredApplications.map(app => {
             const baseData = [
-                app.id || 'N/A',
-                this.getApplicantNameAndAddress(app),
-                this.getSourceAndLocation(app),
+                app.applicantName || 'N/A',
+                this.getApplicantAddress(app),
+                this.getSource(app),
+                this.getLocationForExport(app),
                 this.getCoordinates(app),
                 this.getPurpose(app)
             ];
@@ -798,7 +801,6 @@ export class AllApplicationsComponent implements OnInit {
             baseData.push(
                 app.applicationPriority || 'NORMAL',
                 app.assessmentData?.rentalQuantity || 'N/A',
-                app.assessmentData?.rentalRate || 'N/A',
                 app.assessmentData?.calculatedAnnualRental || 'N/A',
                 this.formatDate(app.applicationDate)
             );
@@ -855,27 +857,27 @@ export class AllApplicationsComponent implements OnInit {
             // Build table headers
             const tableHeaders = hasLicenseTypeFilter
                 ? `<tr>
-                    <th>ID</th>
-                    <th>Applicant Name & Address</th>
-                    <th>Source & Location</th>
+                    <th>Applicant Name</th>
+                    <th>Address</th>
+                    <th>Source</th>
+                    <th>Location</th>
                     <th>Coordinates (UTM)</th>
                     <th>Purpose</th>
                     <th>Priority</th>
                     <th>Rental Quantity (m³/d)</th>
-                    <th>Rental Rate (MWK/m³/day)</th>
                     <th>Annual Rental</th>
                     <th>Date</th>
                 </tr>`
                 : `<tr>
-                    <th>ID</th>
-                    <th>Applicant Name & Address</th>
-                    <th>Source & Location</th>
+                    <th>Applicant Name</th>
+                    <th>Address</th>
+                    <th>Source</th>
+                    <th>Location</th>
                     <th>Coordinates (UTM)</th>
                     <th>Purpose</th>
                     <th>License Type</th>
                     <th>Priority</th>
                     <th>Rental Quantity (m³/d)</th>
-                    <th>Rental Rate (MWK/m³/day)</th>
                     <th>Annual Rental</th>
                     <th>Date</th>
                 </tr>`;
@@ -883,9 +885,10 @@ export class AllApplicationsComponent implements OnInit {
             // Build table rows
             const tableRows = this.filteredApplications.map(app => {
                 const baseRow = `
-                    <td>${app.id || 'N/A'}</td>
-                    <td>${this.getApplicantNameAndAddressHTML(app)}</td>
-                    <td>${this.getSourceAndLocationHTML(app)}</td>
+                    <td>${app.applicantName || 'N/A'}</td>
+                    <td>${this.getApplicantAddress(app)}</td>
+                    <td>${this.getSource(app)}</td>
+                    <td>${this.getLocationHTML(app)}</td>
                     <td>${this.getCoordinates(app)}</td>
                     <td>${this.getPurpose(app)}</td>`;
 
@@ -896,7 +899,6 @@ export class AllApplicationsComponent implements OnInit {
                 const remainingRow = `
                     <td>${app.applicationPriority || 'NORMAL'}</td>
                     <td>${app.assessmentData?.rentalQuantity || 'N/A'}</td>
-                    <td>${app.assessmentData?.rentalRate || 'N/A'}</td>
                     <td>${app.assessmentData?.calculatedAnnualRental || 'N/A'}</td>
                     <td>${this.formatDate(app.applicationDate)}</td>`;
 
@@ -1257,6 +1259,91 @@ export class AllApplicationsComponent implements OnInit {
         if (address) result += `<div><strong>Address:</strong> ${address}</div>`;
 
         return result;
+    }
+
+    getSource(app: any): string {
+        try {
+            if (app.applicationMetadata) {
+                const metadata = typeof app.applicationMetadata === 'string' ? JSON.parse(app.applicationMetadata) : app.applicationMetadata;
+                return metadata.waterSourceName ||
+                       metadata.coreWaterSource ||
+                       metadata.waterSource ||
+                       metadata.otherWaterSource ||
+                       metadata.waterSourceDetail || 'N/A';
+            }
+
+            if (app.clientInfo) {
+                const clientInfo = typeof app.clientInfo === 'string' ? JSON.parse(app.clientInfo) : app.clientInfo;
+                return clientInfo.waterSourceName ||
+                       clientInfo.coreWaterSource ||
+                       clientInfo.waterSource || 'N/A';
+            }
+        } catch (e) {
+            console.warn('Failed to parse source data:', e);
+        }
+        return 'N/A';
+    }
+
+    getLocationHTML(app: any): string {
+        let village = 'N/A';
+        let district = 'N/A';
+        let traditionalAuthority = 'N/A';
+
+        try {
+            if (app.locationInfo) {
+                const locationInfo = typeof app.locationInfo === 'string' ? JSON.parse(app.locationInfo) : app.locationInfo;
+                village = locationInfo.village ||
+                         locationInfo.sourceVillage ||
+                         locationInfo.destVillage ||
+                         locationInfo.villageSource || 'N/A';
+
+                district = locationInfo.district ||
+                          locationInfo.clientDistrict ||
+                          locationInfo.landDistrict ||
+                          locationInfo.districtSource ||
+                          locationInfo.coreDistrict || 'N/A';
+
+                traditionalAuthority = locationInfo.traditionalAuthority ||
+                                     locationInfo.coreTraditionalAuthority ||
+                                     locationInfo.ta || 'N/A';
+            }
+        } catch (e) {
+            console.warn('Failed to parse location data:', e);
+        }
+
+        return `<div><strong>Village:</strong> ${village}</div>
+                <div><strong>T/A:</strong> ${traditionalAuthority}</div>
+                <div><strong>District:</strong> ${district}</div>`;
+    }
+
+    getLocationForExport(app: any): string {
+        let village = 'N/A';
+        let district = 'N/A';
+        let traditionalAuthority = 'N/A';
+
+        try {
+            if (app.locationInfo) {
+                const locationInfo = typeof app.locationInfo === 'string' ? JSON.parse(app.locationInfo) : app.locationInfo;
+                village = locationInfo.village ||
+                         locationInfo.sourceVillage ||
+                         locationInfo.destVillage ||
+                         locationInfo.villageSource || 'N/A';
+
+                district = locationInfo.district ||
+                          locationInfo.clientDistrict ||
+                          locationInfo.landDistrict ||
+                          locationInfo.districtSource ||
+                          locationInfo.coreDistrict || 'N/A';
+
+                traditionalAuthority = locationInfo.traditionalAuthority ||
+                                     locationInfo.coreTraditionalAuthority ||
+                                     locationInfo.ta || 'N/A';
+            }
+        } catch (e) {
+            console.warn('Failed to parse location data:', e);
+        }
+
+        return `Village: ${village}\nT/A: ${traditionalAuthority}\nDistrict: ${district}`;
     }
 
     getSourceAndLocationHTML(app: any): string {

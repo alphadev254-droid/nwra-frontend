@@ -67,15 +67,15 @@ export class PermitComponent implements OnInit {
 
     // Extract core type (ignoring new/renewal/transfer/variation)
     if (licenseType.includes('ground water')) {
-      return 'FORM A1 - GROUND WATER ABSTRACTION PERMIT';
+      return 'FORM C2 - GROUND WATER ABSTRACTION PERMIT';
     }
 
     if (licenseType.includes('surface water')) {
-      return 'FORM B1 - SURFACE WATER ABSTRACTION PERMIT';
+      return 'FORM C1 - SURFACE WATER ABSTRACTION PERMIT';
     }
 
     if (licenseType.includes('effluent discharge')) {
-      return 'FORM D1 - EFFLUENT DISCHARGE PERMIT';
+      return 'FORM C5 - EFFLUENT DISCHARGE PERMIT';
     }
 
     if (licenseType.includes('drilling')) {
@@ -87,7 +87,7 @@ export class PermitComponent implements OnInit {
     }
 
     if (licenseType.includes('borehole')) {
-      return 'FORM C2 - BOREHOLE CONSTRUCTION PERMIT';
+      return 'FORM C4 - BOREHOLE CONSTRUCTION PERMIT';
     }
 
     // No default fallback - throw error
@@ -810,39 +810,31 @@ Valid: ${this.permitData.issueDate} to ${this.permitData.expiryDate}`;
       const img = new Image();
       img.src = '/logo_docs.png'; // NWRA logo
       img.onload = () => {
-        ctx.globalAlpha = 0.08; // 8% opacity for better subtlety
+        ctx.globalAlpha = 0.25; // Increased opacity for better visibility
 
-        // Draw multiple watermarks across the document
-        const logoSize = 200;
-        const spacing = 250;
+        // Draw single centered watermark
+        const logoSize = 400;
+        const x = (canvas.width - logoSize) / 2;
+        const y = (canvas.height - logoSize) / 2;
 
-        for (let x = -100; x < canvas.width + 100; x += spacing) {
-          for (let y = -100; y < canvas.height + 100; y += spacing) {
-            ctx.drawImage(img, x, y, logoSize, logoSize);
-          }
-        }
-
-        // Add a larger centered watermark
-        ctx.globalAlpha = 0.05;
-        ctx.drawImage(img, 150, 250, 300, 300);
+        ctx.drawImage(img, x, y, logoSize, logoSize);
 
         resolve(canvas.toDataURL('image/png'));
       };
 
       // Fallback if image fails to load
       img.onerror = () => {
-        ctx.globalAlpha = 0.08;
-        ctx.font = '48px Arial';
+        ctx.globalAlpha = 0.25;
+        ctx.font = '72px Arial';
         ctx.fillStyle = '#000000';
         ctx.textAlign = 'center';
 
-        // Create text watermark pattern
-        for (let x = 150; x < canvas.width; x += 300) {
-          for (let y = 200; y < canvas.height; y += 200) {
-            ctx.fillText('NWRA', x, y);
-            ctx.fillText('OFFICIAL', x, y + 50);
-          }
-        }
+        // Create single centered text watermark
+        const centerX = canvas.width / 2;
+        const centerY = canvas.height / 2;
+
+        ctx.fillText('NWRA', centerX, centerY);
+        ctx.fillText('OFFICIAL', centerX, centerY + 80);
 
         resolve(canvas.toDataURL('image/png'));
       };

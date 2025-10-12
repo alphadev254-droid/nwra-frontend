@@ -43,16 +43,30 @@ Chart.register(...registerables);
         <span class="ml-4">Loading dashboard data...</span>
       </div>
 
-      <div *ngIf="!loading" class="metrics-grid grid md:grid-cols-2 gap-2">
+      <div *ngIf="!loading" class="metrics-grid grid md:grid-cols-4 gap-2">
         <mat-card class="metric-card primary">
           <mat-card-content>
             <div class="metric-content">
               <div class="metric-icon">
-                <mat-icon>pending</mat-icon>
+                <mat-icon>assignment</mat-icon>
               </div>
               <div class="metric-details">
-                <h2>{{ dashboardData.pendingTechnicalReview | number }}</h2>
-                <p>Pending DRS Authorization</p>
+                <h2>{{ dashboardData.totalApplications | number }}</h2>
+                <p>Total Applications</p>
+              </div>
+            </div>
+          </mat-card-content>
+        </mat-card>
+
+        <mat-card class="metric-card success">
+          <mat-card-content>
+            <div class="metric-content">
+              <div class="metric-icon">
+                <mat-icon>check_circle</mat-icon>
+              </div>
+              <div class="metric-details">
+                <h2>{{ dashboardData.approvedThisMonth | number }}</h2>
+                <p>Approved This Month</p>
               </div>
             </div>
           </mat-card-content>
@@ -62,11 +76,25 @@ Chart.register(...registerables);
           <mat-card-content>
             <div class="metric-content">
               <div class="metric-icon">
-                <mat-icon>location_on</mat-icon>
+                <mat-icon>verified</mat-icon>
               </div>
               <div class="metric-details">
-                <h2>{{ getTotalRegionalApplications() | number }}</h2>
-                <p>Regional Applications</p>
+                <h2>{{ dashboardData.totalLicenses | number }}</h2>
+                <p>Total Licenses</p>
+              </div>
+            </div>
+          </mat-card-content>
+        </mat-card>
+
+        <mat-card class="metric-card warning">
+          <mat-card-content>
+            <div class="metric-content">
+              <div class="metric-icon">
+                <mat-icon>warning</mat-icon>
+              </div>
+              <div class="metric-details">
+                <h2>{{ dashboardData.expiringIn3Months | number }}</h2>
+                <p>Expiring in 3 Months</p>
               </div>
             </div>
           </mat-card-content>
@@ -76,6 +104,17 @@ Chart.register(...registerables);
       <!-- Charts Section -->
       <div *ngIf="!loading" class="charts-section">
         <div class="charts-grid">
+          <mat-card class="chart-card" *ngIf="monthlyTrends.length > 0">
+            <mat-card-header>
+              <mat-card-title>Monthly Application Trends</mat-card-title>
+            </mat-card-header>
+            <mat-card-content>
+              <div class="chart-container">
+                <canvas id="monthlyTrendsChart"></canvas>
+              </div>
+            </mat-card-content>
+          </mat-card>
+
           <mat-card class="chart-card" *ngIf="regionalDistribution.length > 0">
             <mat-card-header>
               <mat-card-title>Regional Distribution</mat-card-title>
@@ -126,12 +165,18 @@ export class DashboardDrsComponent implements OnInit {
   loading: boolean = true;
   regionalDistribution: any[] = [];
   waterSourceAnalysis: any[] = [];
+  monthlyTrends: any[] = [];
   charts: any = {};
-  
+
   dashboardData = {
-    pendingTechnicalReview: 0,
-    technicalReviewCompleted: 0,
-    environmentalAssessments: 0
+    totalApplications: 0,
+    totalApplicationsThisMonth: 0,
+    approvedThisMonth: 0,
+    rejectedThisMonth: 0,
+    totalLicenses: 0,
+    activeLicenses: 0,
+    expiredLicenses: 0,
+    expiringIn3Months: 0
   };
 
   constructor(
@@ -168,35 +213,77 @@ export class DashboardDrsComponent implements OnInit {
 
   processDashboardData(data: any) {
     if (data) {
-      this.dashboardData.pendingTechnicalReview = data.pendingTechnicalReview || 0;
-      this.dashboardData.technicalReviewCompleted = data.technicalReviewCompleted || 0;
-      this.dashboardData.environmentalAssessments = data.environmentalAssessments || 0;
+      this.dashboardData.totalApplications = data.totalApplications || 0;
+      this.dashboardData.totalApplicationsThisMonth = data.totalApplicationsThisMonth || 0;
+      this.dashboardData.approvedThisMonth = data.approvedThisMonth || 0;
+      this.dashboardData.rejectedThisMonth = data.rejectedThisMonth || 0;
+      this.dashboardData.totalLicenses = data.totalLicenses || 0;
+      this.dashboardData.activeLicenses = data.activeLicenses || 0;
+      this.dashboardData.expiredLicenses = data.expiredLicenses || 0;
+      this.dashboardData.expiringIn3Months = data.expiringIn3Months || 0;
       this.regionalDistribution = data.regionalDistribution || [];
       this.waterSourceAnalysis = data.waterSourceAnalysis || [];
+      this.monthlyTrends = data.monthlyTrends || [];
     }
   }
 
   loadFallbackData() {
     this.dashboardData = {
-      pendingTechnicalReview: 0,
-      technicalReviewCompleted: 0,
-      environmentalAssessments: 0
+      totalApplications: 0,
+      totalApplicationsThisMonth: 0,
+      approvedThisMonth: 0,
+      rejectedThisMonth: 0,
+      totalLicenses: 0,
+      activeLicenses: 0,
+      expiredLicenses: 0,
+      expiringIn3Months: 0
     };
     this.regionalDistribution = [];
     this.waterSourceAnalysis = [];
-  }
-
-  getTotalRegionalApplications(): number {
-    return this.regionalDistribution.reduce((total, item) => total + (item[1] || 0), 0);
+    this.monthlyTrends = [];
   }
 
   createCharts() {
+    if (this.monthlyTrends.length > 0) {
+      this.createMonthlyTrendsChart();
+    }
     if (this.regionalDistribution.length > 0) {
       this.createRegionalChart();
     }
     if (this.waterSourceAnalysis.length > 0) {
       this.createWaterSourceChart();
     }
+  }
+
+  createMonthlyTrendsChart() {
+    const ctx = document.getElementById('monthlyTrendsChart') as HTMLCanvasElement;
+    if (!ctx) return;
+
+    const labels = this.monthlyTrends.map((item, index) => `Month ${item[0] || index + 1}`);
+    const data = this.monthlyTrends.map(item => item[1]);
+
+    this.charts.monthlyTrends = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: labels,
+        datasets: [{
+          label: 'Applications',
+          data: data,
+          borderColor: '#4CAF50',
+          backgroundColor: 'rgba(76, 175, 80, 0.1)',
+          tension: 0.4,
+          fill: true
+        }]
+      },
+      options: {
+        responsive: true,
+        scales: {
+          y: {
+            beginAtZero: true
+          }
+        }
+      }
+    });
   }
 
   createRegionalChart() {
@@ -264,7 +351,7 @@ export class DashboardDrsComponent implements OnInit {
   }
 
   navigateToAuthorizations() {
-    this.router.navigate(['/admin/all-applications']);
+    this.router.navigate(['/e-services/applications']);
   }
 
   ngOnDestroy() {

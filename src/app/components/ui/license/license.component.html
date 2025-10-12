@@ -31,7 +31,7 @@
         <!-- Header with Logo Placeholder -->
         <div class="header">
             <div class="logo-placeholder">
-                <img src="assets/logo_docs.png" alt="NWRA Logo" class="logo">
+                <img src="/logo_docs.png" alt="NWRA Logo" class="logo">
                 <div class="logo-text">NWRA OFFICIAL SEAL</div>
             </div>
             <div class="header-text">
@@ -43,7 +43,7 @@
         </div>
 
         <!-- Effluent Discharge: Statutory Notice -->
-        <div *ngIf="getFormTitle().includes('FORM D1')" class="statutory-notice">
+        <div *ngIf="getFormTitle().includes('FORM C5')" class="statutory-notice">
             <p style="text-align: justify; margin: 15px 0; line-height: 1.6;">
                 This permit shall not be taken as providing a statutory defence against a charge of pollution in respect of any poisonous, noxious, or polluting constituents not specified in the permit. In addition to the conditions specified in the Act and any other law for the time being in force, this permit is subject to the conditions as stated below:
             </p>
@@ -52,17 +52,17 @@
         <!-- Permit Details -->
         <div class="permit-details">
             <!-- Permit Number for all types -->
-            <p *ngIf="!getFormTitle().includes('FORM D1')">
+            <p *ngIf="!getFormTitle().includes('FORM C5')">
                 <strong>Permit Number:</strong> {{ permitData.permitNumber }}
             </p>
 
             <!-- Effluent Discharge: Special permit number format -->
-            <p *ngIf="getFormTitle().includes('FORM D1')">
+            <p *ngIf="getFormTitle().includes('FORM C5')">
                 Permit No: {{ permitData.permitNumber }} &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; WRA/1907
             </p>
 
             <!-- Common: Name and address -->
-            <p><strong>Name and address</strong><span *ngIf="!getFormTitle().includes('FORM D1')"> of Permit Holder</span>:
+            <p><strong>Name and address</strong><span *ngIf="!getFormTitle().includes('FORM C5')"> of Permit Holder</span>:
                 <em>{{ permitData.companyName }}, {{ permitData.companyAddress }}</em>
             </p>
 
@@ -70,22 +70,22 @@
             <p class="authorization">{{ getAuthorizationText() }}</p>
 
             <!-- Borehole Construction: Works list -->
-            <ol *ngIf="getFormTitle().includes('FORM C2')" type="a">
+            <ol *ngIf="getFormTitle().includes('FORM C4')" type="a">
                 <li *ngFor="let work of getConstructionWorks()">{{ work }}</li>
             </ol>
 
             <!-- Ground Water & Surface Water: Additional details -->
-            <ng-container *ngIf="getFormTitle().includes('FORM A1') || getFormTitle().includes('FORM B1')">
+            <ng-container *ngIf="getFormTitle().includes('FORM C2') || getFormTitle().includes('FORM C1')">
                 <p>Purposes for which the water will be used: <em>{{ getPurposeText() }}</em></p>
-                <p *ngIf="getFormTitle().includes('FORM A1')">Location of point of abstraction: {{ getLocationText() }}</p>
-                <p *ngIf="getFormTitle().includes('FORM B1')">Location of point of extraction: {{ getLocationText() }}</p>
+                <p *ngIf="getFormTitle().includes('FORM C2')">Location of point of abstraction: {{ getLocationText() }}</p>
+                <p *ngIf="getFormTitle().includes('FORM C1')">Location of point of extraction: {{ getLocationText() }}</p>
                 <p>Coordinates: {{ getCoordinatesText() }}</p>
             </ng-container>
 
             <!-- Validity period -->
             <p>
-                <span *ngIf="getFormTitle().includes('FORM A1') || getFormTitle().includes('FORM B1')">This licence</span>
-                <span *ngIf="!getFormTitle().includes('FORM A1') && !getFormTitle().includes('FORM B1')">This permit</span>
+                <span *ngIf="getFormTitle().includes('FORM C2') || getFormTitle().includes('FORM C1')">This licence</span>
+                <span *ngIf="!getFormTitle().includes('FORM C2') && !getFormTitle().includes('FORM C1')">This permit</span>
                  shall be valid for <strong>{{getValidityDuration()}}</strong> from
                 {{ permitData.issueDate }} to {{ permitData.expiryDate }}
             </p>
@@ -97,35 +97,25 @@
         <!-- Conditions List -->
         <div class="conditions">
             <!-- Effluent Discharge: numbered (1), (2), (3)... -->
-            <ol *ngIf="getFormTitle().includes('FORM D1')">
+            <ol *ngIf="getFormTitle().includes('FORM C5')">
                 <li *ngFor="let condition of conditions">{{ condition }}</li>
             </ol>
             <!-- All other licenses: lettered a), b), c)... -->
-            <ol *ngIf="!getFormTitle().includes('FORM D1')" type="a">
+            <ol *ngIf="!getFormTitle().includes('FORM C5')" type="a">
                 <li *ngFor="let condition of conditions">{{ condition }}</li>
             </ol>
         </div>
 
         <!-- Signature Section -->
         <div class="signature-section">
-            <table>
-                <tr>
-                    <td width="60%">
-                        <p><strong>Date: {{ permitData.issueDate }}</strong></p>
-                        <p><strong>Name: {{ permitData.directorName }}</strong></p>
-                        <p class="relative gap-2 items-end flex">
-
-                            <strong>Signature:</strong>
-                            <span class="flex select-none pointer-events-none flex-col">
-                <img src="/img/signature.png" alt="Signature" class=" !h-8 -mb-5 !object-cover"> _________________________
-            </span>
-                        </p>
-                    </td>
-                    <td width="40%" class="stamp-cell">
-                        <div class="stamp-placeholder">OFFICIAL STAMP</div>
-                    </td>
-                </tr>
-            </table>
+            <p><strong>Date: {{ permitData.issueDate }}</strong></p>
+            <p><strong>Name: {{ permitData.directorName }}</strong></p>
+            <p class="relative gap-2 items-end flex">
+                <strong>Signature:</strong>
+                <span class="flex select-none pointer-events-none flex-col">
+                    <img src="/img/signature.png" alt="Signature" class=" !h-8 -mb-5 !object-cover"> _________________________
+                </span>
+            </p>
         </div>
 
         <!-- Footer -->

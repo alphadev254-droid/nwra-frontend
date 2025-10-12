@@ -770,6 +770,67 @@ export class ApplicationDetailsDialogComponent implements OnInit {
                     {value: 'reject', icon: '❌', label: 'Reject Application', disabled: false}
                 ];
 
+            case 'senior_licensing_officer':
+                // Different actions based on application status
+                const seniorAppStatus = this.selectedApplication?.status?.toUpperCase();
+
+                if (['AWAITING_MANAGER_REVIEW'].includes(seniorAppStatus)) {
+                    // Senior License Officer reviewing assessment data
+                    return [
+                        {
+                            value: 'check_schedule',
+                            icon: '🗓️',
+                            label: 'Review Assessment Data',
+                            disabled: false
+                        },
+                        {
+                            value: 'approve',
+                            icon: '✅',
+                            label: 'Approve & Forward to Manager',
+                            disabled: false
+                        },
+                        {
+                            value: 'refer_back',
+                            icon: '⬅️',
+                            label: 'Refer Back to Licensing Officer',
+                            disabled: false
+                        },
+                        {
+                            value: 'reject',
+                            icon: '❌',
+                            label: 'Reject Application',
+                            disabled: false
+                        }
+                    ];
+                } else {
+                    return [
+                        {
+                            value: 'review',
+                            icon: '🔍',
+                            label: 'Review Application',
+                            disabled: false
+                        },
+                        {
+                            value: 'approve',
+                            icon: '✅',
+                            label: 'Approve & Forward to Manager',
+                            disabled: false
+                        },
+                        {
+                            value: 'refer_back',
+                            icon: '⬅️',
+                            label: 'Refer Back to Licensing Officer',
+                            disabled: false
+                        },
+                        {
+                            value: 'reject',
+                            icon: '❌',
+                            label: 'Reject Application',
+                            disabled: false
+                        }
+                    ];
+                }
+
             case 'licensing_manager':
                 // Different actions based on application status
                 const appStatus = this.selectedApplication?.status?.toUpperCase();
@@ -792,7 +853,7 @@ export class ApplicationDetailsDialogComponent implements OnInit {
                         {
                             value: 'refer_back',
                             icon: '⬅️',
-                            label: 'Refer Back to Licensing Officer',
+                            label: 'Refer Back to Senior License Officer',
                             disabled: false
                         },
                         {
@@ -808,12 +869,12 @@ export class ApplicationDetailsDialogComponent implements OnInit {
                             value: 'approve_field_assessment',
                             icon: '✅',
                             label: 'Approve Field Assessment',
-                            disabled: isStep(2)
+                            disabled: isStep(3)
                         },
                         {
                             value: 'refer_back',
                             icon: '⬅️',
-                            label: 'Refer Back to Licensing Officer',
+                            label: 'Refer Back to Senior License Officer',
                             disabled: false
                         },
                         {
@@ -925,6 +986,8 @@ export class ApplicationDetailsDialogComponent implements OnInit {
         switch (this.currentUserRole) {
             case 'licensing_officer':
                 return 'Licensing Officer Actions';
+            case 'senior_licensing_officer':
+                return 'Senior Licensing Officer Actions';
             case 'licensing_manager':
                 return 'Licensing Manager Actions';
             case 'license_manager':
@@ -1093,17 +1156,17 @@ export class ApplicationDetailsDialogComponent implements OnInit {
 
         // Map step sequence to role names based on workflow
         switch (this.step.sequenceNumber) {
-            case 0:
-                return 'Licensing Officer';
             case 1:
-                return 'Licensing Manager';
+                return 'Licensing Officer';
             case 2:
-                return 'License Manager';
+                return 'Senior Licensing Officer';
             case 3:
-                return 'DRS';
+                return 'Licensing Manager';
             case 4:
-                return 'CEO';
+                return 'DRS';
             case 5:
+                return 'CEO';
+            case 6:
                 return 'Accountant';
             default:
                 return 'System';
@@ -1162,17 +1225,17 @@ export class ApplicationDetailsDialogComponent implements OnInit {
     getStepHandler(step: any): string {
         // Map step sequence to handler role
         switch (step.sequenceNumber) {
-            case 0:
-                return 'Licensing Officer';
             case 1:
-                return 'Licensing Manager';
+                return 'Licensing Officer';
             case 2:
-                return 'License Manager';
+                return 'Senior Licensing Officer';
             case 3:
-                return 'DRS';
+                return 'Licensing Manager';
             case 4:
-                return 'CEO';
+                return 'DRS';
             case 5:
+                return 'CEO';
+            case 6:
                 return 'Accountant';
             default:
                 return 'System';
@@ -1222,8 +1285,14 @@ export class ApplicationDetailsDialogComponent implements OnInit {
                 this.closeSidePanel();
                 this.dialogRef.close({action: 'approved_field_assessment', data: this.selectedApplication});
             } else if (this.selectedAction === 'check_schedule') {
-                // Handle forward to DRS action
-                await this.handleForwardToDRS();
+                // Handle different actions based on user role
+                if (this.currentUserRole === 'senior_licensing_officer') {
+                    // Senior License Officer approving and forwarding to Manager
+                    await this.handleSeniorOfficerApproval();
+                } else {
+                    // Manager forwarding to DRS
+                    await this.handleForwardToDRS();
+                }
             } else if (this.selectedAction === 'authorize_schedule') {
                 // Handle DRS authorization for CEO
                 await this.handleDRSAuthorization();
@@ -1248,10 +1317,13 @@ export class ApplicationDetailsDialogComponent implements OnInit {
         if (!this.step) return appStatus;
         const step = this.step.sequenceNumber
 
-        if (step == 2 && appStatus == "PENDING_SCHEDULE_AUTHORIZATION")
+        if (step == 2 && appStatus == "AWAITING_MANAGER_REVIEW")
+            return "FIELD_ASSESSMENT_APPROVED";
+        if (step == 3 && appStatus == "PENDING_SCHEDULE_AUTHORIZATION")
             return "AWAITING_MANAGER_REVIEW";
-        if (step == 3 && appStatus == "READY_FOR_APPROVAL")
+        if (step == 4 && appStatus == "READY_FOR_APPROVAL")
             return "PENDING_SCHEDULE_AUTHORIZATION";
+      
         if (step == 1 && appStatus == "AWAITING_MANAGER_REVIEW")
             return "FIELD_ASSESSMENT_APPROVED";
         if (step == 1 && appStatus == "FIELD_ASSESSMENT_APPROVED")
@@ -1294,6 +1366,24 @@ export class ApplicationDetailsDialogComponent implements OnInit {
         } catch (error) {
             console.error('Error referring back application:', error);
             this.notificationService.error('Error', 'Failed to refer back application');
+        }
+    }
+
+    async handleSeniorOfficerApproval() {
+        try {
+            const approvalData = {
+                action: 'request_field_assessment',
+                notes: this.licenseOfficerComment || 'Assessment reviewed and approved by Senior License Officer'
+            };
+
+            await this.apiService.post(`/workflow/manager-review/${this.selectedApplication.id}`, approvalData);
+
+            this.closeSidePanel();
+            this.notificationService.success('Success', 'Assessment approved and forwarded to Manager successfully');
+            this.dialogRef.close({action: 'approved_by_senior_officer', data: this.selectedApplication});
+        } catch (error) {
+            console.error('Error approving assessment:', error);
+            this.notificationService.error('Error', 'Failed to approve assessment');
         }
     }
 
@@ -1406,21 +1496,27 @@ export class ApplicationDetailsDialogComponent implements OnInit {
     }
 
     async handleRequestReview(actionData: any) {
-
-
         try {
+            // Check if application status is FIELD_ASSESSMENT_APPROVED
+            const appStatus = this.selectedApplication?.status?.toUpperCase();
+            const action = appStatus === 'FIELD_ASSESSMENT_APPROVED' ? 'approve_assessment' : 'request_field_assessment';
+            
             const formData = {
-                action: "request_field_assessment",
+                action: action,
                 notes: actionData.comment || ''
             }
             const response = await this.apiService.post<any>(`/workflow/manager-review/${actionData.applicationId}`, formData);
-// if (response)
-            this.notificationService.success('Success', 'Success' + JSON.stringify(response));
+            
+            const successMessage = action === 'approve_assessment' ? 
+                'Field assessment approved successfully' : 
+                'Field assessment requested successfully';
+            
+            this.notificationService.success('Success', successMessage);
             this.closeSidePanel();
             this.dialogRef.close({action: 'none'});
         } catch (error: any) {
             console.error('Error occurred:', error);
-            this.notificationService.error('Error', error.error?.error || 'Failed to forward to DRS');
+            this.notificationService.error('Error', error.error?.error || 'Failed to process request');
         }
     }
 

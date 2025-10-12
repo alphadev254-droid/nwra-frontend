@@ -63,7 +63,7 @@ export class MyLicensesComponent implements OnInit {
   filteredData: any[] = [];
   loading: boolean = false;
   displayedColumns: string[] = ['icon', 'licenseNumber', 'licenseType', 'ownerName', 'ownerEmail', 'dateIssued', 'expirationDate', 'status'];
-  applicantDisplayedColumns: string[] = ['icon', 'licenseNumber', 'licenseType', 'dateIssued', 'expirationDate', 'status'];
+  applicantDisplayedColumns: string[] = ['icon', 'licenseNumber', 'licenseType', 'dateIssued', 'expirationDate', 'licenseStatus', 'status', 'actions'];
   managerDisplayedColumns: string[] = ['icon', 'licenseNumber', 'licenseType', 'ownerName', 'ownerEmail', 'dateIssued', 'expirationDate', 'licenseStatus', 'dateRenewed', 'status', 'actions'];
   isLicenseManager: boolean = false;
 

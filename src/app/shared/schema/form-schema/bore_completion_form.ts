@@ -31,7 +31,15 @@ export const BOREHORE_COMPLETION_FORM = {
           {
             type: "text",
             name: "locationCoordinates",
-            title: "Location Coordinates (in UTM format)",
+            title: "Location Coordinates (Longitude, Latitude format)",
+            placeholder: "e.g., -13.9626, 33.7741",
+            validators: [
+              {
+                type: "regex",
+                regex: "^-?\\d+\\.\\d+,\\s*-?\\d+\\.\\d+$",
+                text: "Please enter coordinates in longitude,latitude format (e.g., -13.9626, 33.7741)"
+              }
+            ]
           },
           {
             type: "html",

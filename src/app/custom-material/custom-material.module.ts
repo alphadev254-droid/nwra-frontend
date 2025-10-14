@@ -11,6 +11,7 @@ import {MatFormFieldModule} from "@angular/material/form-field";
 import {MatSnackBarModule} from "@angular/material/snack-bar";
 import {MatProgressSpinnerModule} from "@angular/material/progress-spinner";
 import {MatDatepickerModule} from "@angular/material/datepicker";
+import {MatNativeDateModule} from "@angular/material/core";
 import {MatAutocompleteModule} from "@angular/material/autocomplete";
 import {MatTableModule} from "@angular/material/table";
 import {MatDialogModule} from "@angular/material/dialog";
@@ -53,7 +54,7 @@ export const COMMON_MODULES = [
 
   MatSidenavModule, MatIconModule, MatToolbarModule, MatButtonModule,
   MatListModule, MatCardModule, MatProgressBarModule, MatInputModule, MatFormFieldModule,
-  MatSnackBarModule, MatProgressSpinnerModule, MatDatepickerModule,
+  MatSnackBarModule, MatProgressSpinnerModule, MatDatepickerModule, MatNativeDateModule,
   MatAutocompleteModule, MatTableModule, MatDialogModule, MatTabsModule,
   MatTooltipModule, MatSelectModule, MatPaginatorModule, MatChipsModule,
   MatButtonToggleModule, MatSlideToggleModule, MatBadgeModule, MatCheckboxModule,

@@ -67,19 +67,33 @@ export const GROUND_WATER_FORM = {
             },
             {
               "type": "text",
-              "inputType": "number",
               "name": "sourceEasting",
               "startWithNewLine": true,
-              "title": "Location Latitude (LAT), UTM format",
+              "title": "Location Latitude (LAT)",
+              "placeholder": "e.g., -13.9626",
               "isRequired": true,
+              "validators": [
+                {
+                  "type": "regex",
+                  "regex": "^-?\\d+\\.\\d+$",
+                  "text": "Please enter a valid latitude (e.g., -13.9626)"
+                }
+              ]
             },
             {
               "type": "text",
-              "inputType": "number",
               "name": "sourceNorthing",
               "startWithNewLine": false,
-              "title": "Location Longitude (LNG), UTM format",
+              "title": "Location Longitude (LNG)",
+              "placeholder": "e.g., 33.7741",
               "isRequired": true,
+              "validators": [
+                {
+                  "type": "regex",
+                  "regex": "^-?\\d+\\.\\d+$",
+                  "text": "Please enter a valid longitude (e.g., 33.7741)"
+                }
+              ]
             },
             {
               type: "html",
@@ -153,19 +167,33 @@ export const GROUND_WATER_FORM = {
             },
             {
               "type": "text",
-              "inputType": "number",
               "name": "destEasting",
               "startWithNewLine": true,
-              "title": "Destination Latitude (LAT), UTM format",
-              "isRequired": true
+              "title": "Destination Latitude (LAT)",
+              "placeholder": "e.g., -13.9626",
+              "isRequired": true,
+              "validators": [
+                {
+                  "type": "regex",
+                  "regex": "^-?\\d+\\.\\d+$",
+                  "text": "Please enter a valid latitude (e.g., -13.9626)"
+                }
+              ]
             },
             {
               "type": "text",
-              "inputType": "number",
               "name": "destNorthing",
               "startWithNewLine": false,
-              "title": "Destination Longitude (LNG), UTM format",
-              "isRequired": true
+              "title": "Destination Longitude (LNG)",
+              "placeholder": "e.g., 33.7741",
+              "isRequired": true,
+              "validators": [
+                {
+                  "type": "regex",
+                  "regex": "^-?\\d+\\.\\d+$",
+                  "text": "Please enter a valid longitude (e.g., 33.7741)"
+                }
+              ]
             },
             {
               type: "html",

@@ -4,6 +4,8 @@ import {CommonModule, NgOptimizedImage} from '@angular/common';
 import { QRCodeComponent } from 'angularx-qrcode';
 import html2canvas from 'html2canvas';
 import { jsPDF } from 'jspdf';
+import { ConfigService } from '../../../shared/services/config.service';
+import { SysConfig } from '../../../shared/schema/sys-config';
 
 @Component({
   selector: 'app-license',
@@ -19,6 +21,9 @@ export class PermitComponent implements OnInit {
   // Permit data - no defaults
   permitData: any = {};
 
+  // System configuration
+  systemConfig: SysConfig | null = null;
+
   // QR Code data
   qrData = '';
 
@@ -32,8 +37,19 @@ export class PermitComponent implements OnInit {
   errorMessage = '';
   missingFields: string[] = [];
 
-  ngOnInit() {
+  constructor(private configService: ConfigService) {}
+
+  async ngOnInit() {
     console.log("ppp0",this.permitDataInput)
+
+    // Fetch system configuration
+    try {
+      this.systemConfig = await this.configService.getAllConfigurations();
+      console.log('System config loaded:', this.systemConfig);
+    } catch (error) {
+      console.error('Failed to load system configuration:', error);
+    }
+
     this.initializePermitData();
     console.log('=== AFTER INIT ===');
     console.log('Final conditions array:', this.conditions);

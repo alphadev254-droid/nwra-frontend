@@ -66,8 +66,35 @@
                 <mat-datepicker #toPicker></mat-datepicker>
               </mat-form-field>
 
-              <!-- Clear Filters Button -->
+              <!-- Expiry Duration Section -->
+              <div class="expiry-section" style="margin-top: 12px; border-top: 1px solid #e0e0e0; padding-top: 12px;">
+                <label style="font-size: 12px; color: #666; display: block; margin-bottom: 8px;">Filter by Expiry (Expires Within):</label>
+
+                <div style="display: flex; gap: 8px;">
+                  <mat-form-field appearance="outline" style="flex: 1;">
+                    <mat-label>Years</mat-label>
+                    <input matInput type="number" [(ngModel)]="expiryYears" placeholder="0" min="0">
+                  </mat-form-field>
+                  <mat-form-field appearance="outline" style="flex: 1;">
+                    <mat-label>Months</mat-label>
+                    <input matInput type="number" [(ngModel)]="expiryMonths" placeholder="0" min="0" max="11">
+                  </mat-form-field>
+                  <mat-form-field appearance="outline" style="flex: 1;">
+                    <mat-label>Days</mat-label>
+                    <input matInput type="number" [(ngModel)]="expiryDays" placeholder="0" min="0" max="30">
+                  </mat-form-field>
+                </div>
+              </div>
+
+              <!-- Action Buttons -->
               <div class="menu-actions">
+                <button mat-raised-button color="primary" (click)="deepSearch()"
+                        *ngIf="dateIssuedFrom || dateIssuedTo || expiryYears || expiryMonths || expiryDays"
+                        [disabled]="loading"
+                        style="margin-bottom: 8px; width: 100%;">
+                  <mat-icon>search</mat-icon>
+                  Deep Search
+                </button>
                 <button mat-button color="accent" (click)="clearFilters()">
                   <mat-icon>clear</mat-icon>
                   Clear All Filters
@@ -260,8 +287,35 @@
             <mat-datepicker #toPicker2></mat-datepicker>
           </mat-form-field>
 
-          <!-- Clear Filters Button -->
+          <!-- Expiry Duration Section -->
+          <div class="expiry-section" style="margin-top: 12px; border-top: 1px solid #e0e0e0; padding-top: 12px;">
+            <label style="font-size: 12px; color: #666; display: block; margin-bottom: 8px;">Filter by Expiry (Expires Within):</label>
+
+            <div style="display: flex; gap: 8px;">
+              <mat-form-field appearance="outline" style="flex: 1;">
+                <mat-label>Years</mat-label>
+                <input matInput type="number" [(ngModel)]="expiryYears" placeholder="0" min="0">
+              </mat-form-field>
+              <mat-form-field appearance="outline" style="flex: 1;">
+                <mat-label>Months</mat-label>
+                <input matInput type="number" [(ngModel)]="expiryMonths" placeholder="0" min="0" max="11">
+              </mat-form-field>
+              <mat-form-field appearance="outline" style="flex: 1;">
+                <mat-label>Days</mat-label>
+                <input matInput type="number" [(ngModel)]="expiryDays" placeholder="0" min="0" max="30">
+              </mat-form-field>
+            </div>
+          </div>
+
+          <!-- Action Buttons -->
           <div class="menu-actions">
+            <button mat-raised-button color="primary" (click)="deepSearch()"
+                    *ngIf="dateIssuedFrom || dateIssuedTo || expiryYears || expiryMonths || expiryDays"
+                    [disabled]="loading"
+                    style="margin-bottom: 8px; width: 100%;">
+              <mat-icon>search</mat-icon>
+              Deep Search
+            </button>
             <button mat-button color="accent" (click)="clearFilters()">
               <mat-icon>clear</mat-icon>
               Clear All Filters

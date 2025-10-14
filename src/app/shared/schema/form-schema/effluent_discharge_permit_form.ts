@@ -141,7 +141,15 @@ export const EFFLUENT_DISCHARGE_PERMIT_FORM = {
                             type: "text",
                             name: "dischargePointCoordinates",
                             title: "GPS Coordinates of discharge point in LAT/LONG format*",
-                            isRequired: true
+                            placeholder: "e.g., -13.9626, 33.7741",
+                            isRequired: true,
+                            validators: [
+                                {
+                                    type: "regex",
+                                    regex: "^-?\\d+\\.\\d+,\\s*-?\\d+\\.\\d+$",
+                                    text: "Please enter coordinates in latitude,longitude format (e.g., -13.9626, 33.7741)"
+                                }
+                            ]
                         },
                         {
                             type: "html",

@@ -17,9 +17,16 @@ import {InvoicePreviewDialogComponent} from '../my-applications/dialogs/invoice-
 export class Licenses implements OnInit {
   isLoading = true;
   isLicenseManager: boolean = false;
+  isManagementRole: boolean = false;
   selectedLicenseType = 'all';
   selectedStatus = 'all';
   searchQuery = '';
+  dateFrom: Date | null = null;
+  dateTo: Date | null = null;
+  expiryYears: number | null = null;
+  expiryMonths: number | null = null;
+  expiryDays: number | null = null;
+  selectedExpiryDuration = '';
   licenses: any[] = [];
 
   licenseTypes = [
@@ -55,10 +62,36 @@ export class Licenses implements OnInit {
     const currentUser = this.authService.getCurrentUser();
     const isApplicant = currentUser && currentUser.sysUserGroup?.name?.toLowerCase() === 'applicant';
     let isLicenseManager = currentUser && currentUser.sysUserGroup.name.toLowerCase() == "licensing_manager";
-    // Use getMyLicenses for both applicant and manager (backend handles the logic)
-    const licensePromise = this.applicationService.getLicenses({
+
+    // Check if user has management/administrative role
+    const userRole = currentUser?.sysUserGroup?.name?.toLowerCase() || '';
+    this.isManagementRole = ['licensing_manager', 'license_manager', 'licensing manager',
+                             'admin', 'drs', 'ceo', 'senior_licensing_officer',
+                             'senior licensing officer', 'senior_license_officer', 'accountant'].includes(userRole);
+
+    // Build query parameters with date and expiry filters
+    const params: any = {
       columns: ["licenseNumber", "dateIssued"]
-    });
+    };
+
+    if (this.dateFrom) {
+      params.dateFrom = this.formatDateForBackend(this.dateFrom);
+    }
+    if (this.dateTo) {
+      params.dateTo = this.formatDateForBackend(this.dateTo);
+    }
+    if (this.expiryYears !== null && this.expiryYears > 0) {
+      params.expiryYears = this.expiryYears;
+    }
+    if (this.expiryMonths !== null && this.expiryMonths > 0) {
+      params.expiryMonths = this.expiryMonths;
+    }
+    if (this.expiryDays !== null && this.expiryDays > 0) {
+      params.expiryDays = this.expiryDays;
+    }
+
+    // Use getMyLicenses for both applicant and manager (backend handles the logic)
+    const licensePromise = this.applicationService.getLicenses(params);
 
     licensePromise.then((data: any[]) => {
       console.log("=== LICENSE DATA RECEIVED ===");
@@ -88,8 +121,66 @@ export class Licenses implements OnInit {
     console.log('Filtering:', {
       type: this.selectedLicenseType,
       status: this.selectedStatus,
-      search: this.searchQuery
+      search: this.searchQuery,
+      dateFrom: this.dateFrom,
+      dateTo: this.dateTo
     });
+    // Reload data with filters
+    this.loadData();
+  }
+
+  deepSearch(): void {
+    console.log('Deep Search - Backend Filtering:', {
+      dateFrom: this.dateFrom,
+      dateTo: this.dateTo,
+      expiryYears: this.expiryYears,
+      expiryMonths: this.expiryMonths,
+      expiryDays: this.expiryDays
+    });
+
+    const hasDateFilter = this.dateFrom || this.dateTo;
+    const hasExpiryFilter = this.expiryYears || this.expiryMonths || this.expiryDays;
+
+    if (!hasDateFilter && !hasExpiryFilter) {
+      this.notificationService.coreError('Error', 'Please select at least one date or expiry filter for deep search.');
+      return;
+    }
+
+    // Force reload from backend with filters
+    this.loadData();
+  }
+
+  onExpiryDurationChange(): void {
+    // Clear the dropdown when manual input is used
+    this.selectedExpiryDuration = '';
+  }
+
+  clearFilters(): void {
+    this.selectedLicenseType = 'all';
+    this.selectedStatus = 'all';
+    this.searchQuery = '';
+    this.dateFrom = null;
+    this.dateTo = null;
+    this.expiryYears = null;
+    this.expiryMonths = null;
+    this.expiryDays = null;
+    this.selectedExpiryDuration = '';
+    this.loadData();
+  }
+
+  hasActiveFilters(): boolean {
+    return this.dateFrom !== null || this.dateTo !== null ||
+           this.expiryYears !== null || this.expiryMonths !== null || this.expiryDays !== null ||
+           this.searchQuery !== '' || this.selectedLicenseType !== 'all' ||
+           this.selectedStatus !== 'all';
+  }
+
+  formatDateForBackend(date: Date): string {
+    // Format: YYYY-MM-DD
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
   }
 
   async viewLicense(license: any): Promise<void> {

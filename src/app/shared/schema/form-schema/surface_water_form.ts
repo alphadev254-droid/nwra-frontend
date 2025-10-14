@@ -182,7 +182,15 @@ export const SURFACE_WATER_APPLICATION_FORM = {
                 {
                     type: "text",
                     name: "waterSourceCoordinates",
-                    title: "GPS Coordinates of discharge point in LAT/LONG format*"
+                    title: "GPS Coordinates of discharge point in LAT/LONG format*",
+                    placeholder: "e.g., -13.9626, 33.7741",
+                    validators: [
+                        {
+                            type: "regex",
+                            regex: "^-?\\d+\\.\\d+,\\s*-?\\d+\\.\\d+$",
+                            text: "Please enter coordinates in latitude,longitude format (e.g., -13.9626, 33.7741)"
+                        }
+                    ]
                 },
                 {
                     type: "html",

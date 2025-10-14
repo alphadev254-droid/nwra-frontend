@@ -207,4 +207,17 @@ export class CoreLicenseApplicationService extends CrudService<CoreLicenseApplic
       return [] as any
     }
   }
+
+  async getAllWithDateFilter(page: number, limit: number, dateFrom?: string | null, dateTo?: string | null): Promise<any> {
+    try {
+      const params: any = { page, limit };
+      if (dateFrom) params.dateFrom = dateFrom;
+      if (dateTo) params.dateTo = dateTo;
+      
+      return await this.apiService.get<any>(`${this.path}`, params);
+    } catch (error) {
+      console.error('Error getting applications with date filter:', error);
+      throw error;
+    }
+  }
 }

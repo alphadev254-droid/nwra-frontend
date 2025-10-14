@@ -56,6 +56,58 @@
           </mat-select>
         </mat-form-field>
       </div>
+      <div class="min-w-0 flex-1 sm:flex-none sm:min-w-[150px]">
+        <mat-form-field appearance="outline" class="w-full">
+          <mat-label>Date From</mat-label>
+          <input matInput [matDatepicker]="pickerFrom" [(ngModel)]="dateFrom">
+          <mat-datepicker-toggle matSuffix [for]="pickerFrom"></mat-datepicker-toggle>
+          <mat-datepicker #pickerFrom></mat-datepicker>
+        </mat-form-field>
+      </div>
+      <div class="min-w-0 flex-1 sm:flex-none sm:min-w-[150px]">
+        <mat-form-field appearance="outline" class="w-full">
+          <mat-label>Date To</mat-label>
+          <input matInput [matDatepicker]="pickerTo" [(ngModel)]="dateTo">
+          <mat-datepicker-toggle matSuffix [for]="pickerTo"></mat-datepicker-toggle>
+          <mat-datepicker #pickerTo></mat-datepicker>
+        </mat-form-field>
+      </div>
+      <div class="min-w-0 flex-1 sm:flex-none sm:min-w-[200px]">
+        <div class="text-xs text-gray-600 mb-1">Expires In</div>
+        <div class="flex gap-1">
+          <mat-form-field appearance="outline" class="flex-1">
+            <input matInput type="number" [(ngModel)]="expiryYears" placeholder="0" min="0" (ngModelChange)="onExpiryDurationChange()">
+            <span matSuffix class="text-xs">Y</span>
+          </mat-form-field>
+          <mat-form-field appearance="outline" class="flex-1">
+            <input matInput type="number" [(ngModel)]="expiryMonths" placeholder="0" min="0" max="11" (ngModelChange)="onExpiryDurationChange()">
+            <span matSuffix class="text-xs">M</span>
+          </mat-form-field>
+          <mat-form-field appearance="outline" class="flex-1">
+            <input matInput type="number" [(ngModel)]="expiryDays" placeholder="0" min="0" max="30" (ngModelChange)="onExpiryDurationChange()">
+            <span matSuffix class="text-xs">D</span>
+          </mat-form-field>
+        </div>
+      </div>
+      <div class="min-w-0 flex-1 sm:flex-none sm:min-w-[180px]">
+        <mat-form-field appearance="outline" class="w-full">
+          <mat-label>Expires In</mat-label>
+          <mat-select [(value)]="selectedExpiryDuration">
+            <mat-option value="">All</mat-option>
+            <mat-option value="1d">1 Day</mat-option>
+            <mat-option value="2d">2 Days</mat-option>
+            <mat-option value="1w">1 Week</mat-option>
+            <mat-option value="2w">2 Weeks</mat-option>
+            <mat-option value="3w">3 Weeks</mat-option>
+            <mat-option value="1m">1 Month</mat-option>
+            <mat-option value="3m">3 Months</mat-option>
+            <mat-option value="6m">6 Months</mat-option>
+            <mat-option value="1y">1 Year</mat-option>
+            <mat-option value="1y3m">1 Year 3 Months</mat-option>
+            <mat-option value="2y">2 Years</mat-option>
+          </mat-select>
+        </mat-form-field>
+      </div>
       <div class="min-w-0 flex-1 sm:min-w-[200px]">
         <mat-form-field appearance="outline" class="w-full">
           <mat-label>Search</mat-label>
@@ -65,6 +117,15 @@
       </div>
       <button mat-raised-button color="primary" (click)="onFilter()" class="!mb-3">
         Filter
+      </button>
+      <button mat-raised-button color="accent" (click)="deepSearch()" class="!mb-3"
+              *ngIf="dateFrom || dateTo || expiryYears || expiryMonths || expiryDays"
+              [disabled]="isLoading">
+        <mat-icon>search</mat-icon>
+        Deep Search
+      </button>
+      <button mat-button (click)="clearFilters()" class="!mb-3" *ngIf="hasActiveFilters()">
+        Clear
       </button>
     </div>
   </div>
@@ -163,7 +224,7 @@
           View Details
         </button>
         <button
-          *ngIf="license.status === 'ACTIVE'"
+          *ngIf="license.status === 'ACTIVE' && !isManagementRole"
           class="bg-green-600 text-white py-2 px-3 rounded text-sm hover:bg-green-700 transition-colors">
           Actions
         </button>

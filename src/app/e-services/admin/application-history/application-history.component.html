@@ -115,6 +115,50 @@
                                     </div>
                                 </div>
                             </mat-tab>
+
+                            <!-- Date Range Tab -->
+                            <mat-tab label="Date Range">
+                                <div class="filter-tab-content">
+                                    <div class="date-filter-section">
+                                        <!-- Date From -->
+                                        <mat-form-field appearance="outline" class="date-field">
+                                            <mat-label>Date From</mat-label>
+                                            <input matInput [matDatepicker]="dateFromPicker"
+                                                   [(ngModel)]="dateFrom"
+                                                   (ngModelChange)="applyFilters()">
+                                            <mat-datepicker-toggle matSuffix [for]="dateFromPicker"></mat-datepicker-toggle>
+                                            <mat-datepicker #dateFromPicker></mat-datepicker>
+                                        </mat-form-field>
+
+                                        <!-- Date To -->
+                                        <mat-form-field appearance="outline" class="date-field">
+                                            <mat-label>Date To</mat-label>
+                                            <input matInput [matDatepicker]="dateToPicker"
+                                                   [(ngModel)]="dateTo"
+                                                   (ngModelChange)="applyFilters()">
+                                            <mat-datepicker-toggle matSuffix [for]="dateToPicker"></mat-datepicker-toggle>
+                                            <mat-datepicker #dateToPicker></mat-datepicker>
+                                        </mat-form-field>
+
+                                        <!-- Deep Search Button -->
+                                        <button mat-raised-button
+                                                color="primary"
+                                                (click)="deepSearch()"
+                                                *ngIf="dateFrom || dateTo"
+                                                [disabled]="loading"
+                                                style="margin-top: 8px; width: 100%;">
+                                            <mat-icon>search</mat-icon>
+                                            Deep Search
+                                        </button>
+
+                                        <!-- Info Text -->
+                                        <p style="margin-top: 12px; font-size: 12px; color: #666;">
+                                            <mat-icon style="font-size: 14px; vertical-align: middle;">info</mat-icon>
+                                            Selecting dates filters current results. Click "Deep Search" to query database.
+                                        </p>
+                                    </div>
+                                </div>
+                            </mat-tab>
                         </mat-tab-group>
 
                         <!-- Clear Filters -->

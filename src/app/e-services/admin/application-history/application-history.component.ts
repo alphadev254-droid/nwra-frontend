@@ -44,6 +44,8 @@ export class ApplicationHistoryComponent implements OnInit {
     selectedApplicationType: string = '';
     searchTerm: string = '';
     selectedApp: any = null;
+    dateFrom: Date | null = null;
+    dateTo: Date | null = null;
 
     constructor(
         private licenseTypeService: CoreLicenseTypeService,
@@ -65,11 +67,23 @@ export class ApplicationHistoryComponent implements OnInit {
         }
     }
 
-    async loadApplicationHistory() {
+    async loadApplicationHistory(useBackendDateFilter: boolean = false) {
         try {
             this.loading = true;
 
-            const response = await this.apiService.get<any>(`/license-applications/application-history?page=${this.currentPage}&limit=${this.pageSize}`);
+            // Build URL - only add date parameters when doing deep search
+            let url = `/license-applications/application-history?page=${this.currentPage}&limit=${this.pageSize}`;
+
+            if (useBackendDateFilter) {
+                if (this.dateFrom) {
+                    url += `&dateFrom=${this.formatDateForBackend(this.dateFrom)}`;
+                }
+                if (this.dateTo) {
+                    url += `&dateTo=${this.formatDateForBackend(this.dateTo)}`;
+                }
+            }
+
+            const response = await this.apiService.get<any>(url);
 
             console.log('=== APPLICATION HISTORY RESPONSE ===');
             console.log('Response:', response);
@@ -145,8 +159,42 @@ export class ApplicationHistoryComponent implements OnInit {
             const matchesApplicationType = this.selectedApplicationType === '' ||
                 app.type?.toLowerCase() === this.selectedApplicationType.toLowerCase();
 
-            return matchesSearch && matchesPaymentStatus && matchesLicenseType && matchesApplicationType;
+            // Frontend date filtering
+            const matchesDateRange = this.matchesDateFilter(app);
+
+            return matchesSearch && matchesPaymentStatus && matchesLicenseType && matchesApplicationType && matchesDateRange;
         });
+    }
+
+    matchesDateFilter(app: any): boolean {
+        if (!this.dateFrom && !this.dateTo) {
+            return true; // No date filter applied
+        }
+
+        if (!app.applicationDate) {
+            return false; // No date on application
+        }
+
+        const appDate = new Date(app.applicationDate);
+        appDate.setHours(0, 0, 0, 0); // Reset time for date-only comparison
+
+        if (this.dateFrom) {
+            const fromDate = new Date(this.dateFrom);
+            fromDate.setHours(0, 0, 0, 0);
+            if (appDate < fromDate) {
+                return false;
+            }
+        }
+
+        if (this.dateTo) {
+            const toDate = new Date(this.dateTo);
+            toDate.setHours(23, 59, 59, 999); // End of day
+            if (appDate > toDate) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     matchesPaymentFilter(app: any, filterStatus: string): boolean {
@@ -168,7 +216,10 @@ export class ApplicationHistoryComponent implements OnInit {
         this.selectedPaymentStatus = '';
         this.selectedLicenseType = '';
         this.selectedApplicationType = '';
-        this.applyFilters();
+        this.dateFrom = null;
+        this.dateTo = null;
+        this.currentPage = 0;
+        this.loadApplicationHistory();
     }
 
     getActiveFiltersCount(): number {
@@ -177,7 +228,27 @@ export class ApplicationHistoryComponent implements OnInit {
         if (this.selectedPaymentStatus) count++;
         if (this.selectedLicenseType) count++;
         if (this.selectedApplicationType) count++;
+        if (this.dateFrom) count++;
+        if (this.dateTo) count++;
         return count;
+    }
+
+    deepSearch() {
+        if (!this.dateFrom && !this.dateTo) {
+            this.notificationService.error('Error', 'Please select at least one date filter for deep search.');
+            return;
+        }
+        this.currentPage = 0;
+        // Pass true to use backend date filtering
+        this.loadApplicationHistory(true);
+    }
+
+    formatDateForBackend(date: Date): string {
+        // Format: YYYY-MM-DD
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, '0');
+        const day = String(date.getDate()).padStart(2, '0');
+        return `${year}-${month}-${day}`;
     }
 
     // Pagination methods

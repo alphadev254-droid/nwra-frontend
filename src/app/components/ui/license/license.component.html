@@ -121,11 +121,11 @@
         <!-- Footer -->
         <div class="footer">
             <p>
-                The Executive Director, National Water Resources Authority,<br>
-                Private Bag 363, Lilongwe 3
+                The Executive Director, {{ systemConfig?.systemNameFull || 'National Water Resources Authority' }},<br>
+                {{ systemConfig?.contactPostalAddress || 'Private Bag 363, Lilongwe 3' }}
             </p>
             <p>
-                Telephone: {{ permitData.contactPhone }} | Email: {{ permitData.contactEmail }}
+                Telephone: {{ systemConfig?.contactPhone || '+265 (0) 995 511 963' }} | Email: {{ systemConfig?.contactEmailAddress || 'ceo@nwra.mw' }}
             </p>
         </div>
     </div>

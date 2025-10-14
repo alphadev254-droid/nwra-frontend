@@ -47,6 +47,10 @@ export class AllApplicationsComponent implements OnInit {
     selectedUserRole: string = '';
     searchTerm: string = '';
     selectedApp: any = null;
+    
+    // Date filters
+    dateFrom: Date | null = null;
+    dateTo: Date | null = null;
 
     // Payment receipts dialog - properties removed since handled by MatDialog
 
@@ -244,7 +248,19 @@ export class AllApplicationsComponent implements OnInit {
             const applicationTypeMatch = !this.selectedApplicationType ||
                 app.applicationType?.toLowerCase() === this.selectedApplicationType.toLowerCase();
 
-            return searchMatch && paymentMatch && licenseMatch && applicationTypeMatch;
+            // Date filter (frontend only)
+            let dateMatch = true;
+            if (this.dateFrom || this.dateTo) {
+                const appDate = new Date(app.applicationDate);
+                if (this.dateFrom && appDate < this.dateFrom) {
+                    dateMatch = false;
+                }
+                if (this.dateTo && appDate > this.dateTo) {
+                    dateMatch = false;
+                }
+            }
+
+            return searchMatch && paymentMatch && licenseMatch && applicationTypeMatch && dateMatch;
         });
     }
 
@@ -252,8 +268,12 @@ export class AllApplicationsComponent implements OnInit {
         this.selectedPaymentStatus = '';
         this.selectedLicenseType = '';
         this.selectedApplicationType = '';
+        this.selectedUserRole = '';
         this.searchTerm = '';
+        this.dateFrom = null;
+        this.dateTo = null;
         this.filteredApplications = [...this.applications];
+        this.loadApplications();
     }
 
     getStatusColor(status: string): string {
@@ -534,7 +554,68 @@ export class AllApplicationsComponent implements OnInit {
         if (this.selectedApplicationType) count++;
         if (this.selectedUserRole) count++;
         if (this.searchTerm) count++;
+        if (this.dateFrom || this.dateTo) count++;
         return count;
+    }
+
+    onDateChange() {
+        // Apply frontend filtering when dates change
+        this.applyFilters();
+    }
+
+    async deepSearch() {
+        if (!this.dateFrom && !this.dateTo) {
+            return;
+        }
+
+        try {
+            this.loading = true;
+            
+            // Format dates for API
+            const dateFromStr = this.dateFrom ? this.formatDateForApi(this.dateFrom) : null;
+            const dateToStr = this.dateTo ? this.formatDateForApi(this.dateTo) : null;
+            
+            // Call backend with date filters
+            const response = await this.applicationService.getAllWithDateFilter(
+                this.currentPage, 
+                this.pageSize, 
+                dateFromStr, 
+                dateToStr
+            );
+            
+            if (response && response.data && Array.isArray(response.data)) {
+                this.applications = response.data.map((ap: any) => {
+                    if (ap.applicationMetadata) {
+                        try {
+                            ap.metadata = JSON.parse(ap.applicationMetadata);
+                            ap.type = ap.metadata.applicationType;
+                        } catch (e) {
+                            ap.metadata = {};
+                            ap.type = 'unknown';
+                        }
+                    } else {
+                        ap.metadata = {};
+                        ap.type = 'unknown';
+                    }
+                    return ap;
+                });
+                
+                this.totalElements = response.totalElements || 0;
+                this.totalPages = response.totalPages || 0;
+                this.currentPage = response.currentPage || 0;
+            }
+            
+            this.filteredApplications = [...this.applications];
+            
+        } catch (error) {
+            console.error('Deep search error:', error);
+        } finally {
+            this.loading = false;
+        }
+    }
+
+    private formatDateForApi(date: Date): string {
+        return date.toISOString().split('T')[0];
     }
 
     // Table selection methods

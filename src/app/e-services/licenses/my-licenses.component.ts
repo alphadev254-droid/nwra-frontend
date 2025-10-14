@@ -74,6 +74,9 @@ export class MyLicensesComponent implements OnInit {
   dateIssuedFrom: Date | null = null;
   dateIssuedTo: Date | null = null;
   licenseTypes: string[] = [];
+  expiryYears: number | null = null;
+  expiryMonths: number | null = null;
+  expiryDays: number | null = null;
 
   constructor(private applicationService: CoreLicenseService,
               private notificationService: NotificationService,
@@ -85,17 +88,39 @@ export class MyLicensesComponent implements OnInit {
     this.loadData();
   }
 
-  loadData(): void {
+  loadData(dateFrom?: Date | null, dateTo?: Date | null): void {
     this.loading = true;
 
     // Check if current user role is applicant
     const currentUser = this.authService.getCurrentUser();
     const isApplicant = currentUser && currentUser.sysUserGroup?.name?.toLowerCase() === 'applicant';
     this.isLicenseManager = currentUser && currentUser.sysUserGroup.name.toLowerCase() == "licensing_manager";
+
+    // Build query parameters with date and expiry filters
+    const params: any = {
+      columns: ["licenseNumber", "dateIssued"]
+    };
+
+    if (dateFrom) {
+      params.dateFrom = this.formatDateForBackend(dateFrom);
+    }
+    if (dateTo) {
+      params.dateTo = this.formatDateForBackend(dateTo);
+    }
+    if (this.expiryYears) {
+      params.expiryYears = this.expiryYears;
+    }
+    if (this.expiryMonths) {
+      params.expiryMonths = this.expiryMonths;
+    }
+    if (this.expiryDays) {
+      params.expiryDays = this.expiryDays;
+    }
+
     // Use getMyLicenses for both applicant and manager (backend handles the logic)
     const licensePromise = isApplicant
-      ? this.applicationService.getMyLicenses()
-      : this.applicationService.getLicenses();
+      ? this.applicationService.getMyLicenses(params)
+      : this.applicationService.getLicenses(params);
 
     licensePromise.then((data: any[]) => {
       this.data = data || [];
@@ -110,8 +135,8 @@ export class MyLicensesComponent implements OnInit {
       } else if (isApplicant) {
         this.displayedColumns = this.applicantDisplayedColumns;
       } else {
-        // Default for other roles (e.g., licensing officers) - show actions
-        this.displayedColumns = [...this.applicantDisplayedColumns, 'actions'];
+        // Default for other roles (e.g., admin, licensing officers) - same as applicant columns
+        this.displayedColumns = this.applicantDisplayedColumns;
       }
 
       this.loading = false;
@@ -212,6 +237,22 @@ export class MyLicensesComponent implements OnInit {
       });
     }
 
+    // Expiry duration filter
+    if (this.expiryYears || this.expiryMonths || this.expiryDays) {
+      const today = new Date();
+      const targetDate = new Date(today);
+      
+      if (this.expiryYears) targetDate.setFullYear(targetDate.getFullYear() + this.expiryYears);
+      if (this.expiryMonths) targetDate.setMonth(targetDate.getMonth() + this.expiryMonths);
+      if (this.expiryDays) targetDate.setDate(targetDate.getDate() + this.expiryDays);
+      
+      filtered = filtered.filter(license => {
+        if (!license.expirationDate) return false;
+        const expDate = new Date(license.expirationDate);
+        return expDate <= targetDate;
+      });
+    }
+
     // Date issued range filter
     if (this.dateIssuedFrom) {
       filtered = filtered.filter(license => {
@@ -238,7 +279,11 @@ export class MyLicensesComponent implements OnInit {
     this.showExpiredOnly = false;
     this.dateIssuedFrom = null;
     this.dateIssuedTo = null;
+    this.expiryYears = null;
+    this.expiryMonths = null;
+    this.expiryDays = null;
     this.filteredData = [...this.data];
+    this.loadData();
   }
 
   onSearchChange(): void {
@@ -257,6 +302,36 @@ export class MyLicensesComponent implements OnInit {
     this.applyFilters();
   }
 
+  onExpiryDurationChange(): void {
+    this.applyFilters();
+  }
+
+  deepSearch(): void {
+    console.log('Deep Search - Backend Filtering:', {
+      dateFrom: this.dateIssuedFrom,
+      dateTo: this.dateIssuedTo,
+      expiryYears: this.expiryYears,
+      expiryMonths: this.expiryMonths,
+      expiryDays: this.expiryDays
+    });
+
+    if (!this.dateIssuedFrom && !this.dateIssuedTo && !this.expiryYears && !this.expiryMonths && !this.expiryDays) {
+      this.notificationService.coreError('Error', 'Please select at least one filter for deep search.');
+      return;
+    }
+
+    // Reload data from backend with filters
+    this.loadData(this.dateIssuedFrom, this.dateIssuedTo);
+  }
+
+  formatDateForBackend(date: Date): string {
+    // Format: YYYY-MM-DD
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+  }
+
   getActiveFiltersCount(): number {
     let count = 0;
 
@@ -264,6 +339,7 @@ export class MyLicensesComponent implements OnInit {
     if (this.showExpiredOnly) count++;
     if (this.dateIssuedFrom) count++;
     if (this.dateIssuedTo) count++;
+    if (this.expiryYears || this.expiryMonths || this.expiryDays) count++;
 
     return count;
   }

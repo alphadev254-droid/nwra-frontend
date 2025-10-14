@@ -324,7 +324,10 @@ export class InvoicePreviewDialogComponent implements OnInit {
         // Get current user role
         this.currentUser = this.authService.getCurrentUser();
         this.currentUserRole = this.currentUser?.sysUserGroup?.name?.toLowerCase() || '';
-        this.isLicenseManager = this.currentUserRole === 'licensing_manager' || this.currentUserRole === 'license_manager';
+        // Check if user has management/administrative role
+        this.isLicenseManager = ['licensing_manager', 'license_manager', 'licensing manager',
+                                  'admin', 'drs', 'ceo', 'senior_licensing_officer',
+                                  'senior licensing officer', 'senior_license_officer','licensing_officer','license officer','accountant'].includes(this.currentUserRole);
     }
 
     async ngOnInit() {

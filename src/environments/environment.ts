@@ -6,7 +6,7 @@
 
 export const environment = {
   production: false,
-  apiURL: 'http://91.108.121.232:8080/api/nwra-apis/ewaterpermit-ws/v1',
+  apiURL: 'https://nwraapi.lomtechnology.com/api/nwra-apis/ewaterpermit-ws/v1',
   // apiURL: 'http://localhost:8080/api/nwra-apis/ewaterpermit-ws/v1',
   systemId: 'f6d04a12-39b7-11ed-8980-94659cc92a92',
 

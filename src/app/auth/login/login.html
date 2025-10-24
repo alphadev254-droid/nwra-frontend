@@ -106,7 +106,9 @@
       <mat-icon class="text-blue-600 mr-2 mt-0.5 text-sm">info</mat-icon>
       <div class="text-sm text-blue-800">
         <p class="font-medium mb-1">Need help accessing your account?</p>
-        <p>Contact NWRA support at <span class="font-medium">+265 884 561 026</span></p>
+        <p *ngIf="config?.contactPhone">Contact NWRA support at <span class="font-medium" [innerHTML]="config.contactPhone"></span></p>
+        <p *ngIf="config?.contactEmailAddress">Email: <span class="font-medium">{{ config.contactEmailAddress }}</span></p>
+        <p *ngIf="!config?.contactPhone && !config?.contactEmailAddress">Contact information not available</p>
       </div>
     </div>
   </div>

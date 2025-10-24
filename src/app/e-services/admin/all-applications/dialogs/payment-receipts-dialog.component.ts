@@ -356,8 +356,10 @@ export class PaymentReceiptsDialogComponent implements OnInit {
                 this.data.application.licenseType?.licenseFees ||
                 null;
         } else {
-            // For application fees, use existing logic
-            return this.data.application.paymentStatus?.amount ||
+            // For application fees, check payment data from API first
+            return this.licensePaymentData?.amountPaid ||
+                this.paymentReceipts[0]?.amountPaid ||
+                this.data.application.paymentStatus?.amount ||
                 this.data.application.applicationFees ||
                 null;
         }

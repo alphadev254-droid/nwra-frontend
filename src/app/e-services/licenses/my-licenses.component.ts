@@ -649,4 +649,15 @@ export class MyLicensesComponent implements OnInit {
     const userAccount = license.coreLicenseApplication?.sysUserAccount;
     return userAccount?.emailAddress || 'N/A';
   }
+
+  getCleanLicenseType(licenseTypeName: string): string {
+    if (!licenseTypeName) return 'Unknown License Type';
+
+    return licenseTypeName
+      .replace('New ', '')
+      .replace('Renewal of ', '')
+      .replace('Renewal ', '')
+      .replace('Transfer ', '')
+      .replace(' variation', ' (Variation)');
+  }
 }

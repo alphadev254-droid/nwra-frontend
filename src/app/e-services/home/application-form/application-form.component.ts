@@ -310,7 +310,7 @@ export class ApplicationFormComponent implements OnInit, CanComponentDeactivate,
     // Apply auto-fill data to the schema before initializing survey if available
     if (autofillData) {
       console.log('Pre-applying auto-fill data to survey schema:', autofillData);
-      
+
       // Parse all the JSON fields from the database
       let applicationMetadata = {
         applicantName: undefined
@@ -326,7 +326,7 @@ export class ApplicationFormComponent implements OnInit, CanComponentDeactivate,
       };
       let locationInfo = {};
       let formSpecificData = {};
-      
+
       try {
         if (autofillData.applicationMetadata) {
           applicationMetadata = JSON.parse(autofillData.applicationMetadata);
@@ -334,7 +334,7 @@ export class ApplicationFormComponent implements OnInit, CanComponentDeactivate,
       } catch (error) {
         console.error('Error parsing applicationMetadata:', error);
       }
-      
+
       try {
         if (autofillData.clientInfo) {
           clientInfo = JSON.parse(autofillData.clientInfo);
@@ -342,7 +342,7 @@ export class ApplicationFormComponent implements OnInit, CanComponentDeactivate,
       } catch (error) {
         console.error('Error parsing clientInfo:', error);
       }
-      
+
       try {
         if (autofillData.locationInfo) {
           locationInfo = JSON.parse(autofillData.locationInfo);
@@ -350,7 +350,7 @@ export class ApplicationFormComponent implements OnInit, CanComponentDeactivate,
       } catch (error) {
         console.error('Error parsing locationInfo:', error);
       }
-      
+
       try {
         if (autofillData.formSpecificData) {
           formSpecificData = JSON.parse(autofillData.formSpecificData);
@@ -364,28 +364,60 @@ export class ApplicationFormComponent implements OnInit, CanComponentDeactivate,
         // Basic applicant info from multiple sources
         clientName: autofillData.applicantName || applicationMetadata.applicantName || clientInfo.clientName,
         clientEmail: autofillData.applicantEmail || clientInfo.email,
-        
+
         // Client info fields
         ...clientInfo,
-        
-        // Location info fields  
+
+        // Location info fields
         ...locationInfo,
-        
+
         // Form-specific data
         ...formSpecificData,
-        
+
         // Application metadata
         ...applicationMetadata,
-        
-        // User profile data for company info (if not already filled)
+
+        // User profile data for company info (if not already filled from autofill data)
         ...(userProfileData && {
-          companyName: clientInfo.clientName || userProfileData.companyName,
+          // Company-prefixed fields
+          companyName: clientInfo.clientName || userProfileData.companyName || userProfileData.name,
+          companyEmail: clientInfo.email || userProfileData.email,
+          companyTelephone: clientInfo.telephone || userProfileData.telephone,
+          companyMobile: clientInfo.mobileNumber || userProfileData.mobileNumber || userProfileData.mobilePhone,
+          companyAddress: clientInfo.address || userProfileData.address,
+          companyDistrict: clientInfo.district || userProfileData.district || "",
+
+          // Client-prefixed fields
+          clientName: clientInfo.clientName || userProfileData.companyName || userProfileData.name,
+          clientEmail: clientInfo.email || userProfileData.email,
+          clientTelephone: clientInfo.telephone || userProfileData.telephone,
+          clientMobile: clientInfo.mobileNumber || userProfileData.mobileNumber || userProfileData.mobilePhone,
+          clientAddress: clientInfo.address || userProfileData.address,
+          clientDistrict: clientInfo.district || userProfileData.district || "",
+
+          // Applicant-prefixed fields
+          applicantName: clientInfo.clientName || userProfileData.companyName || userProfileData.name,
+          applicantEmail: clientInfo.email || userProfileData.email,
+          applicantTelephone: clientInfo.telephone || userProfileData.telephone,
+          applicantMobile: clientInfo.mobileNumber || userProfileData.mobileNumber || userProfileData.mobilePhone,
+          applicantAddress: clientInfo.address || userProfileData.address,
+          applicantDistrict: clientInfo.district || userProfileData.district || "",
+
+          // Non-prefixed fields for forms that don't use prefixes
+          name: clientInfo.name || userProfileData.name || "",
           email: clientInfo.email || userProfileData.email,
           telephone: clientInfo.telephone || userProfileData.telephone,
+          mobileNumber: clientInfo.mobileNumber || userProfileData.mobileNumber || userProfileData.mobilePhone,
+          mobilePhone: clientInfo.mobileNumber || userProfileData.mobilePhone || userProfileData.mobileNumber,
+          mobile: clientInfo.mobileNumber || userProfileData.mobileNumber || userProfileData.mobilePhone,
           address: clientInfo.address || userProfileData.address,
-          district: clientInfo.district || "",
-          name:clientInfo.name||"",
-          mobileNumber: clientInfo.mobileNumber || userProfileData.mobileNumber
+          district: clientInfo.district || userProfileData.district || "",
+
+          // Civil works specific fields
+          civilCompanyName: clientInfo.clientName || userProfileData.companyName || userProfileData.name,
+          civilCompanyAddress: clientInfo.address || userProfileData.address,
+          civilCompanyTelephone: clientInfo.telephone || userProfileData.telephone,
+          civilCompanyDistrict: clientInfo.district || userProfileData.district || ""
         })
       };
 
@@ -395,7 +427,56 @@ export class ApplicationFormComponent implements OnInit, CanComponentDeactivate,
     } else if (userProfileData) {
       // Apply user profile data even if no autofill data from previous application
       console.log('Applying user profile data for new application:', userProfileData);
-      survey.data = userProfileData; // Use all profile data directly
+
+      // Map profile fields to form fields with proper naming conventions
+      // This ensures compatibility with different form schemas
+      const mappedProfileData = {
+        // Company-prefixed fields (for drilling, construction forms)
+        companyName: userProfileData.companyName || userProfileData.name,
+        companyEmail: userProfileData.email,
+        companyTelephone: userProfileData.telephone,
+        companyMobile: userProfileData.mobileNumber || userProfileData.mobilePhone,
+        companyAddress: userProfileData.address,
+        companyDistrict: userProfileData.district || "",
+
+        // Client-prefixed fields (for permit applications)
+        clientName: userProfileData.companyName || userProfileData.name,
+        clientEmail: userProfileData.email,
+        clientTelephone: userProfileData.telephone,
+        clientMobile: userProfileData.mobileNumber || userProfileData.mobilePhone,
+        clientAddress: userProfileData.address,
+        clientDistrict: userProfileData.district || "",
+
+        // Applicant-prefixed fields (alternative naming)
+        applicantName: userProfileData.companyName || userProfileData.name,
+        applicantEmail: userProfileData.email,
+        applicantTelephone: userProfileData.telephone,
+        applicantMobile: userProfileData.mobileNumber || userProfileData.mobilePhone,
+        applicantAddress: userProfileData.address,
+        applicantDistrict: userProfileData.district || "",
+
+        // Non-prefixed fields (for other form types)
+        name: userProfileData.name,
+        email: userProfileData.email,
+        telephone: userProfileData.telephone,
+        mobileNumber: userProfileData.mobileNumber || userProfileData.mobilePhone,
+        mobilePhone: userProfileData.mobilePhone || userProfileData.mobileNumber,
+        mobile: userProfileData.mobileNumber || userProfileData.mobilePhone,
+        address: userProfileData.address,
+        district: userProfileData.district || "",
+
+        // Civil works specific fields (used in Form F2)
+        civilCompanyName: userProfileData.companyName || userProfileData.name,
+        civilCompanyAddress: userProfileData.address,
+        civilCompanyTelephone: userProfileData.telephone,
+        civilCompanyDistrict: userProfileData.district || "",
+
+        // Keep original fields as well for compatibility
+        ...userProfileData
+      };
+
+      console.log('Mapped profile data for new application:', mappedProfileData);
+      survey.data = mappedProfileData;
       this.autofillApplied = true;
     }
 

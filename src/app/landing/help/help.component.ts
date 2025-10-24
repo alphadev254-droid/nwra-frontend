@@ -1,10 +1,12 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
 import { MatExpansionModule } from '@angular/material/expansion';
 import { Router } from '@angular/router';
 import { COMMON_MODULES } from '../../custom-material/custom-material.module';
+import { ConfigService } from '../../shared/services/config.service';
+import { SysConfig } from '../../shared/schema/sys-config';
 
 @Component({
   selector: 'app-help',
@@ -13,9 +15,28 @@ import { COMMON_MODULES } from '../../custom-material/custom-material.module';
   templateUrl: './help.component.html',
   styleUrl: './help.component.scss'
 })
-export class HelpComponent {
+export class HelpComponent implements OnInit {
+  config: SysConfig | null = null;
+  isLoadingConfig = true;
 
-  constructor(private router: Router) {}
+  constructor(
+    private router: Router,
+    private configService: ConfigService
+  ) {}
+
+  ngOnInit(): void {
+    this.loadConfiguration();
+  }
+
+  async loadConfiguration(): Promise<void> {
+    try {
+      this.config = await this.configService.getPublicConfiguration();
+      this.isLoadingConfig = false;
+    } catch (error) {
+      console.error('Error loading configuration:', error);
+      this.isLoadingConfig = false;
+    }
+  }
 
   // Navigate to documentation sections
   navigateToDocumentation(section: string) {

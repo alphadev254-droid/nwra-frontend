@@ -207,7 +207,6 @@
             <a routerLink="/terms" class="block text-sm text-gray-300 hover:text-white transition-colors">Terms & Conditions</a>
             <a routerLink="/privacy" class="block text-sm text-gray-300 hover:text-white transition-colors">Privacy Policy</a>
             <a href="#" class="block text-sm text-gray-300 hover:text-white transition-colors">Water Resources Act</a>
-            <a href="#" class="block text-sm text-gray-300 hover:text-white transition-colors">Regulations (2018)</a>
             <a href="#" class="block text-sm text-gray-300 hover:text-white transition-colors">Accessibility</a>
           </nav>
         </div>
@@ -215,19 +214,30 @@
 
       <!-- Contact Information Bar -->
       <div class="border-t border-gray-800 pt-6 mb-6">
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          <div class="flex items-center">
+        <div *ngIf="isLoadingConfig" class="text-center text-gray-400 text-sm py-4">
+          Loading contact information...
+        </div>
+        <div *ngIf="!isLoadingConfig" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div class="flex items-center" *ngIf="config?.contactPhysicalAddress || config?.contactPostalAddress">
             <mat-icon class="text-gray-400 mr-3 flex-shrink-0">location_on</mat-icon>
             <div>
               <p class="text-sm font-medium text-white">Address</p>
-              <p class="text-xs text-gray-300">Area 47, P.O. Box 30103, Lilongwe, Malawi</p>
+              <p class="text-xs text-gray-300" *ngIf="config?.contactPhysicalAddress" [innerHTML]="config.contactPhysicalAddress"></p>
+              <p class="text-xs text-gray-300" *ngIf="!config?.contactPhysicalAddress && config?.contactPostalAddress" [innerHTML]="config.contactPostalAddress"></p>
             </div>
           </div>
-          <div class="flex items-center">
+          <div class="flex items-center" *ngIf="config?.contactPhone">
             <mat-icon class="text-gray-400 mr-3 flex-shrink-0">phone</mat-icon>
             <div>
               <p class="text-sm font-medium text-white">Phone</p>
-              <p class="text-xs text-gray-300">+265 884 561 026 / +265 997 434 806</p>
+              <p class="text-xs text-gray-300" [innerHTML]="config.contactPhone"></p>
+            </div>
+          </div>
+          <div class="flex items-center" *ngIf="config?.contactEmailAddress">
+            <mat-icon class="text-gray-400 mr-3 flex-shrink-0">email</mat-icon>
+            <div>
+              <p class="text-sm font-medium text-white">Email</p>
+              <p class="text-xs text-gray-300">{{ config.contactEmailAddress }}</p>
             </div>
           </div>
           <div class="flex items-center">

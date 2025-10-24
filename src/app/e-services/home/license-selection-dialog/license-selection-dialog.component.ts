@@ -240,8 +240,10 @@ export class LicenseSelectionDialogComponent implements OnInit {
 
             this.loadingMessage = 'Fetching your licenses...';
             // Fetch user's issued licenses using CoreLicenseService with license type filtering
+            // For transfers, exclude licenses that already have pending transfer applications
             const allLicenses = await this.coreLicenseService.getLicenses({
-                licenseTypeId: this.data.licenseType.id
+                licenseTypeId: this.data.licenseType.id,
+                excludeWithPendingTransfer: this.isTransfer()
             });
 
             console.log('📄 All licenses fetched:', allLicenses.length);

@@ -361,16 +361,21 @@ filters = {
 
     showPaymentDetails(application: any): void {
       console.log("oppp",application)
-        // Determine application fee details
+        // Determine application fee details with safe navigation and fallbacks
         const applicationFee = {
-            amount: application.paymentStatus.amount,
+            amount: application.paymentStatus?.amount ||
+                    application.applicationFees ||
+                    application.coreLicenseType?.applicationFees ||
+                    5000,
             status: this.getApplicationFeeStatus(application),
             description: 'Fee for processing your water permit application'
         };
 
         // Determine license fee details - use application-specific license fee
         const licenseFee = {
-            amount: application.licenseFee, // Use manager-set license fee (can be null)
+            amount: application.licenseFee ||
+                    application.licenseFeeStatus?.amount ||
+                    null, // Use manager-set license fee (can be null)
             status: application.licenseFeeStatus?.status || 'PENDING',
             description: 'Fee for issuing your water permit license upon approval'
         };

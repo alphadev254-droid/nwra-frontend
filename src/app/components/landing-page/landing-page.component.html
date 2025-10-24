@@ -295,21 +295,41 @@
           <mat-icon class="mr-2">contact_phone</mat-icon>
           Contact NRWA
         </h3>
-        <div class="space-y-3">
-          <div class="flex items-start">
+        <div *ngIf="isLoadingConfig" class="text-gray-300 text-sm">
+          Loading contact information...
+        </div>
+        <div *ngIf="!isLoadingConfig && config" class="space-y-3">
+          <div class="flex items-start" *ngIf="config.contactPhysicalAddress || config.contactPostalAddress">
             <mat-icon class="mr-3 mt-1 text-gray-400">location_on</mat-icon>
             <div>
               <p class="font-medium">Physical Address</p>
-              <p class="text-gray-300 text-sm">Area 47, P.O. Box 30103<br>Lilongwe, Malawi</p>
+              <p class="text-gray-300 text-sm" [innerHTML]="(config.contactPhysicalAddress || config.contactPostalAddress || 'Not available')"></p>
             </div>
           </div>
-          <div class="flex items-start">
+          <div class="flex items-start" *ngIf="config.contactPhone">
             <mat-icon class="mr-3 mt-1 text-gray-400">phone</mat-icon>
             <div>
               <p class="font-medium">Phone Numbers</p>
-              <p class="text-gray-300 text-sm">+265 884 561 026<br>+265 997 434 806</p>
+              <p class="text-gray-300 text-sm" [innerHTML]="config.contactPhone"></p>
             </div>
           </div>
+          <div class="flex items-start" *ngIf="config.contactEmailAddress">
+            <mat-icon class="mr-3 mt-1 text-gray-400">email</mat-icon>
+            <div>
+              <p class="font-medium">Email Address</p>
+              <p class="text-gray-300 text-sm">{{ config.contactEmailAddress }}</p>
+            </div>
+          </div>
+          <div class="flex items-start" *ngIf="config.contactFax">
+            <mat-icon class="mr-3 mt-1 text-gray-400">print</mat-icon>
+            <div>
+              <p class="font-medium">Fax</p>
+              <p class="text-gray-300 text-sm">{{ config.contactFax }}</p>
+            </div>
+          </div>
+        </div>
+        <div *ngIf="!isLoadingConfig && !config" class="text-gray-300 text-sm">
+          Contact information not available
         </div>
       </div>
 

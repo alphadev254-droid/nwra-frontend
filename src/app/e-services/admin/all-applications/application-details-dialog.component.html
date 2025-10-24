@@ -107,8 +107,7 @@
                             </div>
                         </div>
 
-                        <div *ngIf="applicationMetadata?.applicationType && applicationMetadata.applicationType.toLowerCase()!=='variation' && applicationMetadata.applicationType.toLowerCase()!=='transfer'"
-                             class="detail-section">
+                        <div class="detail-section">
                             <h4>Payment Information</h4>
                             <div class="grid sm:grid-cols-2 gap-2" *ngIf="selectedApplication.payments && selectedApplication.payments.length > 0; else noPayments">
                                 <div *ngFor="let payment of selectedApplication.payments"
@@ -142,8 +141,7 @@
                         </div>
 
                         <!-- License Fee Information -->
-                        <div *ngIf="applicationMetadata?.applicationType && applicationMetadata.applicationType.toLowerCase()!=='variation' && applicationMetadata.applicationType.toLowerCase()!=='transfer'"
-                             class="detail-section">
+                        <div class="detail-section">
                             <h4>License Fee Information</h4>
                             <div *ngIf="selectedApplication.licenseFee != null && selectedApplication.licenseFee !== undefined; else feeNotSet" class="bg-blue-50 p-3 rounded border border-blue-200">
                                 <div class="detail-row">
@@ -435,6 +433,7 @@
 
                     <div class="assessment-summary bg-gray-50 p-3 rounded mb-4">
                         <h5 class="font-medium mb-2">Assessment Summary:</h5>
+                    
                         <div class="grid grid-cols-2 gap-2 text-sm">
                             <div>Rental Quantity: <span
                                     class="font-medium">{{ assessmentData?.rentalQuantity || 'N/A' }}</span></div>
@@ -450,10 +449,10 @@
                             <strong>Notes:</strong> {{ assessmentData.assessmentNotes }}
                         </div>
 
-                        <!-- Assessment Files Section -->
-                        <div class="mt-3 text-sm" *ngIf="assessmentData?.files && assessmentData.files.length > 0">
+                        <!-- Assessment Files Section - Visible to Manager and Senior Licensing Officer -->
+                        <div class="mt-3 text-sm">
                             <h6 class="font-medium mb-2">📎 Assessment Files:</h6>
-                            <div class="assessment-files">
+                            <div *ngIf="assessmentData?.files && assessmentData.files.length > 0; else noAssessmentFiles" class="assessment-files">
                                 <div *ngFor="let file of assessmentData.files"
                                      class="file-item flex items-center gap-2 mb-1">
                                     <span class="file-icon">📄</span>
@@ -464,6 +463,9 @@
                                     </button>
                                 </div>
                             </div>
+                            <ng-template #noAssessmentFiles>
+                                <p class="text-gray-500 italic text-sm">No assessment files found</p>
+                            </ng-template>
                         </div>
                     </div>
 
@@ -570,7 +572,7 @@
                             </div>
                         </div>
                         <div class="mt-2 text-sm text-gray-700" *ngIf="assessmentData?.assessmentNotes">
-                            <strong>Assessment Notes:</strong> {{ assessmentData.assessmentNotes }}
+                            <strong>Assessment Notessss:</strong> {{ assessmentData.assessmentNotes }}
                         </div>
                     </div>
 

@@ -14,6 +14,7 @@ import {StatusDetailsDialogComponent} from '../../my-applications/dialogs/status
 import {PaymentDetailsDialogComponent} from '../../my-applications/dialogs/payment-details-dialog.component';
 import {ApiService} from "../../../shared/services/api.service";
 import {MatMenu, MatMenuContent, MatMenuItem, MatMenuTrigger} from "@angular/material/menu";
+import {AuthService} from "../../../shared/services/auth.service";
 
 @Component({
     selector: 'app-all-applications',
@@ -28,7 +29,8 @@ export class AllApplicationsComponent implements OnInit {
     filteredApplications: any[] = [];
     licenseTypes: any[] = [];
     loading: boolean = true;
-    
+    currentUserRole: string = '';
+
     // Pagination
     currentPage: number = 0;
     pageSize: number = 50;
@@ -60,12 +62,19 @@ export class AllApplicationsComponent implements OnInit {
         private licenseTypeService: CoreLicenseTypeService,
         private apiService: ApiService,
         private notificationService: NotificationService,
-        private dialog: MatDialog
+        private dialog: MatDialog,
+        private authService: AuthService
     ) {
     }
 
     async ngOnInit() {
         try {
+            // Get current user role from authService
+            const user = this.authService.getCurrentUser();
+            console.log('🔍 Current user from authService:', user);
+            this.currentUserRole = user?.sysUserGroup?.name?.toLowerCase() || '';
+            console.log('✅ Current user role (lowercase):', this.currentUserRole);
+
             await this.loadLicenseTypes();
             await this.loadApplications();
         } catch (error) {

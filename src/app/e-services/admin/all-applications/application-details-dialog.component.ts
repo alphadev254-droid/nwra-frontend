@@ -239,6 +239,29 @@ export class ApplicationDetailsDialogComponent implements OnInit {
                     : this.selectedApplication.formSpecificData;
             }
 
+            // FIX ASSESSMENT FILES URL HERE
+            console.log('🔧 Checking assessmentData for file URL fix:', this.selectedApplication?.assessmentData);
+            if (this.selectedApplication?.assessmentData) {
+                const assessmentData = this.selectedApplication.assessmentData;
+                console.log('📂 assessmentData.files BEFORE fix:', assessmentData.files);
+                console.log('📂 assessmentData.assessmentFilesUpload:', assessmentData.assessmentFilesUpload);
+
+                // If files array exists with wrong URL format, or if assessmentFilesUpload exists, fix it
+                if (assessmentData.assessmentFilesUpload) {
+                    const filePath = assessmentData.assessmentFilesUpload;
+                    const fileName = filePath.split(/[/\\]/).pop() || 'Assessment Document';
+                    const correctUrl = `/api/nwra-apis/ewaterpermit-ws/v1/workflow/download-assessment-file/${this.selectedApplication.id}/${fileName}`;
+
+                    // FORCE OVERRIDE
+                    this.selectedApplication.assessmentData.files = [{
+                        name: fileName,
+                        url: correctUrl
+                    }];
+
+                    console.log('✅✅✅ FIXED assessmentData.files:', this.selectedApplication.assessmentData.files);
+                }
+            }
+
             console.log('Parsed JSON fields:', {
                 clientInfo: this.clientInfo,
                 locationInfo: this.locationInfo,
@@ -1460,15 +1483,50 @@ export class ApplicationDetailsDialogComponent implements OnInit {
     }
 
     loadAssessmentDataSync() {
-        if (!this.selectedApplication?.id) return;
+        console.log("🔵 loadAssessmentDataSync() CALLED");
+        console.log("🔵 selectedApplication:", this.selectedApplication);
+        console.log("🔵 selectedApplication?.id:", this.selectedApplication?.id);
+        console.log("🔵 selectedApplication?.assessmentData:", this.selectedApplication?.assessmentData);
+
+        if (!this.selectedApplication?.id) {
+            console.warn("⚠️ Returning early: No selectedApplication.id");
+            return;
+        }
 
         // Use assessment data that's already included with the application
         if (this.selectedApplication.assessmentData && Object.keys(this.selectedApplication.assessmentData).length > 0) {
-            this.assessmentData = this.selectedApplication.assessmentData;
-            console.log("Using assessment data from application:", this.assessmentData);
+            this.assessmentData = { ...this.selectedApplication.assessmentData };  // Create a copy
+
+            console.log("=== LOADING ASSESSMENT DATA ===");
+            console.log("Raw assessment data:", JSON.parse(JSON.stringify(this.assessmentData)));
+            console.log("assessmentFilesUpload:", this.assessmentData.assessmentFilesUpload);
+            console.log("Existing files array (BEFORE fix):", this.assessmentData.files);
+
+            // Always ensure files array has correct URL format
+            if (this.assessmentData.assessmentFilesUpload) {
+                const filePath = this.assessmentData.assessmentFilesUpload;
+                // Extract filename from path (handles both forward and backward slashes)
+                const fileName = filePath.split(/[/\\]/).pop() || 'Assessment Document';
+
+                // Create URL for the download-assessment-file endpoint
+                // The downloadFile method will add environment.apiURL prefix
+                // So we need: /api/nwra-apis/ewaterpermit-ws/v1/workflow/download-assessment-file/{applicationId}/{filename}
+                const downloadUrl = `/api/nwra-apis/ewaterpermit-ws/v1/workflow/download-assessment-file/${this.selectedApplication.id}/${fileName}`;
+
+                // FORCE OVERRIDE - always replace any existing files array
+                this.assessmentData.files = [{
+                    name: fileName,
+                    url: downloadUrl
+                }];
+
+                console.log("✅ CORRECTED FILES ARRAY:", this.assessmentData.files);
+                console.log("✅ URL should be:", downloadUrl);
+            }
+
+            console.log("Final assessment data:", JSON.parse(JSON.stringify(this.assessmentData)));
         } else {
             this.assessmentData = null;
-            console.log("No assessment data available for this application");
+            console.log("⚠️ No assessment data available: assessmentData is empty or doesn't exist");
         }
     }
 
@@ -1578,20 +1636,26 @@ export class ApplicationDetailsDialogComponent implements OnInit {
 
     async downloadFile(file: any): Promise<void> {
         try {
-            // Download file using API service with blob response
-            // const blob = await this.apiService.getBlob(file.url);
-            console.log("fil", file)
-            // Create blob URL and trigger download
-            // const url = window.URL.createObjectURL((environment.apiURL+file.url);
+            console.log("=== DOWNLOAD FILE CLICKED ===");
+            console.log("File object:", file);
+            console.log("File.url:", file.url);
+            console.log("File.name:", file.name);
+            console.log("environment.apiURL:", environment.apiURL);
+
+            const cleanUrl = file.url.replace('/api/nwra-apis/ewaterpermit-ws/v1', "");
+            console.log("Clean URL after replace:", cleanUrl);
+
+            const finalUrl = environment.apiURL + cleanUrl;
+            console.log("Final URL:", finalUrl);
+
             const link = document.createElement('a');
-            link.href = (environment.apiURL + file.url.replace('/api/nwra-apis/ewaterpermit-ws/v1', ""));
+            link.href = finalUrl;
             link.download = file.name;
             document.body.appendChild(link);
             link.click();
 
             // Cleanup
             document.body.removeChild(link);
-            // window.URL.revokeObjectURL(url);
         } catch (error) {
             console.error('Error downloading file:', error);
             this.notificationService.error('Error', 'Failed to download file');

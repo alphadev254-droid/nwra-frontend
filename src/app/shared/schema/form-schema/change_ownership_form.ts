@@ -129,7 +129,7 @@ export const CHANGE_OWNERSHIP_FORM = {
               description: "Please attach any supporting documents.",
               storeDataAsText: false,
               allowMultiple: true,
-              maxSize: 102400
+              maxSize: 5242880
             },
             {
               type: "checkbox",

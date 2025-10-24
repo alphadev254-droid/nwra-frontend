@@ -19,14 +19,18 @@
   <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
     
     <!-- Quick Help Cards -->
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+    <div *ngIf="isLoadingConfig" class="text-center py-8 text-gray-600">
+      Loading contact information...
+    </div>
+    <div *ngIf="!isLoadingConfig" class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
       <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6 text-center hover:shadow-md transition-shadow">
         <div class="w-12 h-12 bg-blue-50 rounded-lg flex items-center justify-center mx-auto mb-4">
           <mat-icon class="text-blue-600 text-2xl">phone</mat-icon>
         </div>
         <h3 class="text-lg font-medium text-gray-900 mb-2">Phone Support</h3>
         <p class="text-sm text-gray-600 mb-3">Get immediate assistance</p>
-        <p class="font-medium text-blue-600">+265 884 561 026</p>
+        <p class="font-medium text-blue-600" *ngIf="config?.contactPhone" [innerHTML]="config.contactPhone"></p>
+        <p class="font-medium text-blue-600" *ngIf="!config?.contactPhone">Not available</p>
         <p class="text-xs text-gray-500">Mon-Fri, 7:30 AM - 5:00 PM</p>
       </div>
 
@@ -36,7 +40,8 @@
         </div>
         <h3 class="text-lg font-medium text-gray-900 mb-2">Email Support</h3>
         <p class="text-sm text-gray-600 mb-3">Send us your questions</p>
-        <p class="font-medium text-green-600">support@nwra.mw</p>
+        <p class="font-medium text-green-600" *ngIf="config?.contactEmailAddress">{{ config.contactEmailAddress }}</p>
+        <p class="font-medium text-green-600" *ngIf="!config?.contactEmailAddress">Not available</p>
         <p class="text-xs text-gray-500">Response within 24 hours</p>
       </div>
 
@@ -46,7 +51,9 @@
         </div>
         <h3 class="text-lg font-medium text-gray-900 mb-2">Office Visit</h3>
         <p class="text-sm text-gray-600 mb-3">In-person assistance</p>
-        <p class="font-medium text-red-600">Area 47, Lilongwe</p>
+        <p class="font-medium text-red-600" *ngIf="config?.contactPhysicalAddress" [innerHTML]="config.contactPhysicalAddress"></p>
+        <p class="font-medium text-red-600" *ngIf="!config?.contactPhysicalAddress && config?.contactPostalAddress" [innerHTML]="config.contactPostalAddress"></p>
+        <p class="font-medium text-red-600" *ngIf="!config?.contactPhysicalAddress && !config?.contactPostalAddress">Not available</p>
         <p class="text-xs text-gray-500">Bring required documents</p>
       </div>
     </div>
@@ -183,7 +190,8 @@
           <div class="bg-red-50 border border-red-200 rounded-lg p-4 mb-4">
             <h4 class="font-medium text-red-800 mb-2">Emergency Reporting</h4>
             <p class="text-sm text-red-700 mb-3">Report water resource violations or environmental emergencies immediately:</p>
-            <p class="font-bold text-red-800">Emergency Hotline: +265 884 561 026</p>
+            <p class="font-bold text-red-800" *ngIf="config?.contactPhone">Emergency Hotline: <span [innerHTML]="config.contactPhone"></span></p>
+            <p class="font-bold text-red-800" *ngIf="!config?.contactPhone">Emergency Hotline: Not available</p>
           </div>
           
           <!-- Business Hours Notice -->

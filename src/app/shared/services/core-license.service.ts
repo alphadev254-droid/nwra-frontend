@@ -44,7 +44,7 @@ export class CoreLicenseService extends CrudService<CoreLicense> {
   async getLicenses<
     T extends readonly (keyof CoreLicense)[] | undefined
   >(
-    params?: { columns?: T; licenseTypeId?: string }
+    params?: { columns?: T; licenseTypeId?: string; excludeWithPendingTransfer?: boolean }
   ): Promise<
     T extends undefined
       ? CoreLicense[]

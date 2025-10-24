@@ -229,17 +229,17 @@ export const DRILLING_APPLICATION_FORM = {
                 {
                   type: "text",
                   name: "rigDrillPipeDiameter",
-                  title: "Drill pipe diameter:"
+                  title: "Drill pipe diameter (mm):"
                 },
                 {
                   type: "text",
                   name: "rigDrillCollarDiameter",
-                  title: "Drill collar diameter:"
+                  title: "Drill collar diameter (mm):"
                 },
                 {
                   type: "text",
                   name: "rigDrillCollarWeight",
-                  title: "Drill collar weight:"
+                  title: "Drill collar weight (kg):"
                 },
                 {
                   type: "text",
@@ -332,17 +332,17 @@ export const DRILLING_APPLICATION_FORM = {
                 {
                   type: "text",
                   name: "pumpRisingMainDiameter",
-                  title: "Rising main diameter:"
+                  title: "Rising main diameter (mm):"
                 },
                 {
                   type: "text",
                   name: "pumpSubmersibleDiameter",
-                  title: "Submersible pump diameter:"
+                  title: "Submersible pump diameter (mm):"
                 },
                 {
                   type: "text",
                   name: "pumpSubmersibleCapacity",
-                  title: "Submersible pump capacity:"
+                  title: "Submersible pump capacity (m³/hr):"
                 },
                 {
                   type: "text",
@@ -455,7 +455,7 @@ export const DRILLING_APPLICATION_FORM = {
                     },
                     {
                       name: "loadingCapacity",
-                      title: "Loading Capacity",
+                      title: "Loading Capacity (kg)",
                       cellType: "text"
                     },
                     {
@@ -509,7 +509,8 @@ export const DRILLING_APPLICATION_FORM = {
             {
               type: "text",
               name: "averageDepthDrilled",
-              title: "Average depth drilled:"
+              title: "Average depth drilled (meters):",
+              inputType: "number"
             },
             {
               type: "panel",
@@ -583,7 +584,8 @@ export const DRILLING_APPLICATION_FORM = {
                 {
                   type: "text",
                   name: "supervisorAvgDepth",
-                  title: "Average Bhs Depth drilled:"
+                  title: "Average Borehole Depth drilled (meters):",
+                  inputType: "number"
                 },
                 {
                   type: "panel",
@@ -653,7 +655,8 @@ export const DRILLING_APPLICATION_FORM = {
                 {
                   type: "text",
                   name: "driller1AvgDepth",
-                  title: "Average Boreholes Depth drilled:"
+                  title: "Average Borehole Depth drilled (meters):",
+                  inputType: "number"
                 },
                 {
                   type: "panel",
@@ -728,7 +731,8 @@ export const DRILLING_APPLICATION_FORM = {
                 {
                   type: "text",
                   name: "driller2AvgDepth",
-                  title: "Average Bhs Depth drilled:"
+                  title: "Average Borehole Depth drilled (meters):",
+                  inputType: "number"
                 },
                 {
                   type: "panel",

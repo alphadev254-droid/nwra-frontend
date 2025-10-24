@@ -4,6 +4,8 @@ import { Router, RouterModule, RouterOutlet } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { COMMON_MODULES } from '../../custom-material/custom-material.module';
 import { AuthService } from '../../shared/services/auth.service';
+import { ConfigService } from '../../shared/services/config.service';
+import { SysConfig } from '../../shared/schema/sys-config';
 
 @Component({
   selector: 'app-landing-layout',
@@ -22,11 +24,28 @@ export class LandingLayoutComponent implements OnInit {
   mobileMenuOpen = false;
   isLoggedIn = false;
   userName = '';
+  config: SysConfig | null = null;
+  isLoadingConfig = true;
 
-  constructor(private router: Router, private authService: AuthService) {}
+  constructor(
+    private router: Router,
+    private authService: AuthService,
+    private configService: ConfigService
+  ) {}
 
   ngOnInit() {
     this.checkAuthStatus();
+    this.loadConfiguration();
+  }
+
+  async loadConfiguration(): Promise<void> {
+    try {
+      this.config = await this.configService.getPublicConfiguration();
+      this.isLoadingConfig = false;
+    } catch (error) {
+      console.error('Error loading configuration:', error);
+      this.isLoadingConfig = false;
+    }
   }
 
   private checkAuthStatus() {

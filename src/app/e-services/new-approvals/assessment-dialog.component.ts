@@ -882,7 +882,8 @@ export class AssessmentDialogComponent implements OnInit {
                 name: file.fileName || file.name,
                 url: this.buildFileUrl(file.fileUrl || file.url, file.id || file.fileId),
                 size: file.fileSize || file.size,
-                type: file.fileType || file.type || 'application/octet-stream'
+                type: file.fileType || file.type || 'application/octet-stream',
+                originalPath: file.originalPath || file.name // Store original path for backend
             }));
         }
     }
@@ -992,10 +993,14 @@ export class AssessmentDialogComponent implements OnInit {
     }
 
     isFormValid(): boolean {
-        // In edit mode, we don't require new files if there are existing files
-        const hasFiles = this.data.isEditMode ?
-            (this.selectedFiles.length > 0 || this.existingFiles.length > 0) :
-            this.selectedFiles.length > 0;
+        // Allow submission if there are existing files (for transfer applications) or new files selected
+        let hasFiles = this.selectedFiles.length > 0 || this.existingFiles.length > 0;
+        
+        // For transfer applications, also check if application has assessment files
+        if (!hasFiles && this.data.application.licenseType === 'TRANSFER' && 
+            this.data.application.assessmentFilesUpload) {
+            hasFiles = true;
+        }
 
         return hasFiles &&
             this.assessmentNotes.trim() !== '' &&
@@ -1011,6 +1016,18 @@ export class AssessmentDialogComponent implements OnInit {
         if (this.isSubmitting || !this.isFormValid()) return;
 
         this.isSubmitting = true;
+        
+        // For transfer applications, check if application has assessment files
+        let existingFilePaths = null;
+        if (this.existingFiles.length > 0 && this.selectedFiles.length === 0) {
+            existingFilePaths = this.existingFiles.map(f => f.name).join(',');
+        } else if (this.data.application.licenseType === 'TRANSFER' && 
+                   this.data.application.assessmentFilesUpload && 
+                   this.selectedFiles.length === 0) {
+            // Use assessment files from transfer application
+            existingFilePaths = this.data.application.assessmentFilesUpload;
+        }
+        
         const result = {
             action: this.data.isEditMode ? 'update' : 'submit',
             files: this.selectedFiles,
@@ -1020,7 +1037,9 @@ export class AssessmentDialogComponent implements OnInit {
             rentalRate: this.rentalRate,
             calculatedRental: this.calculatedRental,
             recommendedDate: this.recommendedDate,
-            scheduleNotes: this.scheduleNotes
+            scheduleNotes: this.scheduleNotes,
+            hasExistingFiles: this.existingFiles.length > 0,
+            existingFilePaths: existingFilePaths
         };
         this.dialogRef.close(result);
     }

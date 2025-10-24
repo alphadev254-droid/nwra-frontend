@@ -6,6 +6,8 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
 import { MatChipsModule } from '@angular/material/chips';
 import {COMMON_MODULES} from '../custom-material/custom-material.module';
+import { ConfigService } from '../shared/services/config.service';
+import { SysConfig } from '../shared/schema/sys-config';
 
 @Component({
   selector: 'app-home',
@@ -25,11 +27,27 @@ import {COMMON_MODULES} from '../custom-material/custom-material.module';
 })
 export class Home implements OnInit, AfterViewInit, OnDestroy {
   private observer: IntersectionObserver | null = null;
+  config: SysConfig | null = null;
+  isLoadingConfig = true;
 
-  constructor(private router: Router, private elementRef: ElementRef) {}
+  constructor(
+    private router: Router,
+    private elementRef: ElementRef,
+    private configService: ConfigService
+  ) {}
 
   ngOnInit(): void {
-    // Initialize any required data
+    this.loadConfiguration();
+  }
+
+  async loadConfiguration(): Promise<void> {
+    try {
+      this.config = await this.configService.getPublicConfiguration();
+      this.isLoadingConfig = false;
+    } catch (error) {
+      console.error('Error loading configuration:', error);
+      this.isLoadingConfig = false;
+    }
   }
 
   ngAfterViewInit(): void {

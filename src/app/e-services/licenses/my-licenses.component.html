@@ -126,7 +126,29 @@
             <!-- License Type Column -->
             <ng-container matColumnDef="licenseType">
               <th mat-header-cell *matHeaderCellDef>License Type</th>
-              <td mat-cell *matCellDef="let license">{{license.coreLicenseApplication?.coreLicenseType?.name}}</td>
+              <td mat-cell *matCellDef="let license">
+                <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+                  <span>{{getCleanLicenseType(license.coreLicenseApplication?.coreLicenseType?.name)}}</span>
+                  <span *ngIf="license.coreLicenseApplication?.coreLicenseType?.name?.includes('Transfer')"
+                        style="display: inline-flex; align-items: center; padding: 2px 6px; background: #e3f2fd; color: #1976d2; border-radius: 4px; font-size: 10px; font-weight: 500;"
+                        matTooltip="Transferred to you">
+                    <mat-icon style="font-size: 12px; width: 12px; height: 12px; margin-right: 2px;">swap_horiz</mat-icon>
+                    Transfer
+                  </span>
+                  <span *ngIf="license.coreLicenseApplication?.coreLicenseType?.name?.includes('Renewal')"
+                        style="display: inline-flex; align-items: center; padding: 2px 6px; background: #e0f7fa; color: #00838f; border-radius: 4px; font-size: 10px; font-weight: 500;"
+                        matTooltip="Renewed license">
+                    <mat-icon style="font-size: 12px; width: 12px; height: 12px; margin-right: 2px;">refresh</mat-icon>
+                    Renewal
+                  </span>
+                  <span *ngIf="license.coreLicenseApplication?.coreLicenseType?.name?.includes('variation')"
+                        style="display: inline-flex; align-items: center; padding: 2px 6px; background: #fce4ec; color: #c2185b; border-radius: 4px; font-size: 10px; font-weight: 500;"
+                        matTooltip="Variation of original license">
+                    <mat-icon style="font-size: 12px; width: 12px; height: 12px; margin-right: 2px;">tune</mat-icon>
+                    Variation
+                  </span>
+                </div>
+              </td>
             </ng-container>
 
             <!-- Owner Name Column -->
@@ -347,7 +369,29 @@
         <!-- License Type Column -->
         <ng-container matColumnDef="licenseType">
           <th mat-header-cell *matHeaderCellDef>License Type</th>
-          <td mat-cell *matCellDef="let license">{{license.coreLicenseApplication?.coreLicenseType?.name}}</td>
+          <td mat-cell *matCellDef="let license">
+            <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+              <span>{{getCleanLicenseType(license.coreLicenseApplication?.coreLicenseType?.name)}}</span>
+              <span *ngIf="license.coreLicenseApplication?.coreLicenseType?.name?.includes('Transfer')"
+                    style="display: inline-flex; align-items: center; padding: 2px 6px; background: #e3f2fd; color: #1976d2; border-radius: 4px; font-size: 10px; font-weight: 500;"
+                    matTooltip="Transferred to you">
+                <mat-icon style="font-size: 12px; width: 12px; height: 12px; margin-right: 2px;">swap_horiz</mat-icon>
+                Transfer
+              </span>
+              <span *ngIf="license.coreLicenseApplication?.coreLicenseType?.name?.includes('Renewal')"
+                    style="display: inline-flex; align-items: center; padding: 2px 6px; background: #e0f7fa; color: #00838f; border-radius: 4px; font-size: 10px; font-weight: 500;"
+                    matTooltip="Renewed license">
+                <mat-icon style="font-size: 12px; width: 12px; height: 12px; margin-right: 2px;">refresh</mat-icon>
+                Renewal
+              </span>
+              <span *ngIf="license.coreLicenseApplication?.coreLicenseType?.name?.includes('variation')"
+                    style="display: inline-flex; align-items: center; padding: 2px 6px; background: #fce4ec; color: #c2185b; border-radius: 4px; font-size: 10px; font-weight: 500;"
+                    matTooltip="Variation of original license">
+                <mat-icon style="font-size: 12px; width: 12px; height: 12px; margin-right: 2px;">tune</mat-icon>
+                Variation
+              </span>
+            </div>
+          </td>
         </ng-container>
 
         <!-- Owner Name Column -->

@@ -43,6 +43,13 @@ export class ConfigService {
     return await this.apiService.api<SysConfig>('GET', `/configs/${id}`);
   }
 
+  async getPublicConfiguration(): Promise<SysConfig> {
+    this.apiService = this.injector.get(ApiService);
+    const configs = await this.apiService.api<SysConfig[]>('GET', `/configs?page=0&limit=1`);
+    // Return the first configuration (there should only be one row)
+    return configs && configs.length > 0 ? configs[0] : {} as SysConfig;
+  }
+
   async updateConfiguration(config: SysConfig): Promise<SysConfig> {
     this.apiService = this.injector.get(ApiService);
     return await this.apiService.api<SysConfig>('PUT', `/configs/${config.id}`, config);

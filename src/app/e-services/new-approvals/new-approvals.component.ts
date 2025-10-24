@@ -174,6 +174,8 @@ export class NewApprovalsComponent implements OnInit {
     async submitAssessment(result: any, isEditMode: boolean = false) {
         try {
             console.log('Submitting assessment...');
+            console.log('Assessment result:', result);
+            console.log('Assessment result:', result);
             const formData = new FormData();
             
             // Add assessment data with correct action
@@ -184,6 +186,18 @@ export class NewApprovalsComponent implements OnInit {
             formData.append('calculatedRental', result.calculatedRental?.toString() || '0');
             formData.append('recommendedDate', result.recommendedDate ? result.recommendedDate.toISOString() : new Date().toISOString());
             formData.append('scheduleNotes', result.scheduleNotes || '');
+            
+            // Add existing file paths for transfer applications
+            if (result.existingFilePaths) {
+                formData.append('existingFilePaths', result.existingFilePaths);
+                console.log('Added existingFilePaths:', result.existingFilePaths);
+            }
+            
+            // Add existing file paths for transfer applications
+            if (result.existingFilePaths) {
+                formData.append('existingFilePaths', result.existingFilePaths);
+                console.log('Added existingFilePaths:', result.existingFilePaths);
+            }
             
             // Add files to remove if any
             if (result.filesToRemove && result.filesToRemove.length > 0) {

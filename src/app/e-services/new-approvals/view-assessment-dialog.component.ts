@@ -283,9 +283,36 @@ export class ViewAssessmentDialogComponent {
   }
 
   downloadFile(file: any) {
+    console.log("=== DOWNLOAD FILE CLICKED (view-assessment-dialog) ===");
+    console.log("File object:", file);
+    console.log("File.url:", file.url);
+
+    // Fix the URL if it's in wrong format
+    let finalUrl = file.url;
+
+    // If URL starts with /uploads/assessments/, convert it to the correct endpoint
+    if (file.url && file.url.includes('/uploads/assessments/')) {
+      // Extract applicationId and filename from the path
+      // Format: /uploads/assessments/{applicationId}/{filename}
+      const parts = file.url.split('/uploads/assessments/')[1].split('/');
+      const applicationId = parts[0];
+      const filename = parts[1] || file.name;
+
+      finalUrl = `http://localhost:8080/api/nwra-apis/ewaterpermit-ws/v1/workflow/download-assessment-file/${applicationId}/${filename}`;
+      console.log("🔧 FIXED URL from /uploads/assessments/ to:", finalUrl);
+    }
+    // If URL doesn't start with http, add the base URL
+    else if (file.url && !file.url.startsWith('http')) {
+      // Assuming environment.apiURL would be available via import
+      finalUrl = `http://localhost:8080/api/nwra-apis/ewaterpermit-ws${file.url}`;
+      console.log("🔧 Added base URL:", finalUrl);
+    }
+
+    console.log("Final download URL:", finalUrl);
+
     // Create a temporary anchor element to trigger download
     const link = document.createElement('a');
-    link.href = file.url;
+    link.href = finalUrl;
     link.download = file.name;
     link.target = '_blank';
     document.body.appendChild(link);

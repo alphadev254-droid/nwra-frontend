@@ -5,6 +5,8 @@ import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
 import { MatChipsModule } from '@angular/material/chips';
+import { ConfigService } from '../../shared/services/config.service';
+import { SysConfig } from '../../shared/schema/sys-config';
 
 @Component({
   selector: 'app-landing-page',
@@ -20,11 +22,26 @@ import { MatChipsModule } from '@angular/material/chips';
   styleUrl: './landing-page.component.scss'
 })
 export class LandingPageComponent implements OnInit {
+  config: SysConfig | null = null;
+  isLoadingConfig = true;
 
-  constructor(private router: Router) {}
+  constructor(
+    private router: Router,
+    private configService: ConfigService
+  ) {}
 
   ngOnInit(): void {
-    // Initialize any required data
+    this.loadConfiguration();
+  }
+
+  async loadConfiguration(): Promise<void> {
+    try {
+      this.config = await this.configService.getPublicConfiguration();
+      this.isLoadingConfig = false;
+    } catch (error) {
+      console.error('Error loading configuration:', error);
+      this.isLoadingConfig = false;
+    }
   }
 
   navigateToLogin(): void {

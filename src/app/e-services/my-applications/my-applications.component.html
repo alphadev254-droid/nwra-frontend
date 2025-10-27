@@ -212,7 +212,7 @@
                 <mat-cell *matCellDef="let app">
                     <div class="status-chip"
                          [style.background-color]="getStatusColor(app.status)"
-                         (click)="showStatusDetails(app.status)"
+                         (click)="showStatusDetails(app)"
                          matTooltip="Click to view status details">
                         <span>{{ getStatusText(app.status) }}</span>
                         <mat-icon class="status-icon">{{ getStatusIcon(app.status) }}</mat-icon>
@@ -228,13 +228,17 @@
                 </mat-header-cell>
                 <mat-cell *matCellDef="let app">
                     <div class="payment-cell">
-                        <div class="payment-amount">{{ app.status=="APPROVED" ? ( formatCurrency(app.licenseFeeStatus?.amount || 0 )):(formatCurrency(app.paymentStatus?.amount || app.applicationFees || 5000) )}}</div>
+                        <div class="payment-amount">
+                            {{ app.status=="APPROVED" && app.licenseFeeStatus?.amount === 0.0 && getApplicationType(app) === 'TRANSFER' ? 'Not Payable' : 
+                               app.status=="APPROVED" ? ( formatCurrency(app.licenseFeeStatus?.amount || 0 )) : 
+                               (formatCurrency(app.paymentStatus?.amount || app.applicationFees || 5000) )}}
+                        </div>
                         <div class="payment-chip"
-                             [style.background-color]="getPaymentStatusColor((app.status == 'APPROVED') ? app.licenseFeeStatus?.status : app.paymentStatus?.status)"
+                             [style.background-color]="app.status==='APPROVED' && app.licenseFeeStatus?.amount === 0.0 && getApplicationType(app) === 'TRANSFER' ? '#28a745' : getPaymentStatusColor((app.status == 'APPROVED') ? app.licenseFeeStatus?.status : app.paymentStatus?.status)"
                              (click)="showPaymentDetails(app)"
                              matTooltip="Click to view payment details">
-                            <mat-icon class="payment-icon">{{ getPaymentIcon(app.status=="APPROVED" ? (app.licenseFeeStatus?.status) : (app.paymentStatus?.status) ) }}</mat-icon>
-                            <span>{{ getPaymentStatusText(app.status=="APPROVED" ? (app.licenseFeeStatus?.status) : (app.paymentStatus?.status) ) }}</span>
+                            <mat-icon class="payment-icon">{{ app.status==='APPROVED' && app.licenseFeeStatus?.amount === 0.0 && getApplicationType(app) === 'TRANSFER' ? 'check_circle' : getPaymentIcon(app.status=="APPROVED" ? (app.licenseFeeStatus?.status) : (app.paymentStatus?.status) ) }}</mat-icon>
+                            <span>{{ app.status==='APPROVED' && app.licenseFeeStatus?.amount === 0.0 && getApplicationType(app) === 'TRANSFER' ? 'Not Required' : getPaymentStatusText(app.status=="APPROVED" ? (app.licenseFeeStatus?.status) : (app.paymentStatus?.status) ) }}</span>
                         </div>
                     </div>
                 </mat-cell>
@@ -262,9 +266,11 @@
                                 [matMenuTriggerFor]="menu"
                                 (click)="setSelectedApp(app)"
                                 matTooltip="Actions"
-                                class="action-button">
+                                class="action-button"
+                                *ngIf="app.status?.toLowerCase() !== 'rejected'">
                             <mat-icon>more_vert</mat-icon>
                         </button>
+                        <span *ngIf="app.status?.toLowerCase() === 'rejected'" class="no-actions-text"></span>
                     </div>
                 </mat-cell>
             </ng-container>
@@ -295,10 +301,7 @@
 
 <!-- Actions Menu -->
 <mat-menu #menu="matMenu">
-    <button mat-menu-item (click)="viewApplication(selectedApp)" *ngIf="selectedApp">
-        <mat-icon>visibility</mat-icon>
-        <span>View Details</span>
-    </button>
+    <!-- View Details button removed for applicants -->
 <!--    <mat-divider></mat-divider>-->
 <!--    <button mat-menu-item (click)="previewInvoice(selectedApp)" *ngIf="selectedApp?.paymentStatus">-->
 <!--        <mat-icon>description</mat-icon>-->
@@ -312,6 +315,9 @@
     <mat-divider *ngIf="selectedApp?.paymentStatus?.status === 'PENDING' || selectedApp?.paymentStatus?.status === 'REJECTED' || selectedApp?.status?.toLowerCase() === 'approved'"></mat-divider>
     <button
       *ngIf="selectedApp?.status?.toLowerCase() !== 'awaiting_manager_review' &&
+             selectedApp?.status?.toLowerCase() !== 'needs_revision' &&
+             selectedApp?.status?.toLowerCase() !== 'needs revision' &&
+             !(selectedApp?.status?.toLowerCase() === 'approved' && selectedApp?.licenseFeeStatus?.amount === 0.0 && getApplicationType(selectedApp) === 'TRANSFER') &&
              ((selectedApp?.licenseFeeStatus?.status?.toLowerCase() !== 'paid' && selectedApp?.licenseFeeStatus?.status?.toLowerCase() !== 'awaiting_approval' &&
              selectedApp?.paymentStatus?.status !== 'AWAITING_APPROVAL') || selectedApp?.paymentStatus?.status === 'REJECTED')"
       mat-menu-item

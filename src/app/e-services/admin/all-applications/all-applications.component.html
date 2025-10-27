@@ -507,5 +507,12 @@
             <mat-icon>email</mat-icon>
             <span>Email Applicant</span>
         </button>
+        <mat-divider *ngIf="canRejectApplication(app)"></mat-divider>
+        <button mat-menu-item (click)="rejectApplication(app)" 
+                *ngIf="canRejectApplication(app)"
+                class="reject-action">
+            <mat-icon color="warn">cancel</mat-icon>
+            <span>Reject Application</span>
+        </button>
     </ng-template>
 </mat-menu>

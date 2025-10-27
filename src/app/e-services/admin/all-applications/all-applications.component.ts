@@ -12,6 +12,7 @@ import {PaymentReceiptsDialogComponent} from './dialogs/payment-receipts-dialog.
 import {EmailApplicantDialogComponent} from './dialogs/email-applicant-dialog.component';
 import {StatusDetailsDialogComponent} from '../../my-applications/dialogs/status-details-dialog.component';
 import {PaymentDetailsDialogComponent} from '../../my-applications/dialogs/payment-details-dialog.component';
+import {RejectApplicationDialogComponent} from './dialogs/reject-application-dialog.component';
 import {ApiService} from "../../../shared/services/api.service";
 import {MatMenu, MatMenuContent, MatMenuItem, MatMenuTrigger} from "@angular/material/menu";
 import {AuthService} from "../../../shared/services/auth.service";
@@ -1502,5 +1503,51 @@ r                <div><strong>District:</strong> ${district}</div>`;
         }
         
         return uniqueStatuses.map(status => this.getPaymentStatusDisplay(status as string)).join(', ');
+    }
+
+    // Check if current user can reject applications
+    canRejectApplication(app: any): boolean {
+        if (!app || !this.currentUserRole) {
+            return false;
+        }
+        
+        // Only licensing officers and CEOs can reject applications
+        const allowedRoles = ['licensing_officer', 'ceo', 'licensing_manager'];
+        const canReject = allowedRoles.includes(this.currentUserRole.toLowerCase());
+        
+        // Don't show reject option for already rejected applications
+        const isNotRejected = app.status?.toLowerCase() !== 'rejected';
+        
+        return canReject && isNotRejected;
+    }
+
+    // Reject application method
+    async rejectApplication(app: any) {
+        if (!app) return;
+        
+        const dialogRef = this.dialog.open(RejectApplicationDialogComponent, {
+            width: '600px',
+            maxWidth: '90vw',
+            disableClose: true,
+            data: { application: app }
+        });
+        
+        dialogRef.afterClosed().subscribe(async (result) => {
+            if (result && result.action === 'reject' && result.reason) {
+                try {
+                    const response = await this.apiService.post(`/workflow/reject/${app.id}`, {
+                        comment: result.reason
+                    });
+                    
+                    if (response) {
+                        this.notificationService.success('Success', 'Application rejected successfully');
+                        await this.loadApplications(); // Refresh the list
+                    }
+                } catch (error) {
+                    console.error('Error rejecting application:', error);
+                    this.notificationService.error('Error', 'Failed to reject application');
+                }
+            }
+        });
     }
 }

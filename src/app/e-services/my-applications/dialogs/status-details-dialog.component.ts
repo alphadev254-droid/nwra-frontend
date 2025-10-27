@@ -9,6 +9,8 @@ export interface StatusDetailsData {
   icon: string;
   description: string;
   color: string;
+  application?: any;
+  isRejected?: boolean;
 }
 
 @Component({
@@ -36,6 +38,8 @@ export interface StatusDetailsData {
         <div class="status-description">
           <p>{{ data.description }}</p>
         </div>
+        
+
         
         <div class="status-actions" *ngIf="getStatusActions().length > 0">
           <h4>Recommended Actions:</h4>
@@ -153,6 +157,32 @@ export interface StatusDetailsData {
     .status-actions li:last-child {
       margin-bottom: 0;
     }
+    
+    .rejection-details {
+      background: #fef2f2;
+      padding: 1rem;
+      border-radius: 8px;
+      border-left: 4px solid #dc2626;
+      margin-bottom: 1.5rem;
+    }
+    
+    .rejection-details h4 {
+      margin: 0 0 0.75rem 0;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #991b1b;
+    }
+    
+    .rejection-reason p {
+      margin: 0;
+      color: #7f1d1d;
+      font-size: 0.875rem;
+      line-height: 1.5;
+      background: #ffffff;
+      padding: 0.75rem;
+      border-radius: 4px;
+      border: 1px solid #fecaca;
+    }
 
     .status-dialog-actions {
       padding: 1rem 1.5rem;
@@ -223,9 +253,25 @@ export class StatusDetailsDialogComponent {
         return [];
     }
   }
+  
+  getRejectionReason(): string | null {
+    if (!this.data.isRejected || !this.data.application) {
+      return null;
+    }
+    
+    // Try to get rejection reason from application activities or other fields
+    // This would need to be populated from the backend when fetching application details
+    return this.data.application.rejectionReason || 
+           this.data.application.lastActivityDescription || 
+           'No specific reason provided. Please contact support for more details.';
+  }
 
   hasActionButton(): boolean {
     const status = this.data.status.toLowerCase();
+    // Don't show action button for rejected applications
+    if (status === 'rejected') {
+      return false;
+    }
     return ['approved', 'pending payment', 'pending', 'needs revision'].includes(status);
   }
 

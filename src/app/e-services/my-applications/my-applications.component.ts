@@ -276,7 +276,7 @@ filters = {
             case 'approved':
                 return 'Congratulations! Your application has been approved. Please proceed with the license fee payment to complete the process.';
             case 'rejected':
-                return 'Unfortunately, your application has been rejected. Please review the feedback provided and consider resubmitting with the necessary corrections.';
+                return 'Unfortunately, your application has been rejected. Please review the feedback sent on your email as to why your application got rejected.';
             case 'paid':
                 return 'Payment has been received and verified. Your license will be processed and issued shortly.';
             case 'pending':
@@ -289,7 +289,8 @@ filters = {
         }
     }
 
-    showStatusDetails(status: string): void {
+    showStatusDetails(application: any): void {
+        const status = application.status;
         const dialogRef = this.dialog.open(StatusDetailsDialogComponent, {
             width: '500px',
             maxWidth: '95vw',
@@ -297,7 +298,9 @@ filters = {
                 status: this.getStatusText(status),
                 icon: this.getStatusIcon(status),
                 description: this.getStatusDescription(status),
-                color: this.getStatusColor(status)
+                color: this.getStatusColor(status),
+                application: application,
+                isRejected: status?.toLowerCase() === 'rejected'
             }
         });
     }

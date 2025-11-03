@@ -229,17 +229,20 @@ export const DRILLING_APPLICATION_FORM = {
                 {
                   type: "text",
                   name: "rigDrillPipeDiameter",
-                  title: "Drill pipe diameter (mm):"
+                  title: "Drill pipe diameter (mm):",
+                  inputType: "number"
                 },
                 {
                   type: "text",
                   name: "rigDrillCollarDiameter",
-                  title: "Drill collar diameter (mm):"
+                  title: "Drill collar diameter (mm):",
+                  inputType: "number"
                 },
                 {
                   type: "text",
                   name: "rigDrillCollarWeight",
-                  title: "Drill collar weight (kg):"
+                  title: "Drill collar weight (kg):",
+                  inputType: "number"
                 },
                 {
                   type: "text",
@@ -332,17 +335,20 @@ export const DRILLING_APPLICATION_FORM = {
                 {
                   type: "text",
                   name: "pumpRisingMainDiameter",
-                  title: "Rising main diameter (mm):"
+                  title: "Rising main diameter (mm):",
+                  inputType: "number"
                 },
                 {
                   type: "text",
                   name: "pumpSubmersibleDiameter",
-                  title: "Submersible pump diameter (mm):"
+                  title: "Submersible pump diameter (mm):",
+                  inputType: "number"
                 },
                 {
                   type: "text",
                   name: "pumpSubmersibleCapacity",
-                  title: "Submersible pump capacity (m³/hr):"
+                  title: "Submersible pump capacity (m³/hr):",
+                  inputType: "number"
                 },
                 {
                   type: "text",

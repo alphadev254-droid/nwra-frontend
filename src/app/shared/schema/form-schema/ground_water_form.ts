@@ -291,6 +291,7 @@ export const GROUND_WATER_APPLICATION_FORM = {
                             type: "radiogroup",
                             name: "pumpType",
                             title: "Type of pump",
+                            isRequired: true,
                             choices: [
                                 "Centrifuge",
                                 "Submersible",
@@ -360,7 +361,8 @@ export const GROUND_WATER_APPLICATION_FORM = {
                             type: "text",
                             name: "dailyPumpingQuantity",
                             title: "Quantity of water to be pumped when plant is working (m³/day)",
-                            inputType: "number"
+                            inputType: "number",
+                            isRequired: true
                         },
                         {
                             type: "text",

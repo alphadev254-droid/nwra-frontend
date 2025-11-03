@@ -136,38 +136,25 @@ export const SURFACE_WATER_APPLICATION_FORM = {
             elements: [
                 {
                     type: "dropdown",
-                    name: "coreWaterSourceType",
-                    title: "Source of water type",
-                    description: "Select the source of water type as appropriate",
-                    choices: [],
+                    name: "coreWaterSource",
+                    title: "Source of water",
+                    description: "Select the source of water as appropriate",
+                    choices: [
+                        "River",
+                        "Stream",
+                        "Lake",
+                        "Dam",
+                        "Canal",
+                        "Spring",
+                        {value: "other", text: "Other"}
+                    ],
                     isRequired: true
                 },
                 {
-                    type: "html",
-                    name: "coreWaterSourceHtml",
-                    html: `
-                <div style="margin-bottom: 20px;">
-                  <label style="font-weight: bold; display: block; margin-bottom: 8px;">
-                    Source of water <span style="color: red;">*</span>
-                  </label>
-                  <p style="color: #666; font-size: 14px; margin-bottom: 10px;">
-                    Select the source of water as appropriate (select water source type first)
-                  </p>
-                  <select 
-                    id="coreWaterSourceSelect" 
-                    name="coreWaterSource"
-                    style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px; font-size: 14px;"
-                  >
-                    <option value="">-- Please select a water source type first --</option>
-                  </select>
-                </div>
-              `
-                },
-                {
                     type: "text",
-                    name: "coreWaterSource",
-                    title: "Selected Water Source ID (hidden)",
-                    visible: false
+                    name: "otherWaterSource",
+                    title: "Specify other source",
+                    visibleIf: "{coreWaterSource} = 'other'"
                 },
                 {
                     type: "text",

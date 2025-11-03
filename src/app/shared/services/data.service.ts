@@ -224,12 +224,12 @@ export class DataService {
           icon: 'block',
           link: '/system/sys-permissions'
         },
-        {
-          id: 'sys-email-templates',
-          text: 'Email templates',
-          icon: 'email_draft',
-          link: '/system/sys-email-templates'
-        },
+        // {
+        //   id: 'sys-email-templates',
+        //   text: 'Email templates',
+        //   icon: 'email_draft',
+        //   link: '/system/sys-email-templates'
+        // },
         {
           id: 'sys-account-status',
           text: 'Account statuses',

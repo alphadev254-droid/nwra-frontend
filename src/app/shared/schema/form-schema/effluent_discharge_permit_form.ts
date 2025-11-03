@@ -555,6 +555,7 @@ export const EFFLUENT_DISCHARGE_PERMIT_FORM = {
         {
             name: "partA",
             title: "Part A - Application for a Waste Discharge Permit",
+            visibleIf: "{dischargeMeans} = 'Subirrigation system' or {dischargeMeans} = 'Soakaway' or {dischargeMeans} = 'Soakaway and subirrigation system'",
             elements: [
                 {
                     type: "panel",
@@ -624,6 +625,7 @@ export const EFFLUENT_DISCHARGE_PERMIT_FORM = {
         {
             name: "partB",
             title: "Part B - Application for an Effluent Discharge Permit",
+            visibleIf: "{dischargeType} contains 'Sewage effluent'",
             elements: [
                 {
                     type: "panel",
@@ -681,6 +683,7 @@ export const EFFLUENT_DISCHARGE_PERMIT_FORM = {
         {
             name: "partC",
             title: "Part C - Application for an Effluent Discharge Permit",
+            visibleIf: "{dischargeType} contains 'Trade waste'",
             elements: [
                 {
                     type: "panel",
@@ -821,6 +824,7 @@ export const EFFLUENT_DISCHARGE_PERMIT_FORM = {
         {
             name: "partD",
             title: "Part D - Application for a Waste Discharge Permit",
+            visibleIf: "{dischargeType} contains 'Emergency discharge of sewage effluent' or {dischargeType} contains 'other'",
             elements: [
                 {
                     type: "panel",

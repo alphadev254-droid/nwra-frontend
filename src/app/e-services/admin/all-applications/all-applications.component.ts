@@ -1510,14 +1510,14 @@ r                <div><strong>District:</strong> ${district}</div>`;
         if (!app || !this.currentUserRole) {
             return false;
         }
-        
-        // Only licensing officers and CEOs can reject applications
-        const allowedRoles = ['licensing_officer', 'ceo', 'licensing_manager'];
+
+        // Only licensing officers, senior licensing officers, DRS, licensing managers, and CEOs can reject applications
+        const allowedRoles = ['licensing_officer', 'senior_licensing_officer', 'drs', 'licensing_manager', 'ceo'];
         const canReject = allowedRoles.includes(this.currentUserRole.toLowerCase());
-        
+
         // Don't show reject option for already rejected applications
         const isNotRejected = app.status?.toLowerCase() !== 'rejected';
-        
+
         return canReject && isNotRejected;
     }
 

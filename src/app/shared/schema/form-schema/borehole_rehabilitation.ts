@@ -204,7 +204,7 @@ export const BOREHOLE_REHABILITATION_FORM = {
               title: "Application Priority",
               isRequired: true,
               choices: [
-                {value: "NORMAL", text: "Normal Application"},
+                {value: "NORMAL", text: "Standard Application"},
                 {value: "EMERGENCY", text: "Emergency Application"}
               ],
               defaultValue: "NORMAL"

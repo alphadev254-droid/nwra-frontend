@@ -33,7 +33,7 @@ export class HeaderNotifications implements OnInit, OnDestroy {
     this.loadInitialNotifications();
 
     // Start real-time updates via polling
-    // this.startRealTimeUpdates();
+    this.startRealTimeUpdates();
   }
 
   ngOnDestroy(): void {
@@ -207,7 +207,7 @@ export class HeaderNotifications implements OnInit, OnDestroy {
   private startRealTimeUpdates(): void {
     // Configure polling with optimized settings for header notifications
     const pollingConfig = {
-      interval: 10000,
+      interval: 60000,
       maxRetries: 3,
       backoffMultiplier: 2,
       maxBackoffInterval: 30000, // 30 seconds max backoff

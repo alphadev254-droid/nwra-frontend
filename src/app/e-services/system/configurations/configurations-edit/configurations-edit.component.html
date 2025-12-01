@@ -210,6 +210,60 @@
           </div>
         </div>
 
+        <mat-divider class="my-4"></mat-divider>
+
+        <!-- WRMIS Integration Settings -->
+        <div class="mb-4">
+          <h3 class="text-lg font-semibold mb-2">WRMIS Integration Settings</h3>
+          <p class="text-sm text-gray-600 mb-3">
+            Configure WRMIS (Water Resources Management Information System) backend-to-backend integration.
+            WRMIS will use these settings to authenticate and retrieve permit/license data.
+          </p>
+
+          <div fxLayout="row" fxLayout.lt-sm="column" fxLayoutGap="16px">
+            <mat-form-field appearance="outline" fxFlex>
+              <mat-label>WRMIS Allowed IP Addresses</mat-label>
+              <textarea matInput rows="3"
+                        placeholder="Enter comma-separated IP addresses&#10;Example: 192.168.1.100, 10.0.0.50, 41.70.23.45&#10;Leave empty to allow all IPs (not recommended for production)"
+                        formControlName="wrmisAllowedIps"></textarea>
+              <mat-hint>Comma-separated IP addresses allowed to access WRMIS endpoints. Empty = Allow all IPs</mat-hint>
+            </mat-form-field>
+          </div>
+
+          <div fxLayout="row" fxLayout.lt-sm="column" fxLayoutGap="16px">
+            <mat-form-field appearance="outline" fxFlex>
+              <mat-label>WRMIS Client ID</mat-label>
+              <input matInput type="text"
+                     placeholder="e.g., wrmis_client"
+                     formControlName="wrmisClientId">
+              <mat-hint>Unique identifier for WRMIS system authentication</mat-hint>
+              <mat-error *ngIf="form['wrmisClientId'].hasError('minlength')">Minimum 5 characters required</mat-error>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" fxFlex>
+              <mat-label>WRMIS Client Secret</mat-label>
+              <input matInput type="password"
+                     placeholder="••••••••"
+                     formControlName="wrmisClientSecret">
+              <mat-hint>Secret key for WRMIS system authentication (keep confidential)</mat-hint>
+              <mat-error *ngIf="form['wrmisClientSecret'].hasError('minlength')">Minimum 8 characters required</mat-error>
+            </mat-form-field>
+          </div>
+
+          <div class="mt-2 p-3 bg-blue-50 border border-blue-200 rounded">
+            <p class="text-sm text-blue-800">
+              <strong>ℹ️ Important Security Notes:</strong>
+            </p>
+            <ul class="text-xs text-blue-700 mt-2 ml-4 list-disc">
+              <li>The Client Secret should be strong (at least 32 characters recommended)</li>
+              <li>Share these credentials securely with WRMIS team only</li>
+              <li>WRMIS will use these to obtain JWT tokens for data access</li>
+              <li>Change credentials immediately if compromised</li>
+              <li>All WRMIS access attempts are logged for audit</li>
+            </ul>
+          </div>
+        </div>
+
       </mat-card-content>
 
       <mat-card-actions class="p-4">

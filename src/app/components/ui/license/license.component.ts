@@ -82,6 +82,10 @@ export class PermitComponent implements OnInit {
     const licenseType = licenseTypeName.toLowerCase();
 
     // Extract core type (ignoring new/renewal/transfer/variation)
+    if (licenseType.includes('easement')) {
+      return 'FORM C6 - CERTIFICATE OF AN EASEMENT';
+    }
+
     if (licenseType.includes('ground water')) {
       return 'FORM C2 - GROUND WATER ABSTRACTION PERMIT';
     }

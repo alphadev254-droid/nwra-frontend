@@ -15,6 +15,7 @@ import {CoreLicenseApplication} from "../../../shared/schema/core-license-applic
 import {ReviewComponent} from "./review.component";
 import {ApproveAssessmentComponent} from "./approve-assessment.component";
 import {ImageViewerDialogComponent} from "./image-viewer-dialog.component";
+import {InvoicePreviewDialogComponent} from "../../my-applications/dialogs/invoice-preview-dialog.component";
 import {environment} from "../../../../environments/environment";
 import {Browser} from "leaflet";
 import retina = Browser.retina;
@@ -44,6 +45,62 @@ export class ApplicationDetailsDialogComponent implements OnInit {
     commentSuggestions: string[] = [];
     customLicenseFee: number | null = null;
     isSavingFee: boolean = false;
+    
+    // Easement details fields
+    burdenedLandDescription: string = '';
+    benefittedLandDescription: string = '';
+    permitConditions: string = '';
+    natureOfBurden: string = '';
+    isSavingEasementDetails: boolean = false;
+    
+    // Helper method to check if current application is easement
+    isEasementApplication(): boolean {
+        return this.selectedApplication?.licenseType?.toLowerCase().includes('easement') || false;
+    }
+
+    // Method to preview easement certificate
+    async previewEasementCertificate() {
+        if (!this.isEasementApplication()) {
+            this.notificationService.error('Error', 'This is not an easement application');
+            return;
+        }
+
+        try {
+            // Prepare easement data for preview
+            const easementData = {
+                license: {
+                    licenseNumber: this.selectedApplication.id || 'EASEMENT-' + Date.now(),
+                    firstName: this.clientInfo?.firstName || this.clientInfo?.companyName || 'Not specified',
+                    lastName: this.clientInfo?.lastName || '',
+                    dateIssued: new Date().toISOString(),
+                    expirationDate: new Date(Date.now() + 5 * 365 * 24 * 60 * 60 * 1000).toISOString() // 5 years
+                },
+                applicantName: this.clientInfo?.companyName || this.clientInfo?.firstName + ' ' + this.clientInfo?.lastName,
+                companyAddress: this.clientInfo?.companyAddress || this.clientInfo?.address || 'Address not specified',
+                benefittedLandDescription: this.benefittedLandDescription,
+                burdenedLandDescription: this.burdenedLandDescription,
+                permitConditions: this.permitConditions
+            };
+
+            // Open the invoice preview dialog with easement data
+            const dialogRef = this.dialog.open(InvoicePreviewDialogComponent, {
+                width: '900px',
+                maxWidth: '95vw',
+                data: {
+                    application: this.selectedApplication,
+                    license: easementData.license,
+                    invoiceType: 'license',
+                    benefittedLandDescription: this.benefittedLandDescription,
+                    burdenedLandDescription: this.burdenedLandDescription,
+                    permitConditions: this.permitConditions
+                }
+            });
+
+        } catch (error) {
+            console.error('Error previewing easement certificate:', error);
+            this.notificationService.error('Error', 'Failed to preview easement certificate');
+        }
+    }
     selectedAction: string = 'review';
     backAction: string = '';
     referBack: boolean = false; // previous approver to refer back to
@@ -141,6 +198,9 @@ export class ApplicationDetailsDialogComponent implements OnInit {
         // Add delay and explicit call for board minutes
         console.log('About to load existing board minutes...');
         // await this.loadExistingBoardMinutes();
+        
+        // Load easement details if available
+        await this.loadEasementDetails();
 
         this.parseJsonFields();
         console.log('✅ ApplicationDetailsDialogComponent ngOnInit completed');
@@ -194,6 +254,7 @@ export class ApplicationDetailsDialogComponent implements OnInit {
 
         this.parseJsonFields(); // Re-parse JSON fields for the new application
         this.loadAssessmentDataSync(); // Reload assessment data for the new application
+        this.loadEasementDetails(); // Reload easement details for new application
         this.cdr.detectChanges(); // Force UI update
     }
 
@@ -418,6 +479,10 @@ export class ApplicationDetailsDialogComponent implements OnInit {
         const licenseType = this.selectedApplication?.licenseType?.toLowerCase() || '';
 
         // Check license type first for specific cases
+        if (licenseType.includes('easement')) {
+            return 'Easement Details';
+        }
+
         if (licenseType.includes('rehabilitation')) {
             return 'Borehole Rehabilitation Details';
         }
@@ -436,6 +501,8 @@ export class ApplicationDetailsDialogComponent implements OnInit {
             case 'borehole_rehabilitation':
             case 'rehabilitation':
                 return 'Borehole Rehabilitation Details';
+            case 'easement':
+                return 'Easement Details';
             case 'transfer':
                 return 'Transfer Details';
             case 'renewal':
@@ -1902,6 +1969,53 @@ export class ApplicationDetailsDialogComponent implements OnInit {
     }
 
     protected readonly Array = Array;
+
+    async loadEasementDetails() {
+        if (!this.selectedApplication?.id) return;
+        
+        try {
+            const response = await this.apiService.get<any>(`/license-applications/easement-details/${this.selectedApplication.id}`);
+            if (response && response.success) {
+                this.burdenedLandDescription = response.burdenedLandDescription || '';
+                this.benefittedLandDescription = response.benefittedLandDescription || '';
+                this.permitConditions = response.permitConditions || '';
+                this.natureOfBurden = response.natureOfBurden || '';
+            }
+        } catch (error) {
+            console.error('Error loading easement details:', error);
+        }
+    }
+
+    async saveEasementDetails() {
+        if (!this.selectedApplication?.id) {
+            this.notificationService.error('Error', 'No application selected');
+            return;
+        }
+
+        try {
+            this.isSavingEasementDetails = true;
+
+            const easementData = {
+                burdenedLandDescription: this.burdenedLandDescription,
+                benefittedLandDescription: this.benefittedLandDescription,
+                permitConditions: this.permitConditions,
+                natureOfBurden: this.natureOfBurden
+            };
+
+            const response = await this.apiService.post<any>(`/license-applications/set-easement-details/${this.selectedApplication.id}`, easementData);
+
+            if (response && response.success) {
+                this.notificationService.success('Success', 'Easement details saved successfully');
+            } else {
+                throw new Error(response?.message || 'Failed to save easement details');
+            }
+        } catch (error: any) {
+            console.error('Error saving easement details:', error);
+            this.notificationService.error('Error', error.error?.message || 'Failed to save easement details');
+        } finally {
+            this.isSavingEasementDetails = false;
+        }
+    }
 
     isFileBased(thumb: any) {
         return thumb.content && thumb.content.startsWith('data:');

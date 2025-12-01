@@ -19,6 +19,7 @@ import { BOREHORE_COMPLETION_FORM } from "../../../shared/schema/form-schema/bor
 import { DRILLING_APPLICATION_FORM } from "../../../shared/schema/form-schema/drilling_app_form";
 import { CHANGE_OWNERSHIP_FORM } from "../../../shared/schema/form-schema/change_ownership_form";
 import { BOREHOLE_REHABILITATION_FORM } from "../../../shared/schema/form-schema/borehole_rehabilitation";
+import { EASEMENT_APPLICATION_FORM } from "../../../shared/schema/form-schema/easement_application_form";
 import {COMMON_MODULES} from "../../../custom-material/custom-material.module";
 import {CoreLicenseRequirementService} from "../../../shared/services/core-license-requirement.service";
 import {CoreLicenseApplicationService} from "../../../shared/services/core-license-application.service";
@@ -30,6 +31,7 @@ import {BoreCompletionService} from "../../../shared/services/bore-completion.se
 import {DrillingApplicationService} from "../../../shared/services/drilling-application.service";
 import {LicenseTransferService} from "../../../shared/services/license-transfer.service";
 import {BoreholeRehabilitationService} from "../../../shared/services/borehole-rehabilitation.service";
+import {EasementApplicationService} from "../../../shared/services/easement-application.service";
 import { environment } from "../../../../environments/environment";
 import { AuthService } from "../../../shared/services/auth.service";
 import {GROUND_WATER_APPLICATION_FORM} from "../../../shared/schema/form-schema/ground_water_form";
@@ -82,6 +84,7 @@ export class ApplicationFormComponent implements OnInit, CanComponentDeactivate,
               private drillingApplicationService: DrillingApplicationService,
               private licenseTransferService: LicenseTransferService,
               private boreholeRehabilitationService: BoreholeRehabilitationService,
+              private easementApplicationService: EasementApplicationService,
               private authService: AuthService
   ) {
   }
@@ -247,6 +250,9 @@ export class ApplicationFormComponent implements OnInit, CanComponentDeactivate,
       this.selectedSchema = BOREHOLE_REHABILITATION_FORM;
       console.log('Using BOREHOLE_REHABILITATION_FORM');
       console.log('Form title:', BOREHOLE_REHABILITATION_FORM.title);
+    } else if (this.licenseType.name && this.licenseType.name.toLowerCase().includes('easement')) {
+      this.selectedSchema = EASEMENT_APPLICATION_FORM;
+      console.log('Using EASEMENT_APPLICATION_FORM');
     } else if (this.licenseType.name && this.licenseType.name.toLowerCase().includes('surface water')) {
       this.selectedSchema = SURFACE_WATER_APPLICATION_FORM;
       console.log('Using SURFACE_WATER_APPLICATION_FORM');
@@ -798,6 +804,8 @@ export class ApplicationFormComponent implements OnInit, CanComponentDeactivate,
               submittedApplication = await this.groundWaterPermitService.updatePermit(this.applicationId, applicationData);
             } else if (this.licenseType.name && this.licenseType.name.toLowerCase().includes('effluent discharge')) {
               submittedApplication = await this.effluentDischargePermitService.updatePermit(this.applicationId, applicationData);
+            } else if (this.licenseType.name && this.licenseType.name.toLowerCase().includes('easement')) {
+              submittedApplication = await this.easementApplicationService.updatePermit(this.applicationId, applicationData);
             } else if (this.licenseType.name && this.licenseType.name.toLowerCase().includes('borehole construction')) {
               submittedApplication = await this.boreCompletionService.updateReport(this.applicationId, applicationData);
             } else if (this.licenseType.name && (this.licenseType.name.toLowerCase().includes('drilling permit'))) {
@@ -820,6 +828,15 @@ export class ApplicationFormComponent implements OnInit, CanComponentDeactivate,
             submittedApplication = await this.boreholeRehabilitationService.varyPermit(applicationData);
           } else {
             submittedApplication = await this.boreholeRehabilitationService.applyForPermit(applicationData);
+          }
+        } else if (this.licenseType.name && this.licenseType.name.toLowerCase().includes('easement')) {
+          console.log('Submitting easement application:', applicationData);
+          if (this.isRenewal) {
+            submittedApplication = await this.easementApplicationService.renewPermit(applicationData);
+          } else if (this.isVariation) {
+            submittedApplication = await this.easementApplicationService.varyPermit(applicationData);
+          } else {
+            submittedApplication = await this.easementApplicationService.applyForPermit(applicationData);
           }
         } else if (this.licenseType.name && this.licenseType.name.toLowerCase().includes('surface water')) {
           if (this.isRenewal) {

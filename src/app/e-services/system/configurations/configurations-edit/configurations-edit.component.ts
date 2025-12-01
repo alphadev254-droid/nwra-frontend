@@ -63,6 +63,9 @@ export class ConfigurationsEditComponent implements OnInit {
       lockUserMaximumAttempts: [5, [Validators.min(1)]],
       lockUserTime: [600, [Validators.min(60)]],
       registerUserOnEmailFailure: [null],
+      wrmisAllowedIps: [null],
+      wrmisClientId: [null, [Validators.minLength(5)]],
+      wrmisClientSecret: [null, [Validators.minLength(8)]],
     });
 
     this.configId = this.route.snapshot.params['id'];

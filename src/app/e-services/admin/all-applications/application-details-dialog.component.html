@@ -469,6 +469,105 @@
                         </div>
                     </div>
 
+                    <!-- Easement Details Section - Only for Easement Applications -->
+                    <div *ngIf="currentUserRole !== 'senior_licensing_officer' && isEasementApplication()" class="easement-details-section bg-gradient-to-r from-emerald-50 to-teal-50 p-6 rounded-lg mb-4 border border-emerald-200 shadow-sm">
+                        <div class="flex items-center justify-between mb-4">
+                            <h5 class="text-lg font-semibold text-emerald-800 flex items-center gap-3">
+                                <div class="p-2 bg-emerald-100 rounded-full">
+                                    <mat-icon class="text-emerald-600">gavel</mat-icon>
+                                </div>
+                                Easement Application Details
+                            </h5>
+                            <div class="px-3 py-1 bg-emerald-100 text-emerald-700 text-xs font-medium rounded-full">
+                                Section 64 Easement
+                            </div>
+                        </div>
+                        
+                        <p class="text-sm text-emerald-700 mb-6 bg-emerald-100 p-3 rounded-md border-l-4 border-emerald-400">
+                            <mat-icon class="text-emerald-600 mr-2" style="font-size: 16px; vertical-align: middle;">info</mat-icon>
+                            Complete the easement-specific details required for permit issuance under the Water Resources Act.
+                        </p>
+
+                        <div class="grid gap-6">
+                            <div class="bg-white p-4 rounded-lg border border-emerald-100">
+                                <label class="block text-sm font-semibold text-gray-800 mb-2 flex items-center gap-2">
+                                    <mat-icon class="text-emerald-600" style="font-size: 18px;">location_on</mat-icon>
+                                    Description of the Burdened Land
+                                </label>
+                                <p class="text-xs text-gray-600 mb-3 italic">
+                                    Format: District, Traditional Authority, Village, Volume/Block, Folio Number/Plot Number (comma separated)
+                                </p>
+                                <textarea
+                                    [(ngModel)]="burdenedLandDescription"
+                                    placeholder="Lilongwe, Chief Kalolo, Kauma Village, Volume 123/Block 45, Plot 678"
+                                    rows="3"
+                                    class="w-full p-3 border border-gray-300 rounded-md focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-colors">
+                                </textarea>
+                            </div>
+
+                            <div class="bg-white p-4 rounded-lg border border-emerald-100">
+                                <label class="block text-sm font-semibold text-gray-800 mb-2 flex items-center gap-2">
+                                    <mat-icon class="text-emerald-600" style="font-size: 18px;">verified</mat-icon>
+                                    Description of the Benefitted Land
+                                </label>
+                                <p class="text-xs text-gray-600 mb-3 italic">
+                                    Easement granted under Section 64 of the Water Resources Act and Regulation 173
+                                </p>
+                                <textarea
+                                    [(ngModel)]="benefittedLandDescription"
+                                    placeholder="Enter detailed description of the benefitted land and easement rights..."
+                                    rows="3"
+                                    class="w-full p-3 border border-gray-300 rounded-md focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-colors">
+                                </textarea>
+                            </div>
+
+                            <div class="bg-white p-4 rounded-lg border border-emerald-100">
+                                <label class="block text-sm font-semibold text-gray-800 mb-2 flex items-center gap-2">
+                                    <mat-icon class="text-emerald-600" style="font-size: 18px;">rule</mat-icon>
+                                    Permit Conditions
+                                </label>
+                                <p class="text-xs text-gray-600 mb-3 italic">
+                                    Format: Each condition separated by comma (1-6 conditions)
+                                </p>
+                                <textarea
+                                    [(ngModel)]="permitConditions"
+                                    placeholder="Water use limited to domestic purposes only, No commercial activities allowed, Maintain proper drainage systems, Regular maintenance of infrastructure required, Comply with environmental regulations, Report any changes to authorities"
+                                    rows="8"
+                                    class="w-full p-3 border border-gray-300 rounded-md focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-colors text-sm">
+                                </textarea>
+                            </div>
+
+                            <div class="bg-white p-4 rounded-lg border border-emerald-100">
+                                <label class="block text-sm font-semibold text-gray-800 mb-2 flex items-center gap-2">
+                                    <mat-icon class="text-emerald-600" style="font-size: 18px;">description</mat-icon>
+                                    Nature of Burden Imposed on Burdened Land
+                                </label>
+                                <p class="text-xs text-gray-600 mb-3 italic">
+                                    Describe the specific nature and extent of the burden imposed on the burdened land
+                                </p>
+                                <textarea
+                                    [(ngModel)]="natureOfBurden"
+                                    placeholder="Enter detailed description of the nature of burden imposed on the burdened land..."
+                                    rows="4"
+                                    class="w-full p-3 border border-gray-300 rounded-md focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-colors">
+                                </textarea>
+                            </div>
+                        </div>
+
+                        <div class="flex justify-end mt-6">
+                            <button
+                                (click)="saveEasementDetails()"
+                                [disabled]="isSavingEasementDetails"
+                                class="flex items-center gap-2 bg-emerald-600 text-white px-6 py-3 rounded-lg hover:bg-emerald-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 shadow-md hover:shadow-lg">
+                                <mat-icon *ngIf="!isSavingEasementDetails" class="text-white">save</mat-icon>
+                                <mat-icon *ngIf="isSavingEasementDetails" class="animate-spin text-white">refresh</mat-icon>
+                                <span class="font-medium">
+                                    {{ isSavingEasementDetails ? 'Saving Details...' : 'Save Easement Details' }}
+                                </span>
+                            </button>
+                        </div>
+                    </div>
+
                     <!-- License Fee Input Section - Only for Managers -->
                     <div *ngIf="currentUserRole !== 'senior_licensing_officer'" class="license-fee-section bg-blue-50 p-4 rounded mb-4 border border-blue-200">
                         <h5 class="font-medium mb-3 text-blue-900 flex items-center gap-2">
@@ -826,14 +925,26 @@
     </div>
     <div class="dialog-footer">
         <div class="flex w-full justify-between items-center">
-            <button
-                    class="licensing-officer-btn"
-                    (click)="openLicenseOfficerActions()"
-                    [disabled]="shouldDisableWorkflowActions() || isOpeningWorkflowActions">
-                <mat-icon>gavel</mat-icon>
-                <span *ngIf="!isOpeningWorkflowActions">{{ getRoleActionButtonText() }}</span>
-                <span *ngIf="isOpeningWorkflowActions">Loading...</span>
-            </button>
+            <div class="flex gap-2">
+                <button
+                        class="licensing-officer-btn"
+                        (click)="openLicenseOfficerActions()"
+                        [disabled]="shouldDisableWorkflowActions() || isOpeningWorkflowActions">
+                    <mat-icon>gavel</mat-icon>
+                    <span *ngIf="!isOpeningWorkflowActions">{{ getRoleActionButtonText() }}</span>
+                    <span *ngIf="isOpeningWorkflowActions">Loading...</span>
+                </button>
+                
+                <!-- Easement Certificate Preview Button -->
+                <button
+                        *ngIf="isEasementApplication()"
+                        class="bg-emerald-600 text-white px-4 py-2 rounded-lg hover:bg-emerald-700 transition-colors flex items-center gap-2"
+                        (click)="previewEasementCertificate()">
+                    <mat-icon>description</mat-icon>
+                    Preview Certificate
+                </button>
+            </div>
+            
             <button class="secondary-btn" (click)="closeDialog()">Close</button>
         </div>
     </div>

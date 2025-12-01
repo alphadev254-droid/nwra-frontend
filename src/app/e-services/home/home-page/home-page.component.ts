@@ -78,7 +78,9 @@ export class HomePageComponent implements OnInit, OnDestroy {
 
     this.newLicenses = data.filter(it =>
       it.name.startsWith("New") ||
-      it.name === "Borehole Rehabilitation Permit"
+      it.name === "Borehole Rehabilitation Permit" ||
+      it.name === "Easement Permit" ||
+      it.name.toLowerCase().includes("easement")
     );
 
     console.log('=== NEW LICENSES FILTERED ===');
@@ -350,6 +352,8 @@ export class HomePageComponent implements OnInit, OnDestroy {
   getImage(name: string) {
     name = name.toLowerCase();
     if (name) {
+      if (name.includes("easement"))
+        return "water01.jpg"
       if (name.includes("effluent"))
         return "water02.jpg"
       if (name.includes("surface"))
@@ -382,6 +386,11 @@ export class HomePageComponent implements OnInit, OnDestroy {
     // Check for rehabilitation FIRST (most specific)
     if (lowerName.includes('rehabilitation')) {
       return cleanName; // Return as-is: "Borehole Rehabilitation Permit"
+    }
+
+    // Check for easement
+    if (lowerName.includes('easement')) {
+      return 'Easement Permit';
     }
 
     if (lowerName.includes('surface water')) {

@@ -11,12 +11,13 @@ import {AuthService} from '../../../shared/services/auth.service';
 import {SysUserAccount} from '../../../shared/schema/sys-user-account';
 import {LicenseWrapperComponent} from '../../../components/ui/license/license-wrapper.component';
 import {InvoiceWrapperComponent} from '../../../components/ui/invoice/invoice-wrapper.component';
+import {EasementCertificateComponent} from '../../../components/ui/license/easement-certificate.component';
 import {application} from 'express';
 
 @Component({
     selector: 'app-invoice-preview-dialog',
     standalone: true,
-    imports: [CommonModule, MatDialogModule, MatButtonModule, MatIconModule, LicenseWrapperComponent, InvoiceWrapperComponent],
+    imports: [CommonModule, MatDialogModule, MatButtonModule, MatIconModule, LicenseWrapperComponent, InvoiceWrapperComponent, EasementCertificateComponent],
     template: `
         <div class="invoice-preview-dialog">
             <h2 mat-dialog-title>{{ isLicenseInvoice ? 'License Preview' : 'Invoice Preview' }}</h2>
@@ -85,7 +86,14 @@ import {application} from 'express';
                         <p *ngIf="showPaymentRequired && !isLicenseManager" class="hint">{{ getHintMessage() }}</p>
                     </div>
 
-                    <app-license-wrapper [cA]="data.application" *ngIf="permitData && !loading && !error" [permitDataInput]="permitData"
+                    <!-- Easement Certificate -->
+                    <app-easement-certificate *ngIf="isEasementLicense() && permitData && !loading && !error" 
+                                            [easementData]="permitData" 
+                                            [showBtn]="false" 
+                                            #easementCertificateRef></app-easement-certificate>
+                    
+                    <!-- Regular License -->
+                    <app-license-wrapper [cA]="data.application" *ngIf="!isEasementLicense() && permitData && !loading && !error" [permitDataInput]="permitData"
                                          #licenseWrapperRef></app-license-wrapper>
                 </div>
 
@@ -293,6 +301,7 @@ import {application} from 'express';
 export class InvoicePreviewDialogComponent implements OnInit {
     @ViewChild('licenseWrapperRef') licenseWrapperRef!: LicenseWrapperComponent;
     @ViewChild('invoiceWrapperRef') invoiceWrapperRef!: InvoiceWrapperComponent;
+    @ViewChild('easementCertificateRef') easementCertificateRef!: EasementCertificateComponent;
 
     safeInvoiceUrl: SafeResourceUrl;
     isLicenseInvoice: boolean = false;
@@ -313,6 +322,9 @@ export class InvoicePreviewDialogComponent implements OnInit {
             invoiceUrl: string,
             invoiceType?: string,
             license?: any,
+            benefittedLandDescription?: string,
+            burdenedLandDescription?: string,
+            permitConditions?: string,
         },
         private sanitizer: DomSanitizer,
         private apiService: ApiService,
@@ -365,11 +377,25 @@ export class InvoicePreviewDialogComponent implements OnInit {
             console.log('Assessment in license:', this.data.license?.coreLicenseApplication?.coreLicenseAssessment);
             console.log('Response from backend:', response);
 
-            this.permitData = {
-                ...response,
-                license: this.data.license,
-                coreLicenseApplication: this.data.license?.coreLicenseApplication || response.coreLicenseApplication
-            };
+            // Check if this is an easement license and merge easement-specific data
+            if (this.isEasementLicense()) {
+                this.permitData = {
+                    ...response,
+                    license: this.data.license,
+                    coreLicenseApplication: this.data.license?.coreLicenseApplication || response.coreLicenseApplication,
+                    // Add easement-specific fields
+                    benefittedLandDescription: this.data.benefittedLandDescription || response.benefittedLandDescription,
+                    burdenedLandDescription: this.data.burdenedLandDescription || response.burdenedLandDescription,
+                    permitConditions: this.data.permitConditions || response.permitConditions,
+                    natureOfBurden: response.natureOfBurden
+                };
+            } else {
+                this.permitData = {
+                    ...response,
+                    license: this.data.license,
+                    coreLicenseApplication: this.data.license?.coreLicenseApplication || response.coreLicenseApplication
+                };
+            }
 
             console.log('Final permitData:', this.permitData);
             console.log('Assessment in final permitData:', this.permitData?.coreLicenseApplication?.coreLicenseAssessment);
@@ -430,8 +456,17 @@ export class InvoicePreviewDialogComponent implements OnInit {
         return 'Your license will be available once payment is verified and the permit is issued.';
     }
 
+    isEasementLicense(): boolean {
+        const licenseType = this.data.license?.coreLicenseApplication?.coreLicenseType?.name ||
+                           this.data.application?.coreLicenseType?.name || '';
+        return licenseType.toLowerCase().includes('easement');
+    }
+
     async onDownload(): Promise<void> {
-        if (this.isLicenseInvoice && this.licenseWrapperRef && this.licenseWrapperRef.licenseComponent) {
+        if (this.isLicenseInvoice && this.isEasementLicense() && this.easementCertificateRef) {
+            // Call the generatePDF method from the easement certificate component
+            await this.easementCertificateRef.generatePDF();
+        } else if (this.isLicenseInvoice && this.licenseWrapperRef && this.licenseWrapperRef.licenseComponent) {
             // Call the generatePDF method from the license component
             await this.licenseWrapperRef.licenseComponent.generatePDF();
         } else if (!this.isLicenseInvoice && this.invoiceWrapperRef && this.invoiceWrapperRef.invoiceComponent) {
